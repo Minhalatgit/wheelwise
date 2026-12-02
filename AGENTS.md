@@ -10,6 +10,10 @@
 - **Material import:** Material lives in the `material_ui` package. Import `package:material_ui/material_ui.dart` — never the deprecated `package:flutter/material.dart`.
 - **Org / bundle ID:** TBD — do not invent one; ask if it is needed.
 
+## Implementation patterns
+
+How screens, forms, errors, snackbars, images, data access and tests are written is defined in `docs/PATTERNS.md`. Read it before writing feature code; this file wins if they disagree.
+
 ## Golden rules
 
 1. **Bloc only.** Never use `Cubit`, `ChangeNotifier`, `setState` for business state, Riverpod, Provider-based state, or any other state solution. Exceptions:
@@ -258,6 +262,7 @@ Approved dependencies:
 
 - `supabase_flutter`, `flutter_bloc`, `bloc`, `bloc_concurrency`, `equatable`, `get_it`, `go_router`, `shared_preferences`, `flutter_dotenv`, `material_ui`, `flutter_localizations` (SDK), `intl`
 - Dev: `bloc_test`, `mocktail`, `flutter_lints`
+- Feature packages: everything in `docs/PLAN.md` section 5 is approved. Add each one only in the ticket/step that needs it.
 
 **Do not add any other package without asking first.** Explicitly disallowed: `freezed`, `json_serializable`, `injectable`, `dartz`, `fpdart`, `provider` (for state), `riverpod`, `get`, `dio`/`http` for Supabase calls, `very_good_analysis` (or any other lint package).
 
