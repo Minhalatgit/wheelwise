@@ -3,6 +3,23 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/auth/data/datasources/auth_remote_data_source.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/usecases/resend_sign_up_code.dart';
+import '../../features/auth/domain/usecases/reset_password.dart';
+import '../../features/auth/domain/usecases/send_password_reset_code.dart';
+import '../../features/auth/domain/usecases/sign_in.dart';
+import '../../features/auth/domain/usecases/sign_out.dart';
+import '../../features/auth/domain/usecases/sign_up.dart';
+import '../../features/auth/domain/usecases/verify_email.dart';
+import '../../features/auth/domain/usecases/verify_password_reset_code.dart';
+import '../../features/auth/domain/usecases/watch_auth_user.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/bloc/forgot_password_bloc.dart';
+import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
+import '../../features/auth/presentation/bloc/sign_up_bloc.dart';
+import '../../features/auth/presentation/bloc/verify_email_bloc.dart';
 import '../../features/theme/data/datasources/theme_local_data_source.dart';
 import '../../features/theme/data/repositories/theme_repository_impl.dart';
 import '../../features/theme/domain/repositories/theme_repository.dart';
@@ -77,7 +94,42 @@ void _initTheme() {
 }
 
 /// Auth: email/password, verify email, forgot password.
-void _initAuth() {}
+void _initAuth() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<AuthRemoteDataSource>(
+      () => AuthRemoteDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt()))
+    // Use cases
+    ..registerLazySingleton(() => WatchAuthUser(getIt()))
+    ..registerLazySingleton(() => SignIn(getIt()))
+    ..registerLazySingleton(() => SignUp(getIt()))
+    ..registerLazySingleton(() => VerifyEmail(getIt()))
+    ..registerLazySingleton(() => ResendSignUpCode(getIt()))
+    ..registerLazySingleton(() => SendPasswordResetCode(getIt()))
+    ..registerLazySingleton(() => VerifyPasswordResetCode(getIt()))
+    ..registerLazySingleton(() => ResetPassword(getIt()))
+    ..registerLazySingleton(() => SignOut(getIt()))
+    // Blocs. AuthBloc is app-wide: one instance, provided at the app root
+    // and read by the router.
+    ..registerLazySingleton(
+      () => AuthBloc(watchAuthUser: getIt(), signOut: getIt()),
+    )
+    ..registerFactory(() => SignInBloc(signIn: getIt()))
+    ..registerFactory(() => SignUpBloc(signUp: getIt()))
+    ..registerFactory(
+      () => VerifyEmailBloc(verifyEmail: getIt(), resendSignUpCode: getIt()),
+    )
+    ..registerFactory(
+      () => ForgotPasswordBloc(
+        sendPasswordResetCode: getIt(),
+        verifyPasswordResetCode: getIt(),
+        resetPassword: getIt(),
+      ),
+    );
+}
 
 /// Profile, edit profile, avatar.
 void _initProfile() {}

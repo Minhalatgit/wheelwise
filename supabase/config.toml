@@ -244,6 +244,17 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# The app asks for 6-digit codes, so the sign-up and password reset emails
+# show the code ({{ .Token }}) instead of a link. Mirror these templates in
+# the hosted projects' dashboards (Auth > Email Templates).
+[auth.email.template.confirmation]
+subject = "Your Wheelwise verification code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Your Wheelwise password reset code"
+content_path = "./supabase/templates/recovery.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

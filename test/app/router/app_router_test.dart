@@ -6,22 +6,30 @@ import 'package:mocktail/mocktail.dart';
 import 'package:wheelwise/app/router/app_router.dart';
 import 'package:wheelwise/app/theme/app_theme.dart';
 import 'package:wheelwise/core/widgets/placeholder_page.dart';
+import 'package:wheelwise/features/auth/domain/entities/auth_user.dart';
+import 'package:wheelwise/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:wheelwise/features/home/presentation/pages/home_page.dart';
 import 'package:wheelwise/features/theme/domain/entities/app_theme_mode.dart';
 import 'package:wheelwise/features/theme/presentation/bloc/theme_bloc.dart';
 import 'package:wheelwise/l10n/gen/app_localizations.dart';
 
 import '../../helpers/mocks.dart';
+import '../../helpers/mocks/auth_mocks.dart';
 
 void main() {
   late MockThemeBloc themeBloc;
+  late MockAuthBloc authBloc;
   late GoRouter router;
+
+  const user = AuthUser(id: 'u1', email: 'ali@example.com');
 
   setUp(() {
     themeBloc = MockThemeBloc();
     when(() => themeBloc.state)
         .thenReturn(const ThemeLoadSuccess(AppThemeMode.system));
-    router = AppRouter.create();
+    authBloc = MockAuthBloc();
+    when(() => authBloc.state).thenReturn(const AuthAuthenticated(user));
+    router = AppRouter.create(authBloc: authBloc);
   });
 
   tearDown(() => router.dispose());
