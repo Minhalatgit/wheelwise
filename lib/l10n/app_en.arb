@@ -1,0 +1,63 @@
+{
+  "@@locale": "en",
+  "appTitle": "Wheelwise",
+  "@appTitle": {
+    "description": "The application name."
+  },
+  "homeTitle": "Wheelwise",
+  "@homeTitle": {
+    "description": "Title shown in the app bar of the home page."
+  },
+  "homePlaceholder": "The project is set up. Start building your first feature.",
+  "@homePlaceholder": {
+    "description": "Placeholder text on the home page until the first feature exists."
+  },
+  "themeModeLabel": "Theme",
+  "@themeModeLabel": {
+    "description": "Label for the theme mode selector."
+  },
+  "themeModeSystem": "System",
+  "@themeModeSystem": {
+    "description": "Theme option that follows the device setting."
+  },
+  "themeModeLight": "Light",
+  "@themeModeLight": {
+    "description": "Light theme option."
+  },
+  "themeModeDark": "Dark",
+  "@themeModeDark": {
+    "description": "Dark theme option."
+  },
+  "errorServer": "Something went wrong on our side. Please try again.",
+  "@errorServer": {
+    "description": "Shown when the backend returns an error."
+  },
+  "errorNetwork": "No connection. Check your internet and try again.",
+  "@errorNetwork": {
+    "description": "Shown when the device cannot reach the backend."
+  },
+  "errorAuthentication": "Your session has expired. Please sign in again.",
+  "@errorAuthentication": {
+    "description": "Shown when authentication fails or the session is invalid."
+  },
+  "errorNotFound": "We couldn't find what you were looking for.",
+  "@errorNotFound": {
+    "description": "Shown when a requested resource does not exist."
+  },
+  "errorPermission": "You don't have permission to do that.",
+  "@errorPermission": {
+    "description": "Shown when an operation is not permitted."
+  },
+  "errorValidation": "Please check your input and try again.",
+  "@errorValidation": {
+    "description": "Shown when input fails validation."
+  },
+  "errorCache": "We couldn't save your settings on this device.",
+  "@errorCache": {
+    "description": "Shown when reading or writing local storage fails."
+  },
+  "errorUnexpected": "Something unexpected happened. Please try again.",
+  "@errorUnexpected": {
+    "description": "Fallback error message."
+  }
+}

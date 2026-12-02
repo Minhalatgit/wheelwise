@@ -1,0 +1,50 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/di/injection.dart';
+import '../features/theme/presentation/bloc/theme_bloc.dart';
+import '../l10n/gen/app_localizations.dart';
+import 'config/flavor.dart';
+import 'theme/app_theme.dart';
+
+/// Root widget. Provides app-wide Blocs.
+class App extends StatelessWidget {
+  const App({super.key, required this.flavor, required this.router});
+
+  final Flavor flavor;
+  final GoRouter router;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<ThemeBloc>(
+      create: (_) => getIt<ThemeBloc>()..add(const ThemeStarted()),
+      child: AppView(flavor: flavor, router: router),
+    );
+  }
+}
+
+/// The `MaterialApp`, separate from [App] so it can be tested with a
+/// mocked [ThemeBloc].
+class AppView extends StatelessWidget {
+  const AppView({super.key, required this.flavor, required this.router});
+
+  final Flavor flavor;
+  final GoRouter router;
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = context.select((ThemeBloc bloc) => bloc.state.mode);
+
+    return MaterialApp.router(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      debugShowCheckedModeBanner: flavor == Flavor.dev,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: mode.toThemeMode(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      routerConfig: router,
+    );
+  }
+}

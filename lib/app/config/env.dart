@@ -1,0 +1,31 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+import 'flavor.dart';
+
+/// Typed access to the flavor's env file (`.env.dev` / `.env.prod`).
+///
+/// This is the only place `dotenv` may be read. When adding a key, update
+/// `.env.example` too.
+abstract final class Env {
+  /// Loads `.env.<flavor>` and fails fast if a required key is missing.
+  static Future<void> load(Flavor flavor) async {
+    await dotenv.load(fileName: '.env.${flavor.name}');
+    final missing = _requiredKeys.where((key) => _value(key).isEmpty).toList();
+    if (missing.isNotEmpty) {
+      throw StateError(
+        'Missing ${missing.join(', ')} in .env.${flavor.name}. '
+        'Copy .env.example and fill in the values.',
+      );
+    }
+  }
+
+  static const _supabaseUrlKey = 'SUPABASE_URL';
+  static const _supabasePublishableKeyKey = 'SUPABASE_PUBLISHABLE_KEY';
+  static const _requiredKeys = [_supabaseUrlKey, _supabasePublishableKeyKey];
+
+  static String get supabaseUrl => _value(_supabaseUrlKey);
+  static String get supabasePublishableKey =>
+      _value(_supabasePublishableKeyKey);
+
+  static String _value(String key) => dotenv.env[key]?.trim() ?? '';
+}

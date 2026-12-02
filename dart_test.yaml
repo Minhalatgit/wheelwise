@@ -1,0 +1,3 @@
+tags:
+  # Data source tests that run against a local Supabase instance (`supabase start`).
+  integration:

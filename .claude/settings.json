@@ -1,0 +1,5 @@
+{
+  "enabledPlugins": {
+    "dart-and-flutter@anthropic-plugin-directory": true
+  }
+}

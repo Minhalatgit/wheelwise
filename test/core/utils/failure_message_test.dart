@@ -1,0 +1,25 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wheelwise/core/error/failures.dart';
+import 'package:wheelwise/core/utils/failure_message.dart';
+import 'package:wheelwise/l10n/gen/app_localizations_en.dart';
+
+void main() {
+  final l10n = AppLocalizationsEn();
+
+  test('every Failure maps to its localized message', () {
+    final expected = <Failure, String>{
+      const ServerFailure(): l10n.errorServer,
+      const NetworkFailure(): l10n.errorNetwork,
+      const AuthenticationFailure(): l10n.errorAuthentication,
+      const NotFoundFailure(): l10n.errorNotFound,
+      const PermissionFailure(): l10n.errorPermission,
+      const ValidationFailure(): l10n.errorValidation,
+      const CacheFailure(): l10n.errorCache,
+      const UnexpectedFailure(): l10n.errorUnexpected,
+    };
+
+    for (final MapEntry(key: failure, value: message) in expected.entries) {
+      expect(failure.localizedMessage(l10n), message, reason: '$failure');
+    }
+  });
+}
