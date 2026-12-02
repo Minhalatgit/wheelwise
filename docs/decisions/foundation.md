@@ -6,13 +6,12 @@ Round 0. Shared base every feature branch builds on. Everything in this branch f
 
 | # | Item | What I did | What you need to do |
 |---|---|---|---|
-| 1 | **Docker is not installed** on this Mac | Migrations and `test/integration/schema_rls_test.dart` are written but **have not been run**. Unit/widget tests (110) pass. | Install Docker Desktop or OrbStack, then `supabase start` → `supabase db reset` → run the integration tests (env vars in `test/helpers/supabase_test_user.dart`). I'll fix anything that fails. |
-| 2 | Hosted Supabase auth settings | Set **8-char minimum password** and **email confirmations on** in `supabase/config.toml`. That file only configures local Supabase. | Set the same two settings in the dashboard of the dev and prod projects. |
-| 3 | Trips and the odometer | The odometer trigger runs for fuel entries, expenses and oil changes only, not trips. Adding trip distance to the odometer could make a later real reading look "too low" and block it. | Decide in phase 2 (trips branch). Recommended: trips don't change the odometer; only real readings do. |
-| 4 | Deleting an oil change | The DB doesn't delete the linked Service expense. | The oil-change branch will decide (recommended: delete both together via the app, with one confirmation). |
-| 5 | App font | The prototype uses Inter; the app uses the platform font. Bundling Inter means adding font files to the repo. | Say if you want Inter bundled (no package needed, just font assets). |
-| 6 | "No internet" detection for database calls | PostgREST throws `package:http`'s `ClientException`, which `supabase_flutter` doesn't export. I recognise it by its text (`ClientException…`) so users see "No connection" instead of "Something unexpected". | Fine as is. The cleaner alternative is adding `http` as a direct dependency (needs your OK). |
-| 7 | FAQ content | `supabase/seed.sql` has 5 sample FAQs. Seed data is local only. | Real FAQ text for prod is needed before launch (added through a migration). |
+| 1 | Hosted Supabase auth settings | Set **8-char minimum password** and **email confirmations on** in `supabase/config.toml`. That file only configures local Supabase. | Set the same two settings in the dashboard of the dev and prod projects. |
+| 2 | Trips and the odometer | The odometer trigger runs for fuel entries, expenses and oil changes only, not trips. Adding trip distance to the odometer could make a later real reading look "too low" and block it. | Decide in phase 2 (trips branch). Recommended: trips don't change the odometer; only real readings do. |
+| 3 | Deleting an oil change | The DB doesn't delete the linked Service expense. | The oil-change branch will decide (recommended: delete both together via the app, with one confirmation). |
+| 4 | App font | The prototype uses Inter; the app uses the platform font. Bundling Inter means adding font files to the repo. | Say if you want Inter bundled (no package needed, just font assets). |
+| 5 | "No internet" detection for database calls | PostgREST throws `package:http`'s `ClientException`, which `supabase_flutter` doesn't export. I recognise it by its text (`ClientException…`) so users see "No connection" instead of "Something unexpected". | Fine as is. The cleaner alternative is adding `http` as a direct dependency (needs your OK). |
+| 6 | FAQ content | `supabase/seed.sql` has 5 sample FAQs. Seed data is local only. | Real FAQ text for prod is needed before launch (added through a migration). |
 
 ## Database (`supabase/migrations/`)
 
@@ -51,5 +50,6 @@ Round 0. Shared base every feature branch builds on. Everything in this branch f
 
 - `fvm flutter analyze`: no issues.
 - `fvm flutter test --exclude-tags integration`: 110 passed.
-- `fvm flutter test --tags integration`: 12 skipped (no local Supabase; see item 1).
+- `supabase start`: all 6 migrations and the seed applied cleanly on local Supabase (Postgres 17).
+- `fvm flutter test --tags integration`: 12 passed (sign-up trigger, default-vehicle rules, odometer, RLS on tables, `log_oil_change`, public FAQs, storage folder rules).
 - Not run on a simulator yet. The only visible change is the bottom bar, the new colors and placeholder tabs.
