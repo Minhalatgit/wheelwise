@@ -3,6 +3,17 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/help/data/datasources/faq_remote_data_source.dart';
+import '../../features/help/data/datasources/support_remote_data_source.dart';
+import '../../features/help/data/repositories/faq_repository_impl.dart';
+import '../../features/help/data/repositories/support_repository_impl.dart';
+import '../../features/help/domain/repositories/faq_repository.dart';
+import '../../features/help/domain/repositories/support_repository.dart';
+import '../../features/help/domain/usecases/get_faqs.dart';
+import '../../features/help/domain/usecases/search_faqs.dart';
+import '../../features/help/domain/usecases/submit_support_ticket.dart';
+import '../../features/help/presentation/bloc/faqs_bloc.dart';
+import '../../features/help/presentation/bloc/support_form_bloc.dart';
 import '../../features/theme/data/datasources/theme_local_data_source.dart';
 import '../../features/theme/data/repositories/theme_repository_impl.dart';
 import '../../features/theme/domain/repositories/theme_repository.dart';
@@ -101,7 +112,30 @@ void _initNotifications() {}
 void _initHome() {}
 
 /// FAQs and contact support.
-void _initHelp() {}
+void _initHelp() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<FaqRemoteDataSource>(
+      () => FaqRemoteDataSourceImpl(getIt()),
+    )
+    ..registerLazySingleton<SupportRemoteDataSource>(
+      () => SupportRemoteDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<FaqRepository>(() => FaqRepositoryImpl(getIt()))
+    ..registerLazySingleton<SupportRepository>(
+      () => SupportRepositoryImpl(getIt()),
+    )
+    // Use cases
+    ..registerLazySingleton(() => GetFaqs(getIt()))
+    ..registerLazySingleton(SearchFaqs.new)
+    ..registerLazySingleton(() => SubmitSupportTicket(getIt()))
+    // Blocs
+    ..registerFactory(() => FaqsBloc(getFaqs: getIt(), searchFaqs: getIt()))
+    ..registerFactory(
+      () => SupportFormBloc(pickImage: getIt(), submitSupportTicket: getIt()),
+    );
+}
 
 /// Delete account.
 void _initAccount() {}

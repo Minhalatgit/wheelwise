@@ -1,0 +1,5 @@
+{
+  "topic": "trip_tracking",
+  "message": "Trips stop recording when the screen is locked.",
+  "attachment_path": null
+}
