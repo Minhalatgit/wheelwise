@@ -40,9 +40,31 @@ final class PermissionFailure extends Failure {
   const PermissionFailure([super.message]);
 }
 
-/// Input failed a business rule.
+/// Why a business rule failed. Each value has its own localized message in
+/// `core/utils/failure_message.dart`; add a value there and in the ARB file
+/// together.
+enum ValidationReason {
+  /// Generic: the input is not acceptable.
+  invalidInput,
+
+  /// A reading is lower than the vehicle's last odometer reading. The
+  /// failure's `limit` is that last reading in km.
+  odometerBelowPrevious,
+}
+
+/// Input failed a business rule checked in a use case.
 final class ValidationFailure extends Failure {
-  const ValidationFailure([super.message]);
+  const ValidationFailure(this.reason, {this.limit, String? message})
+    : super(message);
+
+  final ValidationReason reason;
+
+  /// The bound that was broken (e.g. the last odometer reading), used in the
+  /// message. `null` when the reason needs no value.
+  final num? limit;
+
+  @override
+  List<Object?> get props => [reason, limit, message];
 }
 
 /// Reading from or writing to local storage failed.

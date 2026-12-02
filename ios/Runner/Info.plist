@@ -4,6 +4,10 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Wheelwise uses the camera to take your profile photo and photos of receipts.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Wheelwise uses your photos to set your profile photo and attach receipts or screenshots.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

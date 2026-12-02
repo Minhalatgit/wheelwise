@@ -87,13 +87,13 @@ The prototype shows the main "happy path" screens only. These are needed for a w
 ---
 
 ## 3. Data model (Supabase, RLS `user_id = auth.uid()` on every user table)
-- `profiles` (id = auth user id, full_name, phone?, city?, avatar_url?, accepted_terms_at)
+- `profiles` (id = auth user id, full_name, phone?, city?, avatar_path? (storage path, not a URL), accepted_terms_at)
 - `vehicles` (user_id, type `car|bike`, make, model, year, registration_no, fuel_type `petrol|diesel|cng|hybrid`, odometer_km, oil_interval_km, oil_notify_before_km default 300, oil_time_reminder default false, oil_time_interval_months default 3, is_default; partial unique index: one default per user)
 - `fuel_entries` (user_id, vehicle_id, date, odometer_km, litres, price_per_litre, total_amount, is_full_tank, station?)
 - `expenses` (user_id, vehicle_id, category, amount, date, odometer_km?, note?, receipt_path?)
 - `oil_changes` (user_id, vehicle_id, date, odometer_km, oil_description?, cost, expense_id → `expenses`). Logged through a Postgres function `log_oil_change` that writes both rows in one transaction.
 - `trips` (user_id, vehicle_id, started_at, ended_at, distance_m, duration_s, polyline (encoded), start_label?, end_label?)
-- `notifications` (user_id, type, title, body, payload jsonb?, read_at?)
+- `notifications` (user_id, type, payload jsonb, read_at?): no title/body; the app renders localized text from `type` + `payload`
 - `faqs` (public read), `support_tickets` (user_id, topic, message, attachment_path?; insert own)
 - A trigger keeps `vehicles.odometer_km` at the highest reading from fuel entries, expenses, oil changes and trips. Odometer drives the oil-change countdown.
 - Storage buckets (path-scoped RLS): `avatars`, `receipts`, `support-attachments`

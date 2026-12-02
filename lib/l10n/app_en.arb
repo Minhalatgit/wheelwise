@@ -59,5 +59,118 @@
   "errorUnexpected": "Something unexpected happened. Please try again.",
   "@errorUnexpected": {
     "description": "Fallback error message."
+  },
+  "errorOdometerBelowPrevious": "Odometer can't be lower than the last reading ({km} km).",
+  "@errorOdometerBelowPrevious": {
+    "description": "Shown when an odometer reading is lower than the vehicle's last reading.",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "12,340"
+      }
+    }
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Button that saves a form."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Button that cancels an action or closes a dialog."
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Button that deletes an item."
+  },
+  "commonRetry": "Retry",
+  "@commonRetry": {
+    "description": "Button that retries a failed load."
+  },
+  "commonComingSoon": "Coming soon",
+  "@commonComingSoon": {
+    "description": "Snackbar for actions that are not available yet."
+  },
+  "commonComingSoonScreen": "This screen is coming soon.",
+  "@commonComingSoonScreen": {
+    "description": "Body of a placeholder screen that has not been built yet."
+  },
+  "amountRupees": "{amount}",
+  "@amountRupees": {
+    "description": "A money amount in Pakistani rupees, e.g. Rs 4,500.",
+    "placeholders": {
+      "amount": {
+        "type": "double",
+        "format": "currency",
+        "optionalParameters": {
+          "symbol": "Rs ",
+          "decimalDigits": 0
+        }
+      }
+    }
+  },
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "description": "A distance or odometer reading in kilometres, e.g. 12,340 km.",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "volumeLitres": "{litres} L",
+  "@volumeLitres": {
+    "description": "A fuel volume in litres, e.g. 32.5 L.",
+    "placeholders": {
+      "litres": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "fuelEconomyKmPerLitre": "{kmPerLitre} km/L",
+  "@fuelEconomyKmPerLitre": {
+    "description": "Fuel economy in kilometres per litre, e.g. 14.2 km/L.",
+    "placeholders": {
+      "kmPerLitre": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation label for the Home tab."
+  },
+  "navGarage": "Garage",
+  "@navGarage": {
+    "description": "Bottom navigation label for the Garage (vehicles) tab."
+  },
+  "navProfile": "Profile",
+  "@navProfile": {
+    "description": "Bottom navigation label for the Profile tab."
+  },
+  "imageSourceCamera": "Take a photo",
+  "@imageSourceCamera": {
+    "description": "Option in the photo picker sheet that opens the camera."
+  },
+  "imageSourceGallery": "Choose from gallery",
+  "@imageSourceGallery": {
+    "description": "Option in the photo picker sheet that opens the photo library."
+  },
+  "monthPrevious": "Previous month",
+  "@monthPrevious": {
+    "description": "Tooltip of the button that shows the previous month."
+  },
+  "monthNext": "Next month",
+  "@monthNext": {
+    "description": "Tooltip of the button that shows the next month."
   }
 }

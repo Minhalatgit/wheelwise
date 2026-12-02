@@ -13,7 +13,8 @@ void main() {
       const AuthenticationFailure(): l10n.errorAuthentication,
       const NotFoundFailure(): l10n.errorNotFound,
       const PermissionFailure(): l10n.errorPermission,
-      const ValidationFailure(): l10n.errorValidation,
+      const ValidationFailure(ValidationReason.invalidInput):
+          l10n.errorValidation,
       const CacheFailure(): l10n.errorCache,
       const UnexpectedFailure(): l10n.errorUnexpected,
     };
@@ -21,5 +22,33 @@ void main() {
     for (final MapEntry(key: failure, value: message) in expected.entries) {
       expect(failure.localizedMessage(l10n), message, reason: '$failure');
     }
+  });
+
+  test('odometerBelowPrevious includes the formatted limit', () {
+    const failure = ValidationFailure(
+      ValidationReason.odometerBelowPrevious,
+      limit: 12340,
+    );
+
+    expect(
+      failure.localizedMessage(l10n),
+      "Odometer can't be lower than the last reading (12,340 km).",
+    );
+  });
+
+  test('ValidationFailure equality includes reason and limit', () {
+    expect(
+      const ValidationFailure(ValidationReason.invalidInput),
+      isNot(const ValidationFailure(ValidationReason.odometerBelowPrevious)),
+    );
+    expect(
+      const ValidationFailure(ValidationReason.odometerBelowPrevious, limit: 1),
+      isNot(
+        const ValidationFailure(
+          ValidationReason.odometerBelowPrevious,
+          limit: 2,
+        ),
+      ),
+    );
   });
 }

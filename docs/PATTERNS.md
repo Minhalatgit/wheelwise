@@ -313,14 +313,14 @@ Picking is shared, in `core/media/` **(Wave 0)**. Uploading belongs to each feat
 ```
 core/media/
   domain/
-    picked_image.dart          PickedImage(Uint8List bytes, String fileName, String mimeType): Equatable, pure Dart
-    image_source_type.dart     enum ImageSourceType { camera, gallery }
-    media_repository.dart      Future<Result<PickedImage?>> pickImage(ImageSourceType source)
-    pick_image.dart            class PickImage implements UseCase<PickedImage?, PickImageParams>
+    entities/picked_image.dart          PickedImage(Uint8List bytes, String fileName, String mimeType): Equatable, pure Dart
+    entities/image_source_type.dart     enum ImageSourceType { camera, gallery }
+    repositories/media_repository.dart  Future<Result<PickedImage?>> pickImage(ImageSourceType source)
+    usecases/pick_image.dart            class PickImage implements UseCase<PickedImage?, PickImageParams>
   data/
-    picked_image_model.dart    from XFile data; toEntity() (no JSON: never touches the network)
-    image_picker_data_source.dart   interface + impl wrapping an injected ImagePicker
-    media_repository_impl.dart
+    models/picked_image_model.dart      from XFile data; toEntity() (no JSON: never touches the network)
+    datasources/image_picker_data_source.dart   interface + impl wrapping an injected ImagePicker
+    repositories/media_repository_impl.dart
 ```
 
 - `ImagePicker` is registered in DI and injected; nothing calls `ImagePicker()` itself.
@@ -334,7 +334,7 @@ core/media/
 1. Page: `final source = await showImageSourceSheet(context);` → if not null, `add(EditProfilePhotoPicked(source))`.
 2. Bloc calls `PickImage`; on success with an image, emits a state holding the `PickedImage`. The page previews it with `Image.memory(bytes)`. **Nothing is uploaded yet.**
 3. On Save, `EditProfileSubmitted` → `UpdateProfile(UpdateProfileParams(fullName, phone, city, newAvatar: picked))`.
-4. `ProfileRemoteDataSource` uploads with `storage.from('avatars').uploadBinary('<uid>/avatar.jpg', bytes, fileOptions: FileOptions(contentType: mimeType, upsert: true))`, then updates `profiles.avatar_url` with the **path**.
+4. `ProfileRemoteDataSource` uploads with `storage.from('avatars').uploadBinary('<uid>/avatar.jpg', bytes, fileOptions: FileOptions(contentType: mimeType, upsert: true))`, then updates `profiles.avatar_path` with the **path**.
 
 **Storage rules:**
 - Buckets are private; RLS allows a user only their own `<uid>/` folder.
@@ -356,7 +356,7 @@ core/media/
   }
   ```
   Same for `distanceKm` (`decimalPattern` + " km"), `volumeLitres`, `fuelEconomyKmPerLitre`.
-- Dates: `DateFormat.yMMMd(context.l10n.localeName)`; month titles `DateFormat.yMMM(...)`. Helpers in `core/utils/date_format.dart` **(Wave 0)**.
+- Dates: `AppDateFormat.day / month / time(date, context.l10n.localeName)` and `DateOnly` (Postgres `date` columns: `toIso`, `parse`, `of`, `monthOf`) in `core/utils/date_format.dart` **(Wave 0)**.
 - Plurals ("3 trips") use ARB plural syntax.
 
 ---
@@ -385,7 +385,7 @@ core/media/
 | File | Rule |
 |---|---|
 | `core/di/injection.dart` | Wave 0 adds an empty `_initX()` per feature. A feature edits only its own function. |
-| `app/router/app_router.dart` | Wave 0 adds all route constants and placeholder pages. A feature replaces only its own placeholders. |
+| `app/router/app_router.dart` | Wave 0 adds all route constants, the tab placeholders and an empty `_xRoutes()` per feature. A feature adds routes only in its own function and replaces only its own tab placeholder. |
 | `lib/l10n/app_en.arb` | Add keys with your feature prefix, in one block. Conflicts here are resolved by keeping both sides. |
 | `core/error/failures.dart` | Only to add a `ValidationReason` value (section 6). Anything else: ask. |
 | `pubspec.yaml` | Only the packages the ticket names (all pre-approved in `PLAN.md` section 5). |

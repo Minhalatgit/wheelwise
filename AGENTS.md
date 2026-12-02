@@ -307,3 +307,9 @@ Work in this order, with tests at each step:
 - Never edit generated files (`lib/l10n/gen/`, platform build outputs) by hand.
 - Never commit `.env.dev` / `.env.prod` (only `.env.example`).
 - Do not commit or push unless explicitly asked.
+
+### Parallel branches
+
+- Feature work happens on a branch from `dev`, in its own git worktree; the PR targets `dev`. The owner merges PRs.
+- Each branch records its decisions in `docs/decisions/<branch>.md`, listing items that need the owner first. The PR description repeats that list.
+- When a question isn't answered by PLAN.md, PATTERNS.md or this file: take the recommended option and record it. If not confident, take the simplest safe option, add a `TODO(decision): <what and why>` comment at that spot, and list it under "Needs your review".
