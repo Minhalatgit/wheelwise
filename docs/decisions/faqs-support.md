@@ -7,10 +7,10 @@ Round 1, PLAN.md feature rows 12 (FAQs) and 13 (Contact support), step 8 without
 | # | Item | What I did | What you need to do |
 |---|---|---|---|
 | 1 | No way to reach the screens yet | The `faqs` and `support` routes are wired in `_helpRoutes()`, but nothing links to them until Profile is built. Both pages are covered by widget tests in light and dark. | The Profile branch adds the FAQs and Contact support rows (`context.pushNamed(AppRouteNames.faqs)` / `AppRouteNames.support`). |
-| 2 | Who reads support tickets | Tickets go into `support_tickets` and screenshots into `support-attachments`. Users can only see their own. Nobody is notified, and only the dashboard / service role can read them. | Decide how the team gets tickets (dashboard, an email from a trigger or Edge Function, a helpdesk). This is out of scope for the app. |
-| 3 | "Email us" | Shows the shared `commonComingSoon` snackbar, as PLAN.md says. The row has no subtitle because the address isn't known yet (the prototype shows `support@[YOUR DOMAIN]`). | When the support domain is decided, add `url_launcher` (already approved) and open a `mailto:` link. |
-| 4 | FAQ search is done on the device | All FAQs are loaded once. Search filters that list on the device: every word of the query has to appear in the question or answer, ignoring case. It keeps the restartable + 300 ms debounce from PATTERNS.md §10. | Fine while the list is short (tens of FAQs). If it grows into hundreds, move search to Postgres (`ilike` or full-text search) behind the same `SearchFaqs` use case. |
-| 5 | Topic has no default | The topic dropdown starts empty and is required ("Choose a topic"). The prototype pre-selects "Trip tracking". I left it empty so tickets don't land in the wrong topic just because nobody changed the default. | Say if you'd rather pre-select a topic. |
+| 2 | Who reads support tickets | **Decided (2026-12-03):** a separate admin dashboard, built later. Until then, read `support_tickets` / `support-attachments` in the Supabase dashboard. Tracked in `docs/PRODUCTION.md` (auth branch). | Nothing now. |
+| 3 | "Email us" | Shows the shared `commonComingSoon` snackbar, as PLAN.md says. The row has no subtitle because the address isn't known yet. | When the support domain is decided, add `url_launcher` (already approved) and open a `mailto:` link (`docs/PRODUCTION.md`). |
+| 4 | FAQ search is done on the device | All FAQs are loaded once and filtered on the device (every query word must appear in the question or answer, case-insensitive; restartable + 300 ms debounce). Accepted for now. | Only if FAQs grow into hundreds: move search to Postgres behind the same `SearchFaqs` use case. |
+| 5 | Topic has no default | **Decided (2026-12-03):** start empty; the topic is required ("Choose a topic"). | Nothing. |
 
 ## Feature layout
 
