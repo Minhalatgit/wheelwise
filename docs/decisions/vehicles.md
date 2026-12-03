@@ -4,13 +4,16 @@ Round 2, PLAN.md phase 1 step 3 (feature rows 3 and 4): the Garage tab, the add 
 
 ## ⚠️ Needs your review / action
 
-| # | Item | What I did | What you need to do |
+Owner decisions from 2026-12-03 are applied below.
+
+| # | Item | Decision / what I did | What you need to do |
 |---|---|---|---|
-| 1 | Lowering the odometer when editing | The edit form accepts any reading from 0 to 9,999,999 km, also one lower than the saved value, so a typo (100,000 instead of 10,000) can be fixed. The fuel / expense / oil change features check new readings against the vehicle's odometer, so a lowered value only makes those checks looser. `TODO(decision)` in `vehicle_form.dart`. | Say if editing should refuse a lower reading (one `ValidationReason` + message). |
-| 2 | Limits I picked | Year 1950 to next year (DB allows up to 2100); odometer 0–9,999,999 km; oil interval 100–50,000 km; make / model 50 and registration 20 characters (DB limits; counted in code points like Postgres). Registration has no format check (plates vary by city and type). | Confirm or adjust. |
-| 3 | Realtime: reload on change instead of `.stream()` | PATTERNS.md §9 names `.stream(primaryKey: ['id'])`. The integration test showed it gives wrong lists: an insert made just before subscribing also arrives as a Realtime event, so `.stream()` holds that row twice, and a later update fixes only one copy (the Garage showed **two** default vehicles; a delete can leave a ghost row). `watchVehicles()` now subscribes to `postgres_changes` on `vehicles` (RLS applies) and **reloads the whole list with a normal query** after each change (200 ms debounce, so the trigger updates of one write cause one reload), on join and on re-join. This also picks up what the triggers do to the other rows. Garage relies on this stream: no manual reload after delete / set default / save; pull-to-refresh restarts the subscription. | Approve the deviation (and update PATTERNS.md §9 wording), or say if you prefer something else. Check once on a device against the hosted dev project that Realtime is enabled there. |
-| 4 | Oil reminder columns | `oil_notify_before_km`, `oil_time_reminder`, `oil_time_interval_months` are not on the `Vehicle` entity or the form; the form never sends them, so their defaults stay. | Oil change branch adds them (entity + model + its own update). |
-| 5 | Not tried on a device | Pages are covered by widget tests in light and dark; nothing was run on a simulator. | Run the dev flavor once (Garage → add → edit → set default → delete). |
+| 1 | Lowering the odometer when editing | **Allowed:** the edit form accepts any reading from 0 to 9,999,999 km, so typos can be fixed. Fuel / expense / oil change checks against the vehicle's odometer only get looser. | Nothing. |
+| 2 | Limits | **Confirmed:** year 1950 to next year; odometer 0–9,999,999 km; oil interval 100–50,000 km; make / model 50 and registration 20 characters (code points, like Postgres). No registration format check. | Nothing. |
+| 3 | Realtime: reload on change instead of `.stream()` | **Approved:** `watchVehicles()` subscribes to `postgres_changes` on `vehicles` and reloads the list with a normal query after each change (200 ms debounce, on join and re-join), because `.stream()` duplicated rows and left ghost rows in the integration test. PATTERNS.md §9 updated. | Check once on a device against the hosted dev project that Realtime is enabled there. |
+| 4 | Deleting a user who owns vehicles failed | **Fixed (approved):** the cascade from `auth.users` ran the `vehicles_reassign_default` trigger as `supabase_auth_admin`, which can't touch `vehicles`, so every user delete (dashboard or Edge Function) failed. Migration `20261203112223_vehicles_reassign_default_security_definer.sql` makes the trigger `security definer` (it only touches the deleted vehicle's own user's rows) and revokes direct execute. Integration test: deleting a user who owns vehicles succeeds and removes them. Found by the profile branch, whose Edge Function deletes vehicles first as a workaround; that step can be removed once this is merged. | Apply the migration on hosted dev / prod (`supabase db push`). |
+| 5 | Oil reminder columns | `oil_notify_before_km`, `oil_time_reminder`, `oil_time_interval_months` are not on the `Vehicle` entity or the form; their defaults stay. | Oil change branch adds them. |
+| 6 | Not tried on a device | Pages are covered by widget tests in light and dark; nothing was run on a simulator. | Run the dev flavor once (Garage → add → edit → set default → delete). |
 
 ## Domain
 

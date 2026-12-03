@@ -116,6 +116,31 @@ void main() {
       );
     });
 
+    test('deleting a user who owns vehicles removes them', () async {
+      final owner = await createSignedInTestUser();
+      final userId = owner.auth.currentUser!.id;
+      final first = await addVehicle(owner);
+      await addVehicle(owner);
+
+      // Used to fail: the cascade ran the reassign-default trigger as
+      // supabase_auth_admin, which has no access to vehicles.
+      await deleteTestUser(userId);
+
+      final admin = LocalSupabase.serviceClient();
+      addTearDown(admin.dispose);
+      expect(
+        await admin.from('vehicles').select('id').eq('user_id', userId),
+        isEmpty,
+      );
+      expect(
+        await admin
+            .from('vehicles')
+            .select('id')
+            .eq('id', first['id'] as String),
+        isEmpty,
+      );
+    });
+
     test('other users cannot see them', () async {
       final owner = await createSignedInTestUser();
       final other = await createSignedInTestUser();

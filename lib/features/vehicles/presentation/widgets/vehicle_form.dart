@@ -225,8 +225,8 @@ class _VehicleFormState extends State<VehicleForm> {
                 labelText: l10n.vehicleFormOdometerLabel,
                 suffixText: l10n.vehicleFormKmSuffix,
               ),
-              // TODO(decision): editing may lower the odometer (to fix a
-              // typo); see docs/decisions/vehicles.md, review item 1.
+              // Editing may lower the odometer, so typos can be fixed
+              // (approved 2026-12-03).
               validator: (v) => _intInRange(
                 v,
                 0,
