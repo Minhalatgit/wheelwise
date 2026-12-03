@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
+import '../features/oil_change/presentation/bloc/oil_reminder_bloc.dart';
+import '../features/oil_change/presentation/widgets/oil_reminder_sync.dart';
 import '../features/theme/presentation/bloc/theme_bloc.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'config/flavor.dart';
@@ -33,8 +35,11 @@ class App extends StatelessWidget {
         BlocProvider<ThemeBloc>(
           create: (_) => getIt<ThemeBloc>()..add(const ThemeStarted()),
         ),
+        BlocProvider<OilReminderBloc>(create: (_) => getIt<OilReminderBloc>()),
       ],
-      child: AppView(flavor: flavor, router: router),
+      child: OilReminderSync(
+        child: AppView(flavor: flavor, router: router),
+      ),
     );
   }
 }

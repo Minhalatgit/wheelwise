@@ -13,6 +13,10 @@ import 'package:wheelwise/features/fuel/presentation/bloc/fuel_log_bloc.dart';
 import 'package:wheelwise/features/fuel/presentation/pages/fuel_form_page.dart';
 import 'package:wheelwise/features/fuel/presentation/pages/fuel_log_page.dart';
 import 'package:wheelwise/features/home/presentation/pages/home_page.dart';
+import 'package:wheelwise/features/oil_change/presentation/bloc/oil_change_bloc.dart';
+import 'package:wheelwise/features/oil_change/presentation/bloc/oil_change_log_bloc.dart';
+import 'package:wheelwise/features/oil_change/presentation/pages/oil_change_log_page.dart';
+import 'package:wheelwise/features/oil_change/presentation/pages/oil_change_page.dart';
 import 'package:wheelwise/features/profile/domain/entities/profile.dart';
 import 'package:wheelwise/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:wheelwise/features/profile/presentation/pages/profile_page.dart';
@@ -25,6 +29,7 @@ import 'package:wheelwise/l10n/gen/app_localizations.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/mocks/auth_mocks.dart';
 import '../../helpers/mocks/fuel_mocks.dart';
+import '../../helpers/mocks/oil_change_mocks.dart';
 import '../../helpers/mocks/profile_mocks.dart';
 import '../../helpers/mocks/vehicles_mocks.dart';
 
@@ -113,6 +118,31 @@ void main() {
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.byType(HomePage), findsOneWidget);
+  });
+
+  testWidgets('opens Oil change from Home, and the log form', (tester) async {
+    getIt
+      ..registerFactory<OilChangeBloc>(() {
+        final bloc = MockOilChangeBloc();
+        when(() => bloc.state).thenReturn(const OilChangeNoVehicle());
+        return bloc;
+      })
+      ..registerFactory<OilChangeLogBloc>(() {
+        final bloc = MockOilChangeLogBloc();
+        when(() => bloc.state).thenReturn(const OilChangeLogNoVehicle());
+        return bloc;
+      });
+    await pumpRouter(tester);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Oil change'));
+    await tester.tap(find.text('Oil change'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OilChangePage), findsOneWidget);
+
+    router.pushNamed(AppRouteNames.oilChangeLog);
+    await tester.pumpAndSettle();
+    expect(find.byType(OilChangeLogPage), findsOneWidget);
   });
 
   testWidgets('opens the fuel log from Home, and the fuel forms', (

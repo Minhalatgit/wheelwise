@@ -1,0 +1,6 @@
+{
+  "oil_km_reminder": true,
+  "oil_notify_before_km": 300,
+  "oil_time_reminder": false,
+  "oil_time_interval_months": 3
+}
