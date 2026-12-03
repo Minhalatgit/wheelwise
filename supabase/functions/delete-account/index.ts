@@ -2,17 +2,8 @@
 //
 // 1. Verifies the caller's access token with the auth server.
 // 2. Removes every file under `<uid>/` in the user's storage buckets.
-// 3. Deletes the user's vehicles with the service role (see below).
-// 4. Deletes the auth user with the service role. Every user table references
+// 3. Deletes the auth user with the service role. Every user table references
 //    auth.users with `on delete cascade`, so the remaining rows go with it.
-//
-// Why step 3: the cascade from auth.users runs as `supabase_auth_admin`, and
-// the `vehicles_reassign_default` delete trigger (security invoker) then
-// fails with "permission denied for table vehicles", so the auth server
-// answers "Database error deleting user". Deleting the vehicles first, as
-// the service role, avoids that. The vehicles branch fixes the trigger
-// (migration 20261203112223_vehicles_reassign_default_security_definer);
-// this step is removed when that is merged into this branch.
 //
 // Storage is emptied first: if that fails the account still exists and the
 // user can simply try again.
@@ -95,11 +86,6 @@ Deno.serve(async (req) => {
     for (const bucket of USER_BUCKETS) {
       await emptyFolder(admin, bucket, userId);
     }
-    const { error: vehiclesError } = await admin
-      .from("vehicles")
-      .delete()
-      .eq("user_id", userId);
-    if (vehiclesError) throw vehiclesError;
     const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
     if (deleteError) throw deleteError;
   } catch (e) {

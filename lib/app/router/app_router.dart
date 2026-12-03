@@ -2,8 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/di/injection.dart';
-import '../../core/utils/l10n_extension.dart';
-import '../../core/widgets/placeholder_page.dart';
 import '../../features/account/presentation/bloc/delete_account_bloc.dart';
 import '../../features/account/presentation/pages/delete_account_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
@@ -24,6 +22,10 @@ import '../../features/profile/presentation/bloc/edit_profile_bloc.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/profile/presentation/pages/edit_profile_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
+import '../../features/vehicles/presentation/bloc/vehicles_bloc.dart';
+import '../../features/vehicles/presentation/pages/vehicle_form_page.dart';
+import '../../features/vehicles/presentation/pages/vehicles_page.dart';
 import '../config/app_info.dart';
 import 'app_shell.dart';
 import 'go_router_refresh_stream.dart';
@@ -135,8 +137,11 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.garage,
                   name: AppRouteNames.garage,
-                  builder: (context, state) =>
-                      PlaceholderPage(title: context.l10n.navGarage),
+                  builder: (context, state) => BlocProvider(
+                    create: (_) =>
+                        getIt<VehiclesBloc>()..add(const VehiclesRequested()),
+                    child: const VehiclesPage(),
+                  ),
                 ),
               ],
             ),
@@ -254,7 +259,30 @@ abstract final class AppRouter {
   ];
 
   /// Add / edit vehicle.
-  static List<RouteBase> _vehicleRoutes() => const [];
+  static List<RouteBase> _vehicleRoutes() => [
+    GoRoute(
+      path: AppRoutes.vehicleNew,
+      name: AppRouteNames.vehicleNew,
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<VehicleFormBloc>()..add(const VehicleFormStarted()),
+        child: const VehicleFormPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.vehicleEdit,
+      name: AppRouteNames.vehicleEdit,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<VehicleFormBloc>()
+          ..add(
+            VehicleFormStarted(
+              vehicleId: state.pathParameters[AppRouteParams.id],
+            ),
+          ),
+        child: const VehicleFormPage(),
+      ),
+    ),
+  ];
 
   /// Fuel log, add / edit fuel.
   static List<RouteBase> _fuelRoutes() => const [];
