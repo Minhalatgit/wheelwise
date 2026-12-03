@@ -37,6 +37,18 @@ import '../../features/theme/domain/repositories/theme_repository.dart';
 import '../../features/theme/domain/usecases/get_theme_mode.dart';
 import '../../features/theme/domain/usecases/set_theme_mode.dart';
 import '../../features/theme/presentation/bloc/theme_bloc.dart';
+import '../../features/vehicles/data/datasources/vehicle_remote_data_source.dart';
+import '../../features/vehicles/data/repositories/vehicle_repository_impl.dart';
+import '../../features/vehicles/domain/repositories/vehicle_repository.dart';
+import '../../features/vehicles/domain/usecases/add_vehicle.dart';
+import '../../features/vehicles/domain/usecases/delete_vehicle.dart';
+import '../../features/vehicles/domain/usecases/get_vehicle.dart';
+import '../../features/vehicles/domain/usecases/set_default_vehicle.dart';
+import '../../features/vehicles/domain/usecases/update_vehicle.dart';
+import '../../features/vehicles/domain/usecases/watch_default_vehicle.dart';
+import '../../features/vehicles/domain/usecases/watch_vehicles.dart';
+import '../../features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
+import '../../features/vehicles/presentation/bloc/vehicles_bloc.dart';
 import '../media/data/datasources/image_picker_data_source.dart';
 import '../media/data/repositories/media_repository_impl.dart';
 import '../media/domain/repositories/media_repository.dart';
@@ -146,7 +158,42 @@ void _initAuth() {
 void _initProfile() {}
 
 /// Vehicles and the default vehicle.
-void _initVehicles() {}
+void _initVehicles() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<VehicleRemoteDataSource>(
+      () => VehicleRemoteDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<VehicleRepository>(
+      () => VehicleRepositoryImpl(getIt()),
+    )
+    // Use cases. WatchDefaultVehicle is for Home, fuel, expenses and oil
+    // change.
+    ..registerLazySingleton(() => WatchVehicles(getIt()))
+    ..registerLazySingleton(() => WatchDefaultVehicle(getIt()))
+    ..registerLazySingleton(() => GetVehicle(getIt()))
+    ..registerLazySingleton(() => AddVehicle(getIt()))
+    ..registerLazySingleton(() => UpdateVehicle(getIt()))
+    ..registerLazySingleton(() => DeleteVehicle(getIt()))
+    ..registerLazySingleton(() => SetDefaultVehicle(getIt()))
+    // Blocs
+    ..registerFactory(
+      () => VehiclesBloc(
+        watchVehicles: getIt(),
+        deleteVehicle: getIt(),
+        setDefaultVehicle: getIt(),
+      ),
+    )
+    ..registerFactory(
+      () => VehicleFormBloc(
+        getVehicle: getIt(),
+        addVehicle: getIt(),
+        updateVehicle: getIt(),
+        deleteVehicle: getIt(),
+      ),
+    );
+}
 
 /// Fuel log and fuel average.
 void _initFuel() {}

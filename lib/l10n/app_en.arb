@@ -504,5 +504,242 @@
   "helpSupportSent": "Thanks! Your message has been sent.",
   "@helpSupportSent": {
     "description": "Snackbar after a support message was sent."
+  },
+  "vehicleGarageTitle": "My vehicles",
+  "@vehicleGarageTitle": {
+    "description": "App bar title of the Garage tab, which lists the user's vehicles."
+  },
+  "vehicleGarageEmpty": "Add your first vehicle to start tracking fuel, expenses and oil changes.",
+  "@vehicleGarageEmpty": {
+    "description": "Garage tab message when the user has no vehicles yet."
+  },
+  "vehicleAddAction": "Add vehicle",
+  "@vehicleAddAction": {
+    "description": "Button that opens the Add vehicle form (Garage empty state, Garage list)."
+  },
+  "vehicleGarageHint": "Tap a vehicle to make it your default vehicle.",
+  "@vehicleGarageHint": {
+    "description": "Hint above the vehicle list in the Garage tab."
+  },
+  "vehicleDefaultBadge": "Default",
+  "@vehicleDefaultBadge": {
+    "description": "Badge on the default vehicle's card in the Garage tab."
+  },
+  "vehicleEditAction": "Edit",
+  "@vehicleEditAction": {
+    "description": "Button on a vehicle card that opens the Edit vehicle form."
+  },
+  "vehicleTypeCar": "Car",
+  "@vehicleTypeCar": {
+    "description": "Vehicle type: car."
+  },
+  "vehicleTypeBike": "Bike",
+  "@vehicleTypeBike": {
+    "description": "Vehicle type: motorbike."
+  },
+  "vehicleFuelPetrol": "Petrol",
+  "@vehicleFuelPetrol": {
+    "description": "Fuel type: petrol."
+  },
+  "vehicleFuelDiesel": "Diesel",
+  "@vehicleFuelDiesel": {
+    "description": "Fuel type: diesel."
+  },
+  "vehicleFuelCng": "CNG",
+  "@vehicleFuelCng": {
+    "description": "Fuel type: compressed natural gas."
+  },
+  "vehicleFuelHybrid": "Hybrid",
+  "@vehicleFuelHybrid": {
+    "description": "Fuel type: hybrid."
+  },
+  "vehicleFormAddTitle": "Add vehicle",
+  "@vehicleFormAddTitle": {
+    "description": "App bar title of the form that adds a vehicle."
+  },
+  "vehicleFormEditTitle": "Edit vehicle",
+  "@vehicleFormEditTitle": {
+    "description": "App bar title of the form that edits a vehicle."
+  },
+  "vehicleFormTypeLabel": "Type",
+  "@vehicleFormTypeLabel": {
+    "description": "Label above the Car / Bike choice on the vehicle form."
+  },
+  "vehicleFormMakeLabel": "Make",
+  "@vehicleFormMakeLabel": {
+    "description": "Label of the make (manufacturer) field on the vehicle form."
+  },
+  "vehicleFormMakeHint": "e.g. Toyota",
+  "@vehicleFormMakeHint": {
+    "description": "Hint of the make field on the vehicle form."
+  },
+  "vehicleFormMakeRequired": "Enter the make",
+  "@vehicleFormMakeRequired": {
+    "description": "Error under the make field when it is empty."
+  },
+  "vehicleFormModelLabel": "Model",
+  "@vehicleFormModelLabel": {
+    "description": "Label of the model field on the vehicle form."
+  },
+  "vehicleFormModelHint": "e.g. Corolla",
+  "@vehicleFormModelHint": {
+    "description": "Hint of the model field on the vehicle form."
+  },
+  "vehicleFormModelRequired": "Enter the model",
+  "@vehicleFormModelRequired": {
+    "description": "Error under the model field when it is empty."
+  },
+  "vehicleFormYearLabel": "Year",
+  "@vehicleFormYearLabel": {
+    "description": "Label of the model year field on the vehicle form."
+  },
+  "vehicleFormRegistrationLabel": "Registration no.",
+  "@vehicleFormRegistrationLabel": {
+    "description": "Label of the registration (number plate) field on the vehicle form."
+  },
+  "vehicleFormRegistrationHint": "e.g. ABC-123",
+  "@vehicleFormRegistrationHint": {
+    "description": "Hint of the registration field on the vehicle form."
+  },
+  "vehicleFormRegistrationRequired": "Enter the registration number",
+  "@vehicleFormRegistrationRequired": {
+    "description": "Error under the registration field when it is empty."
+  },
+  "vehicleFormOdometerLabel": "Current odometer",
+  "@vehicleFormOdometerLabel": {
+    "description": "Label of the current odometer reading field on the vehicle form."
+  },
+  "vehicleFormFuelTypeLabel": "Fuel type",
+  "@vehicleFormFuelTypeLabel": {
+    "description": "Label above the fuel type choice on the vehicle form."
+  },
+  "vehicleFormOilIntervalLabel": "Oil change interval",
+  "@vehicleFormOilIntervalLabel": {
+    "description": "Label of the oil change interval field on the vehicle form."
+  },
+  "vehicleFormOilIntervalHelper": "Distance between oil changes",
+  "@vehicleFormOilIntervalHelper": {
+    "description": "Helper text under the oil change interval field."
+  },
+  "vehicleFormKmSuffix": "km",
+  "@vehicleFormKmSuffix": {
+    "description": "Unit shown after the odometer and oil interval fields."
+  },
+  "vehicleFormDefaultLabel": "Use as default vehicle",
+  "@vehicleFormDefaultLabel": {
+    "description": "Switch on the vehicle form that makes the vehicle the default vehicle."
+  },
+  "vehicleFormDefaultSubtitle": "Home, fuel, expenses and oil change use your default vehicle.",
+  "@vehicleFormDefaultSubtitle": {
+    "description": "Subtitle of the default vehicle switch."
+  },
+  "vehicleFormAlreadyDefault": "This is your default vehicle. To change it, tap another vehicle in your garage.",
+  "@vehicleFormAlreadyDefault": {
+    "description": "Subtitle of the default vehicle switch when editing the vehicle that is already the default."
+  },
+  "vehicleSaved": "Changes saved",
+  "@vehicleSaved": {
+    "description": "Snackbar after a vehicle was edited."
+  },
+  "vehicleAdded": "Vehicle added",
+  "@vehicleAdded": {
+    "description": "Snackbar after a vehicle was added."
+  },
+  "vehicleDeleted": "Vehicle deleted",
+  "@vehicleDeleted": {
+    "description": "Snackbar after a vehicle was deleted."
+  },
+  "vehicleDeleteConfirmMessage": "Its fuel entries, expenses, oil changes and trips will be deleted too. This can't be undone.",
+  "@vehicleDeleteConfirmMessage": {
+    "description": "Message of the dialog that confirms deleting a vehicle."
+  },
+  "vehicleName": "{make} {model}",
+  "@vehicleName": {
+    "description": "A vehicle's name: make then model, e.g. Toyota Corolla.",
+    "placeholders": {
+      "make": {
+        "type": "String",
+        "example": "Toyota"
+      },
+      "model": {
+        "type": "String",
+        "example": "Corolla"
+      }
+    }
+  },
+  "vehicleSubtitle": "{year} · {registration}",
+  "@vehicleSubtitle": {
+    "description": "Second line of a vehicle card: model year and registration, e.g. 2020 · ABC-123.",
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "example": "2020"
+      },
+      "registration": {
+        "type": "String",
+        "example": "ABC-123"
+      }
+    }
+  },
+  "vehicleDefaultChanged": "{name} is now your default vehicle.",
+  "@vehicleDefaultChanged": {
+    "description": "Snackbar after the user tapped a vehicle to make it the default vehicle.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Toyota Corolla"
+      }
+    }
+  },
+  "vehicleDeleteConfirmTitle": "Delete {name}?",
+  "@vehicleDeleteConfirmTitle": {
+    "description": "Title of the dialog that confirms deleting a vehicle.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Toyota Corolla"
+      }
+    }
+  },
+  "vehicleFormYearInvalid": "Enter a year from {min} to {max}",
+  "@vehicleFormYearInvalid": {
+    "description": "Error under the year field when it is not a valid year.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "1950"
+      },
+      "max": {
+        "type": "int",
+        "example": "2027"
+      }
+    }
+  },
+  "vehicleFormOdometerInvalid": "Enter a reading from 0 to {max} km",
+  "@vehicleFormOdometerInvalid": {
+    "description": "Error under the odometer field when it is empty or out of range.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "9,999,999"
+      }
+    }
+  },
+  "vehicleFormOilIntervalInvalid": "Enter an interval from {min} to {max} km",
+  "@vehicleFormOilIntervalInvalid": {
+    "description": "Error under the oil change interval field when it is empty or out of range.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "100"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "50,000"
+      }
+    }
   }
 }

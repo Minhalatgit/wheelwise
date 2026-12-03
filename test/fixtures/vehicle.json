@@ -1,0 +1,18 @@
+{
+  "id": "3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+  "user_id": "11111111-2222-3333-4444-555555555555",
+  "type": "car",
+  "make": "Toyota",
+  "model": "Corolla",
+  "year": 2020,
+  "registration_no": "ABC-123",
+  "fuel_type": "petrol",
+  "odometer_km": 48250,
+  "oil_interval_km": 3000,
+  "oil_notify_before_km": 300,
+  "oil_time_reminder": false,
+  "oil_time_interval_months": 3,
+  "is_default": true,
+  "created_at": "2026-12-03T10:15:30.123+00:00",
+  "updated_at": "2026-12-03T10:15:30.123+00:00"
+}

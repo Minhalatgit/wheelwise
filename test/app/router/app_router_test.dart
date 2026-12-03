@@ -5,16 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:wheelwise/app/router/app_router.dart';
 import 'package:wheelwise/app/theme/app_theme.dart';
-import 'package:wheelwise/core/widgets/placeholder_page.dart';
+import 'package:wheelwise/core/di/injection.dart';
 import 'package:wheelwise/features/auth/domain/entities/auth_user.dart';
 import 'package:wheelwise/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:wheelwise/features/home/presentation/pages/home_page.dart';
 import 'package:wheelwise/features/theme/domain/entities/app_theme_mode.dart';
 import 'package:wheelwise/features/theme/presentation/bloc/theme_bloc.dart';
+import 'package:wheelwise/features/vehicles/presentation/bloc/vehicles_bloc.dart';
+import 'package:wheelwise/features/vehicles/presentation/pages/vehicles_page.dart';
 import 'package:wheelwise/l10n/gen/app_localizations.dart';
 
 import '../../helpers/mocks.dart';
 import '../../helpers/mocks/auth_mocks.dart';
+import '../../helpers/mocks/vehicles_mocks.dart';
 
 void main() {
   late MockThemeBloc themeBloc;
@@ -30,9 +33,18 @@ void main() {
     authBloc = MockAuthBloc();
     when(() => authBloc.state).thenReturn(const AuthAuthenticated(user));
     router = AppRouter.create(authBloc: authBloc);
+    // The Garage tab's route builder resolves its Bloc from get_it.
+    getIt.registerFactory<VehiclesBloc>(() {
+      final bloc = MockVehiclesBloc();
+      when(() => bloc.state).thenReturn(const VehiclesLoadSuccess([]));
+      return bloc;
+    });
   });
 
-  tearDown(() => router.dispose());
+  tearDown(() async {
+    router.dispose();
+    await getIt.reset();
+  });
 
   Future<void> pumpRouter(WidgetTester tester, {ThemeData? theme}) {
     return tester.pumpWidget(
@@ -68,12 +80,7 @@ void main() {
 
     await tester.tap(find.text('Garage'));
     await tester.pumpAndSettle();
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is PlaceholderPage && w.title == 'Garage',
-      ),
-      findsOneWidget,
-    );
+    expect(find.byType(VehiclesPage), findsOneWidget);
     expect(router.state.matchedLocation, AppRoutes.garage);
 
     await tester.tap(find.text('Profile'));

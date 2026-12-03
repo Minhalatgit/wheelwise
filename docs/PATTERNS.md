@@ -365,7 +365,7 @@ core/media/
 
 ## 9. Default vehicle (shared across features)
 
-- `vehicles` is published to Supabase Realtime (Wave 0 migration). `VehicleRemoteDataSource.watchVehicles()` uses `.stream(primaryKey: ['id'])`; RLS applies to it.
+- `vehicles` is published to Supabase Realtime (Wave 0 migration). `VehicleRemoteDataSource.watchVehicles()` subscribes to `postgres_changes` on `vehicles` (RLS applies) and uses each event only as a "something changed" signal: it **reloads the whole list with a normal query** (debounced, and on join / re-join). Don't use `.stream(primaryKey: ...)`: integration tests showed it duplicates a row inserted just before subscribing and can leave deleted rows behind (approved 2026-12-03). Reloading also picks up what triggers do to other rows (e.g. the default flag).
 - Use cases `WatchVehicles` and `WatchDefaultVehicle` (`StreamUseCase`). Any Bloc that needs the default vehicle subscribes with `emit.forEach` in a `restartable()` handler, so odometer changes made by database triggers (after a fuel entry, oil change or trip) appear without manual refreshes.
 - With no vehicles, the stream emits `null`; screens show the "Add your first vehicle" `EmptyView`.
 - Other lists (fuel, expenses, oil changes, trips, notifications) are fetched on demand and refreshed per section 3.3.

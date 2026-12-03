@@ -34,11 +34,26 @@ abstract final class LocalSupabase {
     authOptions: const AuthClientOptions(autoRefreshToken: false),
   );
 
+  /// A client with the local secret key (bypasses RLS). Test code only, for
+  /// checking what is left in the database.
+  static SupabaseClient serviceClient() => _adminClient();
+
   static SupabaseClient _adminClient() => SupabaseClient(
     url,
     secretKey!,
     authOptions: const AuthClientOptions(autoRefreshToken: false),
   );
+}
+
+/// Deletes the auth user [userId] through the admin API, as the dashboard
+/// and the `delete-account` Edge Function do. Their rows cascade.
+Future<void> deleteTestUser(String userId) async {
+  final admin = LocalSupabase._adminClient();
+  try {
+    await admin.auth.admin.deleteUser(userId);
+  } finally {
+    await admin.dispose();
+  }
 }
 
 /// Creates a fresh, already-confirmed user through the admin API and returns
