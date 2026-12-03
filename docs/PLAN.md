@@ -95,18 +95,18 @@ The prototype shows the main "happy path" screens only. These are needed for a w
 - `trips` (user_id, vehicle_id, started_at, ended_at, distance_m, duration_s, polyline (encoded), start_label?, end_label?)
 - `notifications` (user_id, type, payload jsonb, read_at?): no title/body; the app renders localized text from `type` + `payload`
 - `faqs` (public read), `support_tickets` (user_id, topic, message, attachment_path?; insert own)
-- A trigger keeps `vehicles.odometer_km` at the highest reading from fuel entries, expenses, oil changes and trips. Odometer drives the oil-change countdown.
+- A trigger keeps `vehicles.odometer_km` at the highest reading from fuel entries, expenses and oil changes. Trips do not change it. Odometer drives the oil-change countdown.
 - Storage buckets (path-scoped RLS): `avatars`, `receipts`, `support-attachments`
 - Later: `chat_messages`
 
 **Derived values (use cases, not stored):** fuel average (km/L between full tanks), month totals, oil change km left / next due, weekly trip stats.
 
-**Generated notifications:** "fuel average improved" and "oil change coming up" are created when a fuel entry, oil change or trip is saved. "Monthly summary ready" needs a scheduled job (`pg_cron` or a scheduled Edge Function).
+**Generated notifications:** "fuel average improved" and "oil change coming up" are created when a fuel entry or oil change is saved. "Monthly summary ready" needs a scheduled job (`pg_cron` or a scheduled Edge Function).
 
 ## 4. Trip tracking: how it works (manual start / end)
 - **Start:** the user taps Start trip (Trips tab, Home quick action). It uses the default vehicle. The app starts a location **foreground service** and shows the "Recording trip" notification.
 - **During the trip:** GPS points are collected while the app is open, in the background or with the screen locked. Points are buffered on the device so nothing is lost if the network drops. The Home live trip card and the Live trip screen show distance, time and average speed.
-- **End:** the user taps End trip (Live trip screen or the notification's Open action). The trip is saved with an encoded polyline, distance, duration, and start/end place names (reverse geocoding), then the odometer is updated and a "Trip saved" notification is added.
+- **End:** the user taps End trip (Live trip screen or the notification's Open action). The trip is saved with an encoded polyline, distance, duration, and start/end place names (reverse geocoding), and a "Trip saved" notification is added. The vehicle odometer is not changed.
 - **Permissions are lighter than the prototype's:** because the user starts the trip while the app is open, **"While using the app" location is enough** on both platforms. No "Allow all the time", so no Play background-location declaration form or demo video, and a simpler App Store review.
 - **Android:** the foreground service keeps recording if the user swipes the app away. Some OEMs (Xiaomi, Oppo, Vivo) still kill it, so Trip settings shows a "turn off battery optimisation" tip as a recommendation, not a requirement.
 - **iOS:** recording continues in the background (blue location indicator). If the user **force-quits** the app, iOS stops it; the trip is saved up to that point and can be ended next time the app opens.
@@ -172,10 +172,13 @@ Every package below is approved. Each is added to `pubspec.yaml` by the ticket f
 - **Push notifications use FCM** (phase 3): app saves its FCM token to a `device_tokens` table (RLS); a trigger on `notifications` calls an Edge Function `send-push` that sends through the FCM HTTP v1 API with a service-account key held in Supabase secrets. iOS delivery goes through APNs (needs an APNs key from the Apple Developer account). v1 stays on local notifications + the in-app inbox.
 - Implementation patterns are fixed in `docs/PATTERNS.md` (2026-12-03), including: image picking is shared in `core/media/` (own domain/data folders), uploads belong to each feature; `ValidationFailure` carries a `ValidationReason` (+ optional `limit`) so business rules get specific localized messages.
 - **All packages in section 5 are approved** (2026-12-03); each is added by the ticket that needs it.
-- Bundle ID, support email domain and Terms / Privacy URLs are **TBD**. Until then, the Google sign-in button, Terms / Privacy links and "Email us" show a **plain snackbar** with localised text.
+- Bundle ID is **`com.wheelwise.app`** (`.dev` suffix for dev) (2026-12-04).
+- Support email domain and Terms / Privacy URLs move to the **production plan** (`docs/PRODUCTION.md`). Until then, the Terms / Privacy links and "Email us" show a **plain snackbar** with localised text.
+- Sign-in stays on **Supabase Auth** (no Firebase Auth). Google and Apple code is written now; the Google client IDs and the Apple Developer account move to the production plan. While unconfigured, the buttons show a clear localised message (2026-12-04).
+- **Google Maps keys** move to the production plan; builds without them must still work (2026-12-04).
+- **Trips do not change the vehicle odometer** (2026-12-04).
 
 ### Still open
-- Bundle ID (blocks real Google/Apple sign-in in phase 1 and Maps in phase 2).
 - Support email domain, Terms / Privacy Policy URLs.
 - First step: **Auth (email/password)**, phase 1 step 1.
 
