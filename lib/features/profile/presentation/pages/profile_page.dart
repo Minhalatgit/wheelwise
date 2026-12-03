@@ -9,6 +9,8 @@ import '../../../../core/utils/l10n_extension.dart';
 import '../../../../core/utils/snackbar.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../notifications/presentation/bloc/notification_badge_bloc.dart';
+import '../../../notifications/presentation/widgets/notification_menu_tile.dart';
 import '../../../theme/presentation/bloc/theme_bloc.dart';
 import '../../domain/entities/profile.dart';
 import '../bloc/profile_bloc.dart';
@@ -72,8 +74,12 @@ class ProfilePage extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.profileTitle)),
         body: RefreshIndicator(
-          onRefresh: () async =>
-              context.read<ProfileBloc>().add(const ProfileRefreshed()),
+          onRefresh: () async {
+            context.read<ProfileBloc>().add(const ProfileRefreshed());
+            context.read<NotificationBadgeBloc>().add(
+              const NotificationBadgeRequested(),
+            );
+          },
           child: ListView(
             padding: EdgeInsets.all(spacing.md),
             children: [
@@ -110,6 +116,7 @@ class ProfilePage extends StatelessWidget {
                     label: l10n.profileEditProfile,
                     onTap: () => _openEditProfile(context),
                   ),
+                  const NotificationMenuTile(),
                   ProfileMenuTile(
                     icon: Icons.contrast_rounded,
                     label: l10n.profileAppearance,

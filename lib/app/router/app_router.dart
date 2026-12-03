@@ -26,6 +26,9 @@ import '../../features/help/presentation/bloc/support_form_bloc.dart';
 import '../../features/help/presentation/pages/faqs_page.dart';
 import '../../features/help/presentation/pages/support_form_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/notifications/presentation/bloc/notification_badge_bloc.dart';
+import '../../features/notifications/presentation/bloc/notifications_bloc.dart';
+import '../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../features/oil_change/presentation/bloc/oil_change_bloc.dart';
 import '../../features/oil_change/presentation/bloc/oil_change_log_bloc.dart';
 import '../../features/oil_change/presentation/pages/oil_change_log_page.dart';
@@ -162,9 +165,18 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.profile,
                   name: AppRouteNames.profile,
-                  builder: (context, state) => BlocProvider(
-                    create: (_) =>
-                        getIt<ProfileBloc>()..add(const ProfileRequested()),
+                  builder: (context, state) => MultiBlocProvider(
+                    providers: [
+                      BlocProvider(
+                        create: (_) =>
+                            getIt<ProfileBloc>()..add(const ProfileRequested()),
+                      ),
+                      BlocProvider(
+                        create: (_) =>
+                            getIt<NotificationBadgeBloc>()
+                              ..add(const NotificationBadgeRequested()),
+                      ),
+                    ],
                     child: const ProfilePage(appVersion: AppInfo.version),
                   ),
                 ),
@@ -385,7 +397,17 @@ abstract final class AppRouter {
   ];
 
   /// Notifications inbox.
-  static List<RouteBase> _notificationRoutes() => const [];
+  static List<RouteBase> _notificationRoutes() => [
+    GoRoute(
+      path: AppRoutes.notifications,
+      name: AppRouteNames.notifications,
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<NotificationsBloc>()..add(const NotificationsRequested()),
+        child: const NotificationsPage(),
+      ),
+    ),
+  ];
 
   /// FAQs, contact support.
   static List<RouteBase> _helpRoutes() => [

@@ -13,6 +13,9 @@ import 'package:wheelwise/features/fuel/presentation/bloc/fuel_log_bloc.dart';
 import 'package:wheelwise/features/fuel/presentation/pages/fuel_form_page.dart';
 import 'package:wheelwise/features/fuel/presentation/pages/fuel_log_page.dart';
 import 'package:wheelwise/features/home/presentation/pages/home_page.dart';
+import 'package:wheelwise/features/notifications/presentation/bloc/notification_badge_bloc.dart';
+import 'package:wheelwise/features/notifications/presentation/bloc/notifications_bloc.dart';
+import 'package:wheelwise/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:wheelwise/features/oil_change/presentation/bloc/oil_change_bloc.dart';
 import 'package:wheelwise/features/oil_change/presentation/bloc/oil_change_log_bloc.dart';
 import 'package:wheelwise/features/oil_change/presentation/pages/oil_change_log_page.dart';
@@ -29,6 +32,7 @@ import 'package:wheelwise/l10n/gen/app_localizations.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/mocks/auth_mocks.dart';
 import '../../helpers/mocks/fuel_mocks.dart';
+import '../../helpers/mocks/notifications_mocks.dart';
 import '../../helpers/mocks/oil_change_mocks.dart';
 import '../../helpers/mocks/profile_mocks.dart';
 import '../../helpers/mocks/vehicles_mocks.dart';
@@ -55,6 +59,11 @@ void main() {
     );
     // The Profile tab's route builder resolves its Bloc from get_it.
     getIt.registerFactory<ProfileBloc>(() => profileBloc);
+    getIt.registerFactory<NotificationBadgeBloc>(() {
+      final bloc = MockNotificationBadgeBloc();
+      when(() => bloc.state).thenReturn(const NotificationBadgeInitial());
+      return bloc;
+    });
     router = AppRouter.create(authBloc: authBloc);
     // The Garage tab's route builder resolves its Bloc from get_it.
     getIt.registerFactory<VehiclesBloc>(() {
@@ -177,6 +186,20 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => formEvents.last.add(const FuelFormStarted(entryId: 'f1')))
         .called(1);
+  });
+
+  testWidgets('opens the notifications inbox', (tester) async {
+    final bloc = MockNotificationsBloc();
+    when(() => bloc.state).thenReturn(const NotificationsLoadSuccess([]));
+    getIt.registerFactory<NotificationsBloc>(() => bloc);
+    await pumpRouter(tester);
+    await tester.pumpAndSettle();
+
+    router.push(AppRoutes.notifications);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationsPage), findsOneWidget);
+    verify(() => bloc.add(const NotificationsRequested())).called(1);
   });
 
   test('route paths with an id use the shared parameter name', () {

@@ -1108,7 +1108,7 @@
   "expenseDeleteConfirmMessage": "Its receipt photo is deleted too. This can't be undone.",
   "@expenseDeleteConfirmMessage": {
     "description": "Message of the delete confirmation."
-    },
+  },
   "fuelLogTitle": "Fuel log",
   "@fuelLogTitle": {
     "description": "Title of the fuel log screen."
@@ -1449,5 +1449,193 @@
         "type": "int"
       }
     }
+  },
+  "notificationTitle": "Notifications",
+  "@notificationTitle": {
+    "description": "Title of the inbox and its Profile menu row."
+  },
+  "notificationMarkAllRead": "Mark all read",
+  "@notificationMarkAllRead": {
+    "description": "Marks every notification as read."
+  },
+  "notificationToday": "Today",
+  "@notificationToday": {
+    "description": "Heading for today's notifications."
+  },
+  "notificationEarlier": "Earlier",
+  "@notificationEarlier": {
+    "description": "Heading for older notifications."
+  },
+  "notificationEmpty": "No notifications yet",
+  "@notificationEmpty": {
+    "description": "Empty inbox."
+  },
+  "notificationUnreadLabel": "Unread",
+  "@notificationUnreadLabel": {
+    "description": "Screen reader label of the unread dot."
+  },
+  "notificationJustNow": "Just now",
+  "@notificationJustNow": {
+    "description": "Age of a notification under a minute old."
+  },
+  "notificationMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@notificationMinutesAgo": {
+    "description": "Age in minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@notificationHoursAgo": {
+    "description": "Age in hours.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationWelcomeTitle": "Welcome to Wheelwise",
+  "@notificationWelcomeTitle": {
+    "description": "Title of the welcome notification."
+  },
+  "notificationWelcomeBody": "Add your vehicle to start tracking fuel and expenses.",
+  "@notificationWelcomeBody": {
+    "description": "Body of the welcome notification."
+  },
+  "notificationOilTitle": "Oil change coming up",
+  "@notificationOilTitle": {
+    "description": "Title of the oil change notification."
+  },
+  "notificationOilBody": "{vehicle} is {km} km away from its next oil change.",
+  "@notificationOilBody": {
+    "description": "Oil change not yet due.",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "notificationOilDueBody": "{vehicle} is due for an oil change.",
+  "@notificationOilDueBody": {
+    "description": "Oil change due or overdue.",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationOilGenericBody": "An oil change is coming up.",
+  "@notificationOilGenericBody": {
+    "description": "Oil change without details."
+  },
+  "notificationFuelTitle": "Fuel average improved",
+  "@notificationFuelTitle": {
+    "description": "Title of the fuel average notification."
+  },
+  "notificationFuelBody": "{vehicle} is doing {current} km/L this month, up from {previous} km/L.",
+  "@notificationFuelBody": {
+    "description": "Body of the fuel average notification.",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      },
+      "current": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "previous": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "notificationFuelGenericBody": "Your fuel average has improved.",
+  "@notificationFuelGenericBody": {
+    "description": "Fuel average without details."
+  },
+  "notificationTripTitle": "Trip saved",
+  "@notificationTripTitle": {
+    "description": "Title of the trip notification."
+  },
+  "notificationTripRouteBody": "{start} → {end} · {km} km",
+  "@notificationTripRouteBody": {
+    "description": "Trip with place names.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "km": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "notificationTripBody": "A {km} km trip was saved.",
+  "@notificationTripBody": {
+    "description": "Trip without place names.",
+    "placeholders": {
+      "km": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "notificationTripGenericBody": "Your trip was saved.",
+  "@notificationTripGenericBody": {
+    "description": "Trip without details."
+  },
+  "notificationSummaryTitle": "Monthly summary ready",
+  "@notificationSummaryTitle": {
+    "description": "Title of the monthly summary notification."
+  },
+  "notificationSummaryBody": "{month}: you spent {amount} across fuel and expenses.",
+  "@notificationSummaryBody": {
+    "description": "Body of the monthly summary.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "double",
+        "format": "currency",
+        "optionalParameters": {
+          "symbol": "Rs ",
+          "decimalDigits": 0
+        }
+      }
+    }
+  },
+  "notificationSummaryGenericBody": "Your monthly summary is ready.",
+  "@notificationSummaryGenericBody": {
+    "description": "Monthly summary without details."
+  },
+  "notificationUnknownTitle": "New notification",
+  "@notificationUnknownTitle": {
+    "description": "Title for a type this app version doesn't know."
+  },
+  "notificationUnknownBody": "Update the app to see the details.",
+  "@notificationUnknownBody": {
+    "description": "Body for a type this app version doesn't know."
   }
 }
