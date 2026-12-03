@@ -30,6 +30,12 @@ final class AuthenticationFailure extends Failure {
   const AuthenticationFailure([super.message]);
 }
 
+/// The backend refused the request because too many were sent in a short
+/// time (HTTP 429, e.g. too many auth emails). The user should wait and retry.
+final class RateLimitFailure extends Failure {
+  const RateLimitFailure([super.message]);
+}
+
 /// The requested resource does not exist.
 final class NotFoundFailure extends Failure {
   const NotFoundFailure([super.message]);

@@ -7,6 +7,7 @@ extension AppExceptionToFailure on AppException {
     ServerException(:final message) => ServerFailure(message),
     NetworkException(:final message) => NetworkFailure(message),
     AuthenticationException(:final message) => AuthenticationFailure(message),
+    RateLimitException(:final message) => RateLimitFailure(message),
     NotFoundException(:final message) => NotFoundFailure(message),
     PermissionException(:final message) => PermissionFailure(message),
     CacheException(:final message) => CacheFailure(message),

@@ -12,6 +12,7 @@ void main() {
       const NetworkFailure(): l10n.errorNetwork,
       const AuthenticationFailure(): l10n.errorAuthentication,
       const NotFoundFailure(): l10n.errorNotFound,
+      const RateLimitFailure(): l10n.errorRateLimited,
       const PermissionFailure(): l10n.errorPermission,
       const ValidationFailure(ValidationReason.invalidInput):
           l10n.errorValidation,

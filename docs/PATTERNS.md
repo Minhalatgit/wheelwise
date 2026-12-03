@@ -44,6 +44,8 @@ extension SnackBarX on BuildContext {
 ## 2. Failures → messages
 
 - `failure.localizedMessage(l10n)` in `core/utils/failure_message.dart` is the **only** place a `Failure` becomes text. Its `switch` is exhaustive; adding a failure type or a validation reason without a message fails to compile.
+- **One exception (approved 2026-12-03):** auth screens show an action-specific message for `AuthenticationFailure` (e.g. "Incorrect email or password.") via `features/auth/presentation/widgets/auth_failure_message.dart`, because the shared text ("session expired") is wrong there. Every other failure still goes through `localizedMessage`. No other feature may do this without asking.
+- HTTP 429 from Supabase becomes `RateLimitFailure` ("Too many attempts. Please wait a minute…") via `guardSupabase`.
 - `Failure.message` is for logs only, never shown.
 
 ---

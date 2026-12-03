@@ -4,14 +4,16 @@ Round 1, PLAN.md phase 1 step 1: email/password sign in, sign up, verify email a
 
 ## ⚠️ Needs your review / action
 
-| # | Item | What I did | What you need to do |
+Owner decisions from 2026-12-03 are applied below. Prod-only steps moved to `docs/PRODUCTION.md`.
+
+| # | Item | Decision / what I did | What you need to do |
 |---|---|---|---|
-| 1 | Email templates with the 6-digit code | Supabase's default confirmation and reset emails only contain a link. Added `supabase/templates/confirmation.html` and `recovery.html` (they show `{{ .Token }}`) and wired them in `supabase/config.toml`. | **Local:** the running instance only picks them up after `supabase stop && supabase start` (not done here, the other worktree shares it). **Hosted dev + prod:** paste the same templates in the dashboard (Auth > Email Templates > Confirm signup / Reset password). Without this, users get a link and no code. |
-| 2 | Hosted email sending limits | Hosted Supabase's built-in mailer sends only a few emails per hour, which sign-up, resend and reset quickly use up. Rate-limit errors (HTTP 429) show the generic "Something went wrong on our side" message. | Set up custom SMTP on the hosted projects before real users sign up. TODO(decision): if you want a specific "Too many attempts, wait a minute" message, approve a new failure type (or `ValidationReason`) for rate limits in `core/error/failures.dart`. |
-| 3 | Messages for rejected auth requests | `guardSupabase` turns every Supabase `AuthException` into `AuthenticationFailure`, whose shared text is "Your session has expired". On auth screens that text is wrong, so each screen shows its own message for `AuthenticationFailure` (sign in: "Incorrect email or password."; sign up: "…This email may already be registered."; codes: "That code is wrong or has expired."; new password: "…Choose one you haven't used before."), via `Failure.authMessage(...)` in `features/auth/presentation/widgets/auth_failure_message.dart`. Other failures still go through `localizedMessage`. | Fine as is. TODO(decision): PATTERNS.md §2 says `localizedMessage` is the only place a failure becomes text; this is a small, documented exception. The stricter alternative is an approved `AuthFailure` with reasons in `core/`. |
-| 4 | Signing up with an email that's already registered | Local Supabase answers with an error ("User already registered"), shown as the sign-up message above. Hosted Supabase with email confirmations on returns a fake success instead (so nobody can find out which emails have accounts): the user lands on Verify email and no code arrives. | Accept (recommended; standard privacy behaviour), or ask for a hint on the verify screen. |
-| 5 | Leaving forgot password after the code step | Supabase signs the user in when the reset code is correct. If they then leave step 3 without saving a new password, they stay signed in (the code proved they own the email). | Accept (recommended), or ask for sign-out when leaving step 3. |
-| 6 | Not tried on a device | Every screen is covered by widget tests in light and dark; nothing was run on a simulator. | Run the dev flavor once on iOS and Android (light + dark) after restarting local Supabase (item 1). |
+| 1 | Email templates with the 6-digit code | **Dev:** the plain code templates in `supabase/templates/` (wired in `config.toml`; checked locally after a restart: the emails contain the code). **Prod:** branded templates in `supabase/templates/prod/`. | Paste `supabase/templates/*.html` into the **dev** dashboard (Auth > Email Templates). Prod is `docs/PRODUCTION.md` item 3. |
+| 2 | Hosted email limits | **Decided:** custom SMTP later, when preparing prod (`docs/PRODUCTION.md` item 4). Rate limits now get their own message: new `RateLimitFailure` / `RateLimitException` in `core/error/`. `guardSupabase` maps HTTP 429 from Auth and Storage to it, and the message is "Too many attempts. Please wait a minute and try again." | Nothing. |
+| 3 | Messages for rejected auth requests | **Approved:** auth screens show an action-specific message for `AuthenticationFailure` ("Incorrect email or password.", "That code is wrong or has expired.", …) via `features/auth/presentation/widgets/auth_failure_message.dart`; every other failure uses `localizedMessage`. Recorded as an exception in PATTERNS.md §2. | Nothing. |
+| 4 | Signing up with an already-registered email | **Accepted:** hosted Supabase returns a fake success (privacy), so the user reaches Verify email and no code arrives. | Nothing. |
+| 5 | Leaving forgot password after the code step | **Accepted:** the user stays signed in (the code proved they own the email). | Nothing. |
+| 6 | Not tried on a device | Every screen is covered by widget tests in light and dark; nothing was run on a simulator. | Run the dev flavor once on iOS and Android (light + dark). |
 
 ## Domain
 
@@ -26,7 +28,7 @@ Round 1, PLAN.md phase 1 step 1: email/password sign in, sign up, verify email a
 - **Sign-up metadata** is exactly `full_name`, `phone` (only when given) and `accepted_terms` (`"true"`), as the `handle_new_user` trigger reads them. Verified in the integration tests by reading the created `profiles` row.
 - **Codes**: sign-up codes are checked with `verifyOTP(type: email)`, reset codes with `verifyOTP(type: recovery)`, resend with `resend(type: signup)`, reset email with `resetPasswordForEmail`.
 - **`email_not_confirmed`** is recognised by Supabase's error code in the data source, which returns `false` from `signIn` instead of throwing.
-- **Rate limits (HTTP 429) → `ServerException`** inside the auth data source, so users aren't told their password or code is wrong when they only have to wait (see review item 2).
+- **Rate limits (HTTP 429) → `RateLimitException`** in the shared `guardSupabase`, so users aren't told their password or code is wrong when they only have to wait (see review item 2).
 - **Auth stream errors** (e.g. a token refresh that fails offline) are logged and skipped in the repository; they don't change who is signed in.
 - **`AuthUserModel`** reads `id` and `email` from Supabase's `User.toJson()`; fixture `test/fixtures/auth_user.json`.
 
@@ -53,11 +55,11 @@ Round 1, PLAN.md phase 1 step 1: email/password sign in, sign up, verify email a
 
 ## Files outside `features/auth/`
 
-`app/app.dart`, `app/bootstrap.dart`, `app/router/app_router.dart` (imports, `AppRouteParams.email`, redirect + refresh wiring, `_authRoutes()`), `core/di/injection.dart` (`_initAuth()` only), `lib/l10n/app_en.arb` (one `auth*` block), `supabase/config.toml` + `supabase/templates/`, `test/app/router/app_router_test.dart` (passes a signed-in mock `AuthBloc`), new `test/app/router/auth_redirect_test.dart`, `test/helpers/mocks/auth_mocks.dart`, `test/fixtures/auth_user.json`.
+`app/app.dart`, `app/bootstrap.dart`, `app/router/app_router.dart` (imports, `AppRouteParams.email`, redirect + refresh wiring, `_authRoutes()`), `core/di/injection.dart` (`_initAuth()` only), `lib/l10n/app_en.arb` (one `auth*` block), `supabase/config.toml` + `supabase/templates/` (incl. `prod/`), `core/error/` + `core/utils/failure_message.dart` (`RateLimitFailure`), `docs/PRODUCTION.md` (new), AGENTS.md + PATTERNS.md (rate-limit failure, auth message exception), `test/app/router/app_router_test.dart` (passes a signed-in mock `AuthBloc`), new `test/app/router/auth_redirect_test.dart`, `test/helpers/mocks/auth_mocks.dart`, `test/fixtures/auth_user.json`.
 
 ## Verification
 
 - `dart format .` clean; `fvm flutter analyze`: no issues.
-- `fvm flutter test --exclude-tags integration`: 272 passed (110 before this branch).
+- `fvm flutter test --exclude-tags integration`: 274 passed (110 before this branch).
 - `fvm flutter test --tags integration` against local Supabase: 25 passed (12 schema + 13 auth data source: sign-up metadata → profile, unverified sign-in, code verification, wrong codes, resend, duplicate email, wrong password, sign-out, full password reset, unknown email on reset).
-- **Gap:** the running local instance was started before the new email templates, so its emails still contain a link. The tests confirm each email arrives in Mailpit, then take the code from the email when it has one, or else from the admin API (`generateLink`, which issues a fresh code). After a `supabase stop && supabase start` the emailed code is used.
+- After restarting local Supabase with this branch's `config.toml`, the verification and reset emails in Mailpit contain the 6-digit code and all 25 integration tests pass. (The tests fall back to the admin API's `generateLink` code if an email has no code.)

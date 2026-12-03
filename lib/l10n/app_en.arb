@@ -56,6 +56,10 @@
   "@errorCache": {
     "description": "Shown when reading or writing local storage fails."
   },
+  "errorRateLimited": "Too many attempts. Please wait a minute and try again.",
+  "@errorRateLimited": {
+    "description": "Shown when the server rejects a request because too many were sent in a short time."
+  },
   "errorUnexpected": "Something unexpected happened. Please try again.",
   "@errorUnexpected": {
     "description": "Fallback error message."

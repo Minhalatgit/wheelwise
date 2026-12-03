@@ -1,6 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/supabase_guard.dart';
 import '../models/auth_user_model.dart';
 
@@ -49,24 +48,7 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   /// Supabase Auth error code for a correct password on an unverified email.
   static const _emailNotConfirmedCode = 'email_not_confirmed';
 
-  /// HTTP status Supabase Auth uses for rate limits (e.g. too many emails).
-  static const _tooManyRequestsStatus = '429';
-
   GoTrueClient get _auth => _client.auth;
-
-  /// [guardSupabase], except that rate limits become [ServerException]
-  /// instead of [AuthenticationException], so the user isn't told their
-  /// password or code is wrong when they only have to wait.
-  Future<T> _guard<T>(Future<T> Function() call) => guardSupabase(() async {
-    try {
-      return await call();
-    } on AuthException catch (e) {
-      if (e.statusCode == _tooManyRequestsStatus) {
-        throw ServerException(e.message);
-      }
-      rethrow;
-    }
-  });
 
   @override
   Stream<AuthUserModel?> watchAuthUser() =>
@@ -77,7 +59,7 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<bool> signIn({required String email, required String password}) =>
-      _guard(() async {
+      guardSupabase(() async {
         try {
           await _auth.signInWithPassword(email: email, password: password);
           return true;
@@ -94,7 +76,7 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String? phone,
     required String password,
     required bool acceptedTerms,
-  }) => _guard(
+  }) => guardSupabase(
     () => _auth.signUp(
       email: email,
       password: password,
@@ -108,30 +90,31 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> verifyEmail({required String email, required String code}) =>
-      _guard(
+      guardSupabase(
         () => _auth.verifyOTP(email: email, token: code, type: OtpType.email),
       );
 
   @override
   Future<void> resendSignUpCode(String email) =>
-      _guard(() => _auth.resend(email: email, type: OtpType.signup));
+      guardSupabase(() => _auth.resend(email: email, type: OtpType.signup));
 
   @override
   Future<void> sendPasswordResetCode(String email) =>
-      _guard(() => _auth.resetPasswordForEmail(email));
+      guardSupabase(() => _auth.resetPasswordForEmail(email));
 
   @override
   Future<void> verifyPasswordResetCode({
     required String email,
     required String code,
-  }) => _guard(
+  }) => guardSupabase(
     () => _auth.verifyOTP(email: email, token: code, type: OtpType.recovery),
   );
 
   @override
-  Future<void> updatePassword(String newPassword) =>
-      _guard(() => _auth.updateUser(UserAttributes(password: newPassword)));
+  Future<void> updatePassword(String newPassword) => guardSupabase(
+    () => _auth.updateUser(UserAttributes(password: newPassword)),
+  );
 
   @override
-  Future<void> signOut() => _guard(_auth.signOut);
+  Future<void> signOut() => guardSupabase(_auth.signOut);
 }

@@ -126,7 +126,7 @@ Use cases that expose a stream (e.g. auth state) may use a separate `StreamUseCa
 
 | Layer | Responsibility |
 |---|---|
-| Data source | Calls Supabase or local storage. On error, **throws** an exception from `core/error/exceptions.dart` (e.g. `ServerException`, `AuthenticationException`, `NotFoundException`, `CacheException`). Never returns `Result`. |
+| Data source | Calls Supabase or local storage. On error, **throws** an exception from `core/error/exceptions.dart` (e.g. `ServerException`, `AuthenticationException`, `RateLimitException`, `NotFoundException`, `CacheException`). Never returns `Result`. |
 | Repository impl | Calls data sources, **catches** exceptions, maps them to a `Failure`, maps models → entities, returns `Result<T>`. Never throws. |
 | Use case | Contains business logic, returns `Result<T>`. Never throws. |
 | Bloc | Pattern-matches on `Result` with `switch` and emits success/failure states. Never sees exceptions. |
@@ -134,7 +134,7 @@ Use cases that expose a stream (e.g. auth state) may use a separate `StreamUseCa
 
 Exceptions must never cross into `domain` or `presentation`. Never use raw strings as errors.
 
-**Failures:** `Failure` is a `sealed` class, and Dart only allows a sealed class to be subclassed inside its own library. Therefore **all Failure subclasses live in `core/error/failures.dart`** — never declare a Failure in a feature folder (it will not compile). The core set: `ServerFailure`, `NetworkFailure`, `AuthenticationFailure`, `NotFoundFailure`, `PermissionFailure`, `ValidationFailure`, `CacheFailure`, `UnexpectedFailure`. Bloc/UI code switches over `Failure` exhaustively. If a genuinely feature-specific failure is ever needed, ask first; the agreed escape hatch is a non-sealed `abstract class FeatureFailure extends Failure` in `core/error/failures.dart` that features may extend.
+**Failures:** `Failure` is a `sealed` class, and Dart only allows a sealed class to be subclassed inside its own library. Therefore **all Failure subclasses live in `core/error/failures.dart`** — never declare a Failure in a feature folder (it will not compile). The core set: `ServerFailure`, `NetworkFailure`, `AuthenticationFailure`, `RateLimitFailure`, `NotFoundFailure`, `PermissionFailure`, `ValidationFailure`, `CacheFailure`, `UnexpectedFailure`. Bloc/UI code switches over `Failure` exhaustively. If a genuinely feature-specific failure is ever needed, ask first; the agreed escape hatch is a non-sealed `abstract class FeatureFailure extends Failure` in `core/error/failures.dart` that features may extend.
 
 **Exception naming:** app exception and failure names must not shadow types exported by `supabase_flutter` — notably `AuthException`, `PostgrestException`, `StorageException`, `FunctionException`. Data sources catch Supabase's exceptions and rethrow ours (e.g. Supabase `AuthException` → our `AuthenticationException`).
 
