@@ -915,5 +915,198 @@
         "example": "50,000"
       }
     }
+  },
+  "expenseListTitle": "Expenses",
+  "@expenseListTitle": {
+    "description": "Title of the Expenses screen."
+  },
+  "expenseAddAction": "Add expense",
+  "@expenseAddAction": {
+    "description": "Button and tooltip that opens the add expense form."
+  },
+  "expenseTotalLabel": "Expenses this month (excl. fuel)",
+  "@expenseTotalLabel": {
+    "description": "Label above the monthly expense total."
+  },
+  "expenseEntriesTitle": "Entries",
+  "@expenseEntriesTitle": {
+    "description": "Heading of the list of a month's expenses."
+  },
+  "expenseEmpty": "No expenses in {month}.",
+  "@expenseEmpty": {
+    "description": "Shown when the shown month has no expenses.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseNoVehicle": "Add your first vehicle to start tracking expenses.",
+  "@expenseNoVehicle": {
+    "description": "Shown on expense screens when the user has no vehicles."
+  },
+  "expenseEntryTitle": "{category} · {note}",
+  "@expenseEntryTitle": {
+    "description": "Title of an expense in the list when it has a note.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseEntrySubtitle": "{date} · {category}",
+  "@expenseEntrySubtitle": {
+    "description": "Second line of an expense in the list.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseHasReceipt": "Has a receipt photo",
+  "@expenseHasReceipt": {
+    "description": "Screen reader label of the paperclip icon on an expense."
+  },
+  "expenseGroupServiceRepair": "Service & repair",
+  "@expenseGroupServiceRepair": {
+    "description": "Breakdown group: service and repair."
+  },
+  "expenseGroupParkingTolls": "Parking & tolls",
+  "@expenseGroupParkingTolls": {
+    "description": "Breakdown group: parking and tolls."
+  },
+  "expenseGroupCarWash": "Car wash",
+  "@expenseGroupCarWash": {
+    "description": "Breakdown group: car wash."
+  },
+  "expenseGroupOther": "Other",
+  "@expenseGroupOther": {
+    "description": "Breakdown group: everything else."
+  },
+  "expenseCategoryService": "Service",
+  "@expenseCategoryService": {
+    "description": "Expense category."
+  },
+  "expenseCategoryRepair": "Repair",
+  "@expenseCategoryRepair": {
+    "description": "Expense category."
+  },
+  "expenseCategoryCarWash": "Car wash",
+  "@expenseCategoryCarWash": {
+    "description": "Expense category."
+  },
+  "expenseCategoryParking": "Parking",
+  "@expenseCategoryParking": {
+    "description": "Expense category."
+  },
+  "expenseCategoryToll": "Toll",
+  "@expenseCategoryToll": {
+    "description": "Expense category."
+  },
+  "expenseCategoryInsurance": "Insurance",
+  "@expenseCategoryInsurance": {
+    "description": "Expense category."
+  },
+  "expenseCategoryTyres": "Tyres",
+  "@expenseCategoryTyres": {
+    "description": "Expense category."
+  },
+  "expenseCategoryOther": "Other",
+  "@expenseCategoryOther": {
+    "description": "Expense category."
+  },
+  "expenseFormAddTitle": "Add expense",
+  "@expenseFormAddTitle": {
+    "description": "Title of the form when adding an expense."
+  },
+  "expenseFormEditTitle": "Edit expense",
+  "@expenseFormEditTitle": {
+    "description": "Title of the form when editing an expense."
+  },
+  "expenseFormAmountLabel": "Amount",
+  "@expenseFormAmountLabel": {
+    "description": "Label of the amount field."
+  },
+  "expenseFormAmountPrefix": "Rs ",
+  "@expenseFormAmountPrefix": {
+    "description": "Currency prefix inside the amount field."
+  },
+  "expenseFormAmountInvalid": "Enter an amount above 0",
+  "@expenseFormAmountInvalid": {
+    "description": "Error when the amount is missing or zero."
+  },
+  "expenseFormCategoryLabel": "Category",
+  "@expenseFormCategoryLabel": {
+    "description": "Label of the category choices."
+  },
+  "expenseFormCategoryRequired": "Choose a category",
+  "@expenseFormCategoryRequired": {
+    "description": "Error when no category is chosen."
+  },
+  "expenseFormDateLabel": "Date",
+  "@expenseFormDateLabel": {
+    "description": "Label of the date field."
+  },
+  "expenseFormOdometerLabel": "Odometer (optional)",
+  "@expenseFormOdometerLabel": {
+    "description": "Label of the odometer field."
+  },
+  "expenseFormKmSuffix": "km",
+  "@expenseFormKmSuffix": {
+    "description": "Unit shown in the odometer field."
+  },
+  "expenseFormNoteLabel": "Note (optional)",
+  "@expenseFormNoteLabel": {
+    "description": "Label of the note field."
+  },
+  "expenseFormSave": "Save expense",
+  "@expenseFormSave": {
+    "description": "Button that saves the expense."
+  },
+  "expenseReceiptAdd": "Add receipt photo",
+  "@expenseReceiptAdd": {
+    "description": "Button that attaches a receipt photo."
+  },
+  "expenseReceiptChange": "Change photo",
+  "@expenseReceiptChange": {
+    "description": "Button that replaces the receipt photo."
+  },
+  "expenseReceiptRemove": "Remove photo",
+  "@expenseReceiptRemove": {
+    "description": "Button that removes the receipt photo."
+  },
+  "expenseReceiptLabel": "Receipt photo",
+  "@expenseReceiptLabel": {
+    "description": "Screen reader label of the receipt preview."
+  },
+  "expenseReceiptUnavailable": "Receipt photo can't be shown",
+  "@expenseReceiptUnavailable": {
+    "description": "Screen reader label when the saved receipt can't be loaded."
+  },
+  "expenseAdded": "Expense added",
+  "@expenseAdded": {
+    "description": "Snackbar after adding an expense."
+  },
+  "expenseSaved": "Changes saved",
+  "@expenseSaved": {
+    "description": "Snackbar after editing an expense."
+  },
+  "expenseDeleted": "Expense deleted",
+  "@expenseDeleted": {
+    "description": "Snackbar after deleting an expense."
+  },
+  "expenseDeleteConfirmTitle": "Delete this expense?",
+  "@expenseDeleteConfirmTitle": {
+    "description": "Title of the delete confirmation."
+  },
+  "expenseDeleteConfirmMessage": "Its receipt photo is deleted too. This can't be undone.",
+  "@expenseDeleteConfirmMessage": {
+    "description": "Message of the delete confirmation."
   }
 }

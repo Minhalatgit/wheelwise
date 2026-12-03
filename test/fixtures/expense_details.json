@@ -1,0 +1,8 @@
+{
+  "vehicle_id": "v1",
+  "category": "parking",
+  "amount": 150,
+  "date": "2026-12-01",
+  "odometer_km": null,
+  "note": null
+}

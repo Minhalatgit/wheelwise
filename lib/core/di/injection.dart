@@ -25,6 +25,16 @@ import '../../features/auth/presentation/bloc/forgot_password_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_up_bloc.dart';
 import '../../features/auth/presentation/bloc/verify_email_bloc.dart';
+import '../../features/expenses/data/datasources/expense_remote_data_source.dart';
+import '../../features/expenses/data/repositories/expense_repository_impl.dart';
+import '../../features/expenses/domain/repositories/expense_repository.dart';
+import '../../features/expenses/domain/usecases/add_expense.dart';
+import '../../features/expenses/domain/usecases/delete_expense.dart';
+import '../../features/expenses/domain/usecases/get_expense.dart';
+import '../../features/expenses/domain/usecases/get_expense_month.dart';
+import '../../features/expenses/domain/usecases/update_expense.dart';
+import '../../features/expenses/presentation/bloc/expense_form_bloc.dart';
+import '../../features/expenses/presentation/bloc/expenses_bloc.dart';
 import '../../features/help/data/datasources/faq_remote_data_source.dart';
 import '../../features/help/data/datasources/support_remote_data_source.dart';
 import '../../features/help/data/repositories/faq_repository_impl.dart';
@@ -233,7 +243,39 @@ void _initVehicles() {
 void _initFuel() {}
 
 /// Expenses and receipts.
-void _initExpenses() {}
+void _initExpenses() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<ExpenseRemoteDataSource>(
+      () => ExpenseRemoteDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<ExpenseRepository>(
+      () => ExpenseRepositoryImpl(getIt()),
+    )
+    // Use cases
+    ..registerLazySingleton(() => GetExpenseMonth(getIt()))
+    ..registerLazySingleton(() => GetExpense(getIt()))
+    ..registerLazySingleton(() => AddExpense(getIt(), getIt()))
+    ..registerLazySingleton(() => UpdateExpense(getIt(), getIt()))
+    ..registerLazySingleton(() => DeleteExpense(getIt()))
+    // Blocs
+    ..registerFactory(
+      () =>
+          ExpensesBloc(watchDefaultVehicle: getIt(), getExpenseMonth: getIt()),
+    )
+    ..registerFactory(
+      () => ExpenseFormBloc(
+        watchDefaultVehicle: getIt(),
+        getVehicle: getIt(),
+        getExpense: getIt(),
+        addExpense: getIt(),
+        updateExpense: getIt(),
+        deleteExpense: getIt(),
+        pickImage: getIt(),
+      ),
+    );
+}
 
 /// Oil change and its reminders.
 void _initOilChange() {}
