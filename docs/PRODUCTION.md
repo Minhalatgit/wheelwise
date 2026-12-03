@@ -18,7 +18,9 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 
 | # | Item | Unblocks |
 |---|---|---|
-| 8 | **Bundle ID** | Google + Apple sign-in (OAuth client IDs), Google Maps keys (phase 2), Firebase config (phase 3), store listings. |
+| 8 | **Google OAuth client IDs** | Web client ID plus iOS and Android IDs for `com.wheelwise.app` and `.dev` (Android needs the debug, upload and Play signing SHA-1s). Add them to `.env.*` and Supabase's Google provider. Unblocks Google sign-in. |
+| 8a | **Apple Developer account** | Sign in with Apple capability on both App IDs; add both bundle IDs to Supabase's Apple provider. |
+| 8b | **Google Maps API keys** | Google Cloud project with billing; keys per platform and flavor. Until then trip maps don't display. |
 | 9 | **Support email domain** | "Email us" (`mailto:` via `url_launcher`), and the SMTP sender address (item 4). |
 | 10 | **Terms and Privacy Policy URLs** | Sign-up links, store listings (both stores require a privacy policy URL). |
 
@@ -27,7 +29,7 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 | # | Item | Notes |
 |---|---|---|
 | 11 | Delete account | Store requirement (PLAN.md step 8). Play also needs an account deletion web URL. |
-| 12 | Google + Apple sign-in | PLAN.md step 9, after item 8. On iOS, Apple requires Sign in with Apple next to Google. |
+| 12 | Google + Apple sign-in | PLAN.md step 9; needs items 8 and 8a to work on devices. On iOS, Apple requires Sign in with Apple next to Google. |
 | 13 | Admin dashboard for support tickets | Decided 2026-12-03: tickets are read in a separate admin dashboard, built later. Until then, read `support_tickets` in the Supabase dashboard. |
 
 ## Stores and release

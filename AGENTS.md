@@ -8,7 +8,7 @@
 - **Architecture:** Clean Architecture, feature-first, Bloc for state management
 - **Flutter SDK:** pinned with FVM (`.fvmrc`, currently 3.50.1). Always run Flutter through `fvm flutter ...`, never a global `flutter`.
 - **Material import:** Material lives in the `material_ui` package. Import `package:material_ui/material_ui.dart` — never the deprecated `package:flutter/material.dart`.
-- **Org / bundle ID:** TBD — do not invent one; ask if it is needed.
+- **Org / bundle ID:** `com.wheelwise.app` (`.dev` suffix for the dev flavor).
 
 ## Implementation patterns
 
@@ -211,7 +211,7 @@ Files are `snake_case`; one public class per file except for event/state `part` 
 - Native flavor setup:
   - **Android:** `productFlavors` `dev` / `prod` in `android/app/build.gradle.kts`. `dev` adds the `.dev` application ID suffix; the app label comes from the `app_name` resValue.
   - **iOS:** build configurations `Debug-dev`, `Release-dev`, `Profile-dev` (and `-prod`) plus shared schemes `dev` and `prod` in `ios/Runner.xcodeproj`. The bundle ID (`.dev` suffix for dev) and `APP_DISPLAY_NAME` are set per configuration. When adding a flavor, add the configurations **and** a scheme with the same name.
-- The org / bundle ID is still the placeholder `com.example.wheelwise`. When it is decided, change it in `build.gradle.kts` (`namespace`, `applicationId`, Kotlin package path) and in every iOS `PRODUCT_BUNDLE_IDENTIFIER`.
+- The bundle ID is `com.wheelwise.app` (`namespace` / `applicationId` in `build.gradle.kts`, `PRODUCT_BUNDLE_IDENTIFIER` on iOS).
 
 ## Theming (light & dark)
 

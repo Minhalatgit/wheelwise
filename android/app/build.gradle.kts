@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.wheelwise"
+    namespace = "com.wheelwise.app"
     // flutter_local_notifications needs 37 or later.
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
@@ -18,8 +18,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Org/bundle ID is TBD — replace com.example before release.
-        applicationId = "com.example.wheelwise"
+        applicationId = "com.wheelwise.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
