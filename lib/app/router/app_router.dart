@@ -29,6 +29,10 @@ import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/notifications/presentation/bloc/notification_badge_bloc.dart';
 import '../../features/notifications/presentation/bloc/notifications_bloc.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
+import '../../features/oil_change/presentation/bloc/oil_change_bloc.dart';
+import '../../features/oil_change/presentation/bloc/oil_change_log_bloc.dart';
+import '../../features/oil_change/presentation/pages/oil_change_log_page.dart';
+import '../../features/oil_change/presentation/pages/oil_change_page.dart';
 import '../../features/profile/presentation/bloc/edit_profile_bloc.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/profile/presentation/pages/edit_profile_page.dart';
@@ -372,7 +376,25 @@ abstract final class AppRouter {
   ];
 
   /// Oil change, log an oil change.
-  static List<RouteBase> _oilChangeRoutes() => const [];
+  static List<RouteBase> _oilChangeRoutes() => [
+    GoRoute(
+      path: AppRoutes.oilChange,
+      name: AppRouteNames.oilChange,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<OilChangeBloc>()..add(const OilChangeRequested()),
+        child: const OilChangePage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.oilChangeLog,
+      name: AppRouteNames.oilChangeLog,
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<OilChangeLogBloc>()..add(const OilChangeLogStarted()),
+        child: const OilChangeLogPage(),
+      ),
+    ),
+  ];
 
   /// Notifications inbox.
   static List<RouteBase> _notificationRoutes() => [

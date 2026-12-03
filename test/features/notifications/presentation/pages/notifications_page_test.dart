@@ -58,7 +58,6 @@ void main() {
   Future<GoRouter> pumpPage(
     WidgetTester tester, {
     ThemeData? theme,
-    bool withOilRoute = true,
     bool settle = true,
   }) async {
     GoRoute stubRoute(String path, String name) => GoRoute(
@@ -76,8 +75,7 @@ void main() {
             child: NotificationsPage(clock: () => now),
           ),
         ),
-        if (withOilRoute)
-          stubRoute(AppRoutes.oilChange, AppRouteNames.oilChange),
+        stubRoute(AppRoutes.oilChange, AppRouteNames.oilChange),
         stubRoute(AppRoutes.fuelLog, AppRouteNames.fuelLog),
         stubRoute(AppRoutes.expenses, AppRouteNames.expenses),
       ],
@@ -201,20 +199,6 @@ void main() {
       expect(find.text(page), findsOneWidget);
     });
   }
-
-  testWidgets('stays put while the oil change route is missing', (
-    tester,
-  ) async {
-    stub(NotificationsLoadSuccess([oil]));
-    await pumpPage(tester, withOilRoute: false);
-
-    await tester.tap(find.byType(ListTile));
-    await tester.pumpAndSettle();
-
-    verify(() => bloc.add(const NotificationOpened('n1'))).called(1);
-    expect(find.byType(NotificationsPage), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
 
   testWidgets('Mark all read', (tester) async {
     stub(NotificationsLoadSuccess([oil]));

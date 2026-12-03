@@ -1108,7 +1108,7 @@
   "expenseDeleteConfirmMessage": "Its receipt photo is deleted too. This can't be undone.",
   "@expenseDeleteConfirmMessage": {
     "description": "Message of the delete confirmation."
-    },
+  },
   "fuelLogTitle": "Fuel log",
   "@fuelLogTitle": {
     "description": "Title of the fuel log screen."
@@ -1272,6 +1272,183 @@
   "fuelDeleteConfirmMessage": "This can't be undone.",
   "@fuelDeleteConfirmMessage": {
     "description": "Message of the dialog that confirms deleting a fuel entry."
+  },
+  "oilChangeTitle": "Oil change",
+  "@oilChangeTitle": {
+    "description": "Title of the Oil change screen and the Home button."
+  },
+  "oilChangeNoVehicle": "Add your first vehicle to track oil changes.",
+  "@oilChangeNoVehicle": {
+    "description": "Empty state without vehicles."
+  },
+  "oilChangeKmLeft": "{km} km left",
+  "@oilChangeKmLeft": {
+    "description": "Distance until the next oil change.",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "oilChangeKmOverdue": "{km} km overdue",
+  "@oilChangeKmOverdue": {
+    "description": "Distance past the due oil change.",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "oilChangeNoneLogged": "Log your last oil change to see when the next one is due.",
+  "@oilChangeNoneLogged": {
+    "description": "Status card before any oil change."
+  },
+  "oilChangeLastLabel": "Last change",
+  "@oilChangeLastLabel": {
+    "description": "Odometer at the last oil change."
+  },
+  "oilChangeNowLabel": "Now",
+  "@oilChangeNowLabel": {
+    "description": "Current odometer."
+  },
+  "oilChangeNextLabel": "Next due",
+  "@oilChangeNextLabel": {
+    "description": "Odometer the next oil change is due at."
+  },
+  "oilChangeKmReminderTitle": "Remind me before it's due",
+  "@oilChangeKmReminderTitle": {
+    "description": "Distance reminder switch."
+  },
+  "oilChangeKmReminderSubtitle": "Notify at {km} km left",
+  "@oilChangeKmReminderSubtitle": {
+    "description": "Distance reminder explanation.",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "oilChangeTimeReminderTitle": "Time-based reminder",
+  "@oilChangeTimeReminderTitle": {
+    "description": "Time reminder switch."
+  },
+  "oilChangeTimeReminderSubtitle": "{months, plural, =1{Every month, even if km is low} other{Every {months} months, even if km is low}}",
+  "@oilChangeTimeReminderSubtitle": {
+    "description": "Time reminder explanation.",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "oilChangeLogAction": "Log an oil change",
+  "@oilChangeLogAction": {
+    "description": "Button and title of the log form."
+  },
+  "oilChangeHistoryTitle": "History",
+  "@oilChangeHistoryTitle": {
+    "description": "Heading above past oil changes."
+  },
+  "oilChangeHistoryEmpty": "No oil changes logged yet.",
+  "@oilChangeHistoryEmpty": {
+    "description": "Empty history."
+  },
+  "oilChangeDeleteConfirmTitle": "Delete oil change?",
+  "@oilChangeDeleteConfirmTitle": {
+    "description": "Delete dialog title."
+  },
+  "oilChangeDeleteConfirmMessage": "Its expense is deleted too. This can't be undone.",
+  "@oilChangeDeleteConfirmMessage": {
+    "description": "Delete dialog message."
+  },
+  "oilChangeDeleted": "Oil change deleted",
+  "@oilChangeDeleted": {
+    "description": "Snackbar after deleting."
+  },
+  "oilChangeLogged": "Oil change logged",
+  "@oilChangeLogged": {
+    "description": "Snackbar after saving."
+  },
+  "oilChangeLoggedNoPermission": "Oil change logged. Turn on notifications in Settings to get reminders.",
+  "@oilChangeLoggedNoPermission": {
+    "description": "Snackbar after saving when notifications are refused."
+  },
+  "oilChangePermissionDenied": "Notifications are off. Turn them on in Settings to get reminders.",
+  "@oilChangePermissionDenied": {
+    "description": "Snackbar when notifications are refused."
+  },
+  "oilChangeFormDateLabel": "Date",
+  "@oilChangeFormDateLabel": {
+    "description": "Date field."
+  },
+  "oilChangeFormOdometerLabel": "Odometer (km)",
+  "@oilChangeFormOdometerLabel": {
+    "description": "Odometer field."
+  },
+  "oilChangeFormOdometerInvalid": "Enter a reading from 0 to {max} km",
+  "@oilChangeFormOdometerInvalid": {
+    "description": "Odometer field error.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "oilChangeFormDescriptionLabel": "Oil brand / grade (optional)",
+  "@oilChangeFormDescriptionLabel": {
+    "description": "Oil description field."
+  },
+  "oilChangeFormCostLabel": "Cost (Rs)",
+  "@oilChangeFormCostLabel": {
+    "description": "Cost field."
+  },
+  "oilChangeFormCostHelper": "Added to Expenses as Service. Enter 0 if free.",
+  "@oilChangeFormCostHelper": {
+    "description": "Cost field helper."
+  },
+  "oilChangeFormCostInvalid": "Enter the cost, or 0",
+  "@oilChangeFormCostInvalid": {
+    "description": "Cost field error."
+  },
+  "oilChangeChannelName": "Oil change reminders",
+  "@oilChangeChannelName": {
+    "description": "Android notification category name."
+  },
+  "oilChangeNotificationTitle": "Oil change: {vehicle}",
+  "@oilChangeNotificationTitle": {
+    "description": "Reminder notification title.",
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "oilChangeNotificationKmLeft": "{km} km left until the next oil change.",
+  "@oilChangeNotificationKmLeft": {
+    "description": "Distance reminder body.",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "oilChangeNotificationOverdue": "Your oil change is due.",
+  "@oilChangeNotificationOverdue": {
+    "description": "Distance reminder body when due or overdue."
+  },
+  "oilChangeNotificationTime": "{months, plural, =1{It has been a month since your last oil change.} other{It has been {months} months since your last oil change.}}",
+  "@oilChangeNotificationTime": {
+    "description": "Time reminder body.",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
   },
   "notificationTitle": "Notifications",
   "@notificationTitle": {

@@ -27,11 +27,7 @@ class NotificationsPage extends StatelessWidget {
     context.read<NotificationsBloc>().add(NotificationOpened(notification.id));
     switch (notification.type) {
       case NotificationType.oilChangeDue:
-        // TODO(decision): the oil change screen ships with the oil-change
-        // branch; until its route is registered, tapping only marks as read.
-        final match = GoRouter.of(context).configuration
-            .findMatch(Uri.parse(AppRoutes.oilChange));
-        if (!match.isError) context.pushNamed(AppRouteNames.oilChange);
+        context.pushNamed(AppRouteNames.oilChange);
       case NotificationType.fuelAverageImproved:
         context.pushNamed(AppRouteNames.fuelLog);
       case NotificationType.monthlySummary:

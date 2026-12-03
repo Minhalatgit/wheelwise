@@ -7,7 +7,7 @@ PLAN.md phase 1 step 6, the Notifications inbox half: inbox screen, Profile row 
 | # | Item | What I did | What you need to do |
 |---|---|---|---|
 | 1 | What "fuel average improved" means | The saved entry's month average (one decimal) is higher than the **previous calendar month's**. At most one per vehicle per month. Months older than last month are ignored. No previous-month average, no notification. | Confirm. |
-| 2 | Oil change tap | `/oil-change` isn't registered on this branch, so tapping only marks as read (`TODO(decision)` in `notifications_page.dart`). It starts opening the screen once `oil-change` is merged. | After both merge, tap one and check; the route check and TODO can then be removed. |
+| 2 | Oil change tap | Opens the Oil change screen (`oil-change` is merged). Covered by widget tests, not tried on a device. | Tap one on a device. |
 | 3 | Which vehicle the oil change screen shows | The tap passes no vehicle, so a notification about a non-default vehicle opens whatever that screen shows by default. | Say if it should open that vehicle. |
 | 4 | Badge freshness | The count loads when Profile is first opened, on pull-to-refresh and after leaving the inbox. It doesn't update live. | Say if you want Realtime (needs a migration adding `notifications` to the publication). |
 | 5 | Way into the inbox | Profile row only. The prototype's Home bell belongs to the dashboard (step 7). | Nothing. |
