@@ -20,13 +20,17 @@ import 'package:wheelwise/features/auth/presentation/pages/forgot_password_page.
 import 'package:wheelwise/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:wheelwise/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:wheelwise/features/auth/presentation/pages/verify_email_page.dart';
+import 'package:wheelwise/features/home/presentation/bloc/home_bloc.dart';
 import 'package:wheelwise/features/home/presentation/pages/home_page.dart';
+import 'package:wheelwise/features/notifications/presentation/bloc/notification_badge_bloc.dart';
 import 'package:wheelwise/features/theme/domain/entities/app_theme_mode.dart';
 import 'package:wheelwise/features/theme/presentation/bloc/theme_bloc.dart';
 import 'package:wheelwise/l10n/gen/app_localizations.dart';
 
 import '../../helpers/mocks.dart';
 import '../../helpers/mocks/auth_mocks.dart';
+import '../../helpers/mocks/home_mocks.dart';
+import '../../helpers/mocks/notifications_mocks.dart';
 
 void main() {
   const user = AuthUser(id: 'u1', email: 'ali@example.com');
@@ -121,6 +125,14 @@ void main() {
         ..registerFactory<SignUpBloc>(() => signUpBloc)
         ..registerFactory<VerifyEmailBloc>(() => verifyEmailBloc)
         ..registerFactory<ForgotPasswordBloc>(() => forgotPasswordBloc);
+
+      final homeBloc = MockHomeBloc();
+      when(() => homeBloc.state).thenReturn(const HomeNoVehicle());
+      final badgeBloc = MockNotificationBadgeBloc();
+      when(() => badgeBloc.state).thenReturn(const NotificationBadgeInitial());
+      getIt
+        ..registerFactory<HomeBloc>(() => homeBloc)
+        ..registerFactory<NotificationBadgeBloc>(() => badgeBloc);
 
       router = AppRouter.create(authBloc: authBloc);
     });

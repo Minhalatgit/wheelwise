@@ -12,6 +12,7 @@ import 'package:wheelwise/features/fuel/presentation/bloc/fuel_form_bloc.dart';
 import 'package:wheelwise/features/fuel/presentation/bloc/fuel_log_bloc.dart';
 import 'package:wheelwise/features/fuel/presentation/pages/fuel_form_page.dart';
 import 'package:wheelwise/features/fuel/presentation/pages/fuel_log_page.dart';
+import 'package:wheelwise/features/home/presentation/bloc/home_bloc.dart';
 import 'package:wheelwise/features/home/presentation/pages/home_page.dart';
 import 'package:wheelwise/features/notifications/presentation/bloc/notification_badge_bloc.dart';
 import 'package:wheelwise/features/notifications/presentation/bloc/notifications_bloc.dart';
@@ -31,7 +32,10 @@ import 'package:wheelwise/l10n/gen/app_localizations.dart';
 
 import '../../helpers/mocks.dart';
 import '../../helpers/mocks/auth_mocks.dart';
+import '../../features/home/home_test_data.dart';
+import '../../features/vehicles/vehicle_test_data.dart';
 import '../../helpers/mocks/fuel_mocks.dart';
+import '../../helpers/mocks/home_mocks.dart';
 import '../../helpers/mocks/notifications_mocks.dart';
 import '../../helpers/mocks/oil_change_mocks.dart';
 import '../../helpers/mocks/profile_mocks.dart';
@@ -62,6 +66,13 @@ void main() {
     getIt.registerFactory<NotificationBadgeBloc>(() {
       final bloc = MockNotificationBadgeBloc();
       when(() => bloc.state).thenReturn(const NotificationBadgeInitial());
+      return bloc;
+    });
+    getIt.registerFactory<HomeBloc>(() {
+      final bloc = MockHomeBloc();
+      when(() => bloc.state).thenReturn(
+        HomeLoadSuccess(vehicle: corolla, dashboard: emptyDashboard),
+      );
       return bloc;
     });
     router = AppRouter.create(authBloc: authBloc);
@@ -173,6 +184,8 @@ void main() {
     await pumpRouter(tester);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Fuel log'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Fuel log'));
     await tester.pumpAndSettle();
     expect(find.byType(FuelLogPage), findsOneWidget);

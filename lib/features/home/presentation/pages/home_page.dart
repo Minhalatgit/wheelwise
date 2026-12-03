@@ -3,65 +3,174 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_router.dart';
+import '../../../../app/theme/theme_extensions.dart';
+import '../../../../core/utils/date_format.dart';
 import '../../../../core/utils/failure_message.dart';
 import '../../../../core/utils/l10n_extension.dart';
-import '../../../theme/presentation/bloc/theme_bloc.dart';
-import '../../../theme/presentation/widgets/theme_mode_selector.dart';
+import '../../../../core/utils/snackbar.dart';
+import '../../../../core/widgets/empty_view.dart';
+import '../../../../core/widgets/error_view.dart';
+import '../../../../core/widgets/loading_view.dart';
+import '../../../notifications/presentation/bloc/notification_badge_bloc.dart';
+import '../../domain/entities/home_activity.dart';
+import '../bloc/home_bloc.dart';
+import '../widgets/home_activity_list.dart';
+import '../widgets/home_header.dart';
+import '../widgets/home_month_summary.dart';
+import '../widgets/home_oil_due_card.dart';
+import '../widgets/home_quick_actions.dart';
+import '../widgets/home_section_header.dart';
+import '../widgets/home_vehicle_card.dart';
 
-/// Placeholder home screen until the first real feature is built.
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+/// The dashboard of the default vehicle.
+class HomePage extends StatefulWidget {
+  const HomePage({super.key, this.clock = DateTime.now});
+
+  /// For the greeting and "Today"; tests pass a fixed value.
+  final DateTime Function() clock;
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  bool? _tabActive;
+
+  /// The tab shell stops the tickers of hidden tabs, so this notices the user
+  /// coming back to Home, where data may have changed elsewhere.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.valuesOf(context).enabled;
+    if (_tabActive == false && active) _refresh();
+    _tabActive = active;
+  }
+
+  void _refresh() {
+    context.read<HomeBloc>().add(const HomeRefreshed());
+    context.read<NotificationBadgeBloc>().add(
+      const NotificationBadgeRequested(),
+    );
+  }
+
+  /// Opens a screen and reloads once the user is back.
+  Future<void> _open(String name, {String? id}) async {
+    await context.pushNamed<Object?>(
+      name,
+      pathParameters: {AppRouteParams.id: ?id},
+    );
+    if (mounted) _refresh();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
+    final now = widget.clock();
 
-    return BlocListener<ThemeBloc, ThemeState>(
-      listenWhen: (_, current) => current is ThemeUpdateFailure,
-      listener: (context, state) {
-        if (state case ThemeUpdateFailure(:final failure)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(failure.localizedMessage(l10n))),
-          );
-        }
-      },
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.homeTitle)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.homePlaceholder,
-                  style: textTheme.bodyLarge,
-                  textAlign: TextAlign.center,
+    return Scaffold(
+      body: SafeArea(
+        child: BlocConsumer<HomeBloc, HomeState>(
+          listener: (context, state) {
+            if (state case HomeRefreshFailure(:final failure)) {
+              context.showAppSnackBar(failure.localizedMessage(l10n));
+            }
+          },
+          builder: (context, state) => Column(
+            children: [
+              BlocBuilder<NotificationBadgeBloc, NotificationBadgeState>(
+                builder: (context, badge) => HomeHeader(
+                  now: now,
+                  firstName: state.firstName,
+                  unreadCount: badge.unreadCount,
+                  onNotifications: () => _open(AppRouteNames.notifications),
                 ),
-                const SizedBox(height: 32),
-                Text(l10n.themeModeLabel, style: textTheme.titleMedium),
-                const SizedBox(height: 12),
-                const ThemeModeSelector(),
-                const SizedBox(height: 32),
-                // TODO(decision): temporary way into the Fuel log until the
-                // dashboard (PLAN.md step 7) replaces this placeholder.
-                OutlinedButton.icon(
-                  onPressed: () => context.pushNamed(AppRouteNames.fuelLog),
-                  icon: const Icon(Icons.local_gas_station_outlined),
-                  label: Text(l10n.fuelLogTitle),
-                ),
-                const SizedBox(height: 12),
-                // TODO(decision): temporary way into Oil change until the
-                // dashboard (PLAN.md step 7) replaces this placeholder.
-                OutlinedButton.icon(
-                  onPressed: () => context.pushNamed(AppRouteNames.oilChange),
-                  icon: const Icon(Icons.oil_barrel_outlined),
-                  label: Text(l10n.oilChangeTitle),
-                ),
-              ],
-            ),
+              ),
+              Expanded(child: _body(state, now)),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(HomeState state, DateTime now) {
+    final l10n = context.l10n;
+    return switch (state) {
+      HomeInitial() || HomeLoadInProgress() => const LoadingView(),
+      HomeLoadFailure(:final failure) => ErrorView(
+        failure: failure,
+        onRetry: () => context.read<HomeBloc>().add(const HomeRequested()),
+      ),
+      HomeNoVehicle() => EmptyView(
+        message: l10n.homeNoVehicle,
+        icon: Icons.directions_car_outlined,
+        actionLabel: l10n.vehicleAddAction,
+        onAction: () => _open(AppRouteNames.vehicleNew),
+      ),
+      HomeLoaded() => _dashboard(state, now),
+    };
+  }
+
+  Widget _dashboard(HomeLoaded state, DateTime now) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final dashboard = state.dashboard;
+    final due = dashboard.oilChangeDue;
+
+    return RefreshIndicator(
+      onRefresh: () async => _refresh(),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.all(spacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HomeVehicleCard(
+              vehicle: state.vehicle,
+              averageKmPerLitre: dashboard.averageKmPerLitre,
+              onSwitch: () => context.goNamed(AppRouteNames.garage),
+            ),
+            if (due != null) ...[
+              SizedBox(height: spacing.sm),
+              HomeOilDueCard(
+                due: due,
+                onTap: () => _open(AppRouteNames.oilChange),
+              ),
+            ],
+            SizedBox(height: spacing.md),
+            HomeQuickActions(
+              onAddFuel: () => _open(AppRouteNames.fuelNew),
+              onAddExpense: () => _open(AppRouteNames.expenseNew),
+              onOilChange: () => _open(AppRouteNames.oilChange),
+            ),
+            SizedBox(height: spacing.md),
+            HomeSectionHeader(
+              title: AppDateFormat.month(dashboard.month, l10n.localeName),
+              actionLabel: l10n.homeSeeExpenses,
+              onAction: () => _open(AppRouteNames.expenses),
+            ),
+            HomeMonthSummary(dashboard: dashboard),
+            SizedBox(height: spacing.md),
+            HomeSectionHeader(
+              title: l10n.homeRecent,
+              actionLabel: l10n.fuelLogTitle,
+              onAction: () => _open(AppRouteNames.fuelLog),
+            ),
+            HomeActivityList(
+              items: dashboard.recent,
+              today: now,
+              onTap: (item) => switch (item) {
+                FuelActivity(:final entry) => _open(
+                  AppRouteNames.fuelEdit,
+                  id: entry.id,
+                ),
+                ExpenseActivity(:final expense) => _open(
+                  AppRouteNames.expenseEdit,
+                  id: expense.id,
+                ),
+              },
+            ),
+          ],
         ),
       ),
     );
