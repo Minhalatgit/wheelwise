@@ -1108,5 +1108,169 @@
   "expenseDeleteConfirmMessage": "Its receipt photo is deleted too. This can't be undone.",
   "@expenseDeleteConfirmMessage": {
     "description": "Message of the delete confirmation."
+    },
+  "fuelLogTitle": "Fuel log",
+  "@fuelLogTitle": {
+    "description": "Title of the fuel log screen."
+  },
+  "fuelAddAction": "Add fuel",
+  "@fuelAddAction": {
+    "description": "Button that opens the add fuel form."
+  },
+  "fuelLogEmpty": "No fuel entries this month.",
+  "@fuelLogEmpty": {
+    "description": "Shown when the selected month has no fuel entries."
+  },
+  "fuelNoVehicle": "Add your first vehicle to track its fuel.",
+  "@fuelNoVehicle": {
+    "description": "Shown on fuel screens when the user has no vehicle."
+  },
+  "fuelStatLitres": "Litres",
+  "@fuelStatLitres": {
+    "description": "Label above the month's total litres."
+  },
+  "fuelStatSpent": "Spent",
+  "@fuelStatSpent": {
+    "description": "Label above the month's total fuel spend."
+  },
+  "fuelStatAverage": "Average",
+  "@fuelStatAverage": {
+    "description": "Label above the month's average fuel economy."
+  },
+  "fuelStatNoAverage": "—",
+  "@fuelStatNoAverage": {
+    "description": "Shown instead of the average when it can't be calculated yet."
+  },
+  "fuelEntryNoStation": "Fuel",
+  "@fuelEntryNoStation": {
+    "description": "Title of a fuel entry without a station name."
+  },
+  "fuelEntryDateAndOdometer": "{date} · {odometer}",
+  "@fuelEntryDateAndOdometer": {
+    "description": "Second line of a fuel entry.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Dec 3, 2026"
+      },
+      "odometer": {
+        "type": "String",
+        "example": "48,300 km"
+      }
+    }
+  },
+  "fuelPricePerLitre": "Rs {price}/L",
+  "@fuelPricePerLitre": {
+    "description": "Price per litre, e.g. Rs 285.5/L.",
+    "placeholders": {
+      "price": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "fuelEntryPartialFill": "Partial fill",
+  "@fuelEntryPartialFill": {
+    "description": "Marks a fuel entry that did not fill the tank."
+  },
+  "fuelFormAddTitle": "Add fuel",
+  "@fuelFormAddTitle": {
+    "description": "Title of the form when adding a fuel entry."
+  },
+  "fuelFormEditTitle": "Edit fuel",
+  "@fuelFormEditTitle": {
+    "description": "Title of the form when editing a fuel entry."
+  },
+  "fuelFormDateLabel": "Date",
+  "@fuelFormDateLabel": {
+    "description": "Label of the fill-up date field."
+  },
+  "fuelFormOdometerLabel": "Odometer (km)",
+  "@fuelFormOdometerLabel": {
+    "description": "Label of the odometer field."
+  },
+  "fuelFormOdometerHelper": "Vehicle now: {km} km",
+  "@fuelFormOdometerHelper": {
+    "description": "Helper under the odometer field showing the vehicle's current reading.",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "fuelFormOdometerInvalid": "Enter a reading from 0 to {max} km",
+  "@fuelFormOdometerInvalid": {
+    "description": "Error under the odometer field.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "fuelFormLitresLabel": "Litres",
+  "@fuelFormLitresLabel": {
+    "description": "Label of the litres field."
+  },
+  "fuelFormLitresInvalid": "Enter litres above 0, up to {max}",
+  "@fuelFormLitresInvalid": {
+    "description": "Error under the litres field.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "fuelFormPriceLabel": "Price per litre (Rs)",
+  "@fuelFormPriceLabel": {
+    "description": "Label of the price per litre field."
+  },
+  "fuelFormPriceInvalid": "Enter a price above 0, up to {max}",
+  "@fuelFormPriceInvalid": {
+    "description": "Error under the price field.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "fuelFormTotalLabel": "Total",
+  "@fuelFormTotalLabel": {
+    "description": "Label of the calculated total cost."
+  },
+  "fuelFormFullTankLabel": "Full tank",
+  "@fuelFormFullTankLabel": {
+    "description": "Switch: the tank was filled completely."
+  },
+  "fuelFormFullTankHint": "Used to calculate average",
+  "@fuelFormFullTankHint": {
+    "description": "Explains the full tank checkbox."
+  },
+  "fuelFormStationLabel": "Station (optional)",
+  "@fuelFormStationLabel": {
+    "description": "Label of the station field."
+  },
+  "fuelAdded": "Fuel entry added",
+  "@fuelAdded": {
+    "description": "Snackbar after adding a fuel entry."
+  },
+  "fuelSaved": "Changes saved",
+  "@fuelSaved": {
+    "description": "Snackbar after editing a fuel entry."
+  },
+  "fuelDeleted": "Fuel entry deleted",
+  "@fuelDeleted": {
+    "description": "Snackbar after deleting a fuel entry."
+  },
+  "fuelDeleteConfirmTitle": "Delete fuel entry?",
+  "@fuelDeleteConfirmTitle": {
+    "description": "Title of the dialog that confirms deleting a fuel entry."
+  },
+  "fuelDeleteConfirmMessage": "This can't be undone.",
+  "@fuelDeleteConfirmMessage": {
+    "description": "Message of the dialog that confirms deleting a fuel entry."
   }
 }

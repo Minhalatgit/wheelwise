@@ -17,6 +17,10 @@ import '../../features/expenses/presentation/bloc/expense_form_bloc.dart';
 import '../../features/expenses/presentation/bloc/expenses_bloc.dart';
 import '../../features/expenses/presentation/pages/expense_form_page.dart';
 import '../../features/expenses/presentation/pages/expenses_page.dart';
+import '../../features/fuel/presentation/bloc/fuel_form_bloc.dart';
+import '../../features/fuel/presentation/bloc/fuel_log_bloc.dart';
+import '../../features/fuel/presentation/pages/fuel_form_page.dart';
+import '../../features/fuel/presentation/pages/fuel_log_page.dart';
 import '../../features/help/presentation/bloc/faqs_bloc.dart';
 import '../../features/help/presentation/bloc/support_form_bloc.dart';
 import '../../features/help/presentation/pages/faqs_page.dart';
@@ -289,7 +293,35 @@ abstract final class AppRouter {
   ];
 
   /// Fuel log, add / edit fuel.
-  static List<RouteBase> _fuelRoutes() => const [];
+  static List<RouteBase> _fuelRoutes() => [
+    GoRoute(
+      path: AppRoutes.fuelLog,
+      name: AppRouteNames.fuelLog,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<FuelLogBloc>()..add(const FuelLogRequested()),
+        child: const FuelLogPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.fuelNew,
+      name: AppRouteNames.fuelNew,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<FuelFormBloc>()..add(const FuelFormStarted()),
+        child: const FuelFormPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.fuelEdit,
+      name: AppRouteNames.fuelEdit,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<FuelFormBloc>()
+          ..add(
+            FuelFormStarted(entryId: state.pathParameters[AppRouteParams.id]),
+          ),
+        child: const FuelFormPage(),
+      ),
+    ),
+  ];
 
   /// Expenses, add / edit expense.
   // TODO(decision): nothing links here yet. The Home dashboard (step 7) owns
