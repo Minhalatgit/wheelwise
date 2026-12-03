@@ -6,14 +6,19 @@ import 'package:wheelwise/core/usecase/usecase.dart';
 import 'package:wheelwise/features/auth/domain/usecases/sign_out.dart';
 
 import '../../../../helpers/mocks/auth_mocks.dart';
+import '../../../../helpers/mocks/push_mocks.dart';
 
 void main() {
   late MockAuthRepository repository;
+  late MockPushRepository push;
   late SignOut useCase;
 
   setUp(() {
     repository = MockAuthRepository();
-    useCase = SignOut(repository);
+    push = MockPushRepository();
+    useCase = SignOut(repository, push);
+    when(() => push.unregisterDevice())
+        .thenAnswer((_) async => const Success<void>(null));
   });
 
   test('signs out through the repository', () async {
@@ -21,7 +26,16 @@ void main() {
         .thenAnswer((_) async => const Success<void>(null));
 
     expect(await useCase(const NoParams()), const Success<void>(null));
-    verify(() => repository.signOut()).called(1);
+    verifyInOrder([() => push.unregisterDevice(), () => repository.signOut()]);
+  });
+
+  test('signs out even if the device cannot be unregistered', () async {
+    when(() => push.unregisterDevice())
+        .thenAnswer((_) async => const Err(NetworkFailure()));
+    when(() => repository.signOut())
+        .thenAnswer((_) async => const Success<void>(null));
+
+    expect(await useCase(const NoParams()), const Success<void>(null));
   });
 
   test('passes failures through', () async {

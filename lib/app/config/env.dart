@@ -29,6 +29,24 @@ abstract final class Env {
   static String get googleWebClientId => _value('GOOGLE_WEB_CLIENT_ID');
   static String get googleIosClientId => _value('GOOGLE_IOS_CLIENT_ID');
 
+  /// Firebase values for push on Android. Optional: `null` unless all are
+  /// set, and push is then off. `android/app/build.gradle.kts` reads the same
+  /// entries.
+  static ({String projectId, String senderId, String apiKey, String appId})?
+  get firebaseAndroid {
+    final projectId = _value('FIREBASE_PROJECT_ID');
+    final senderId = _value('FIREBASE_SENDER_ID');
+    final apiKey = _value('FIREBASE_ANDROID_API_KEY');
+    final appId = _value('FIREBASE_ANDROID_APP_ID');
+    if ([projectId, senderId, apiKey, appId].contains('')) return null;
+    return (
+      projectId: projectId,
+      senderId: senderId,
+      apiKey: apiKey,
+      appId: appId,
+    );
+  }
+
   static String get supabaseUrl => _value(_supabaseUrlKey);
   static String get supabasePublishableKey =>
       _value(_supabasePublishableKeyKey);
