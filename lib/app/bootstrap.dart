@@ -25,6 +25,8 @@ Future<void> bootstrap(Flavor flavor) async {
   await configureDependencies(
     supabaseUrl: Env.supabaseUrl,
     supabasePublishableKey: Env.supabasePublishableKey,
+    googleWebClientId: Env.googleWebClientId,
+    googleIosClientId: Env.googleIosClientId,
   );
 
   final authBloc = getIt<AuthBloc>()..add(const AuthSubscriptionRequested());

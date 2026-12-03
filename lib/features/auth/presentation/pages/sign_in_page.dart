@@ -7,14 +7,16 @@ import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/l10n_extension.dart';
 import '../../../../core/utils/snackbar.dart';
 import '../../../../core/widgets/submit_button.dart';
+import '../../domain/entities/social_provider.dart';
 import '../bloc/sign_in_bloc.dart';
 import '../widgets/auth_failure_message.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/email_field.dart';
 import '../widgets/password_field.dart';
+import '../widgets/social_sign_in_buttons.dart';
 
-/// Sign in with email and password. A successful sign-in is picked up by the
-/// router's redirect, which opens Home.
+/// Sign in with email and password, Google or Apple. A successful sign-in is
+/// picked up by the router's redirect, which opens Home.
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
 
@@ -52,6 +54,14 @@ class _SignInPageState extends State<SignInPage> {
     );
   }
 
+  String _providerName(SocialProvider provider) => switch (provider) {
+    SocialProvider.google => context.l10n.authProviderGoogle,
+    SocialProvider.apple => context.l10n.authProviderApple,
+  };
+
+  void _showComingSoon() =>
+      context.showAppSnackBar(context.l10n.commonComingSoon);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -69,8 +79,20 @@ class _SignInPageState extends State<SignInPage> {
             context.showAppSnackBar(
               failure.authMessage(l10n, rejected: l10n.authSignInRejected),
             );
+          case SignInProviderUnavailable(:final provider):
+            context.showAppSnackBar(
+              l10n.authProviderUnavailable(_providerName(provider)),
+            );
+          case SignInProviderFailure(:final provider, :final failure):
+            context.showAppSnackBar(
+              failure.authMessage(
+                l10n,
+                rejected: l10n.authProviderRejected(_providerName(provider)),
+              ),
+            );
           case SignInInitial() ||
               SignInSubmitInProgress() ||
+              SignInProviderInProgress() ||
               SignInSubmitSuccess():
             break;
         }
@@ -104,23 +126,32 @@ class _SignInPageState extends State<SignInPage> {
                       ),
                     ),
                     SizedBox(height: spacing.sm),
-                    BlocSelector<SignInBloc, SignInState, bool>(
-                      selector: (state) => state is SignInSubmitInProgress,
-                      builder: (context, busy) => SubmitButton(
+                    BlocBuilder<SignInBloc, SignInState>(
+                      builder: (context, state) => SubmitButton(
                         label: l10n.authSignInButton,
-                        isLoading: busy,
-                        onPressed: _submit,
+                        isLoading: state is SignInSubmitInProgress,
+                        onPressed: state is SignInProviderInProgress
+                            ? null
+                            : _submit,
                       ),
                     ),
                     SizedBox(height: spacing.lg),
                     const _OrDivider(),
                     SizedBox(height: spacing.lg),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.account_circle_outlined),
-                      label: Text(l10n.authContinueWithGoogle),
-                      // Needs the bundle ID and OAuth client IDs (PLAN.md).
-                      onPressed: () =>
-                          context.showAppSnackBar(l10n.commonComingSoon),
+                    BlocBuilder<SignInBloc, SignInState>(
+                      builder: (context, state) => SocialSignInButtons(
+                        inProgress: state is SignInProviderInProgress
+                            ? state.provider
+                            : null,
+                        enabled:
+                            state is! SignInProviderInProgress &&
+                            state is! SignInSubmitInProgress,
+                        onSelected: (provider) => context
+                            .read<SignInBloc>()
+                            .add(SignInProviderRequested(provider)),
+                        onTermsTap: _showComingSoon,
+                        onPrivacyTap: _showComingSoon,
+                      ),
                     ),
                     SizedBox(height: spacing.lg),
                     Wrap(

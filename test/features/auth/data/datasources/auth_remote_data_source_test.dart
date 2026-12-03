@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:wheelwise/core/error/exceptions.dart';
 import 'package:wheelwise/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:wheelwise/features/auth/data/models/auth_user_model.dart';
+import 'package:wheelwise/features/auth/domain/entities/social_provider.dart';
 
 import '../../../../helpers/supabase_test_user.dart';
 
@@ -243,6 +244,66 @@ void main() {
         completes,
       );
     });
+  });
+
+  group('social sign-in', () {
+    Future<Map<String, dynamic>> profile(SupabaseClient user) =>
+        user.from('profiles').select().single();
+
+    Future<SupabaseClient> socialUser(Map<String, Object?> metadata) async {
+      final user = await createSignedInTestUser(metadata: metadata);
+      addTearDown(user.dispose);
+      return user;
+    }
+
+    test('a made-up ID token never signs in', () async {
+      bool? enabled;
+      try {
+        enabled = await dataSource.signInWithIdToken(
+          provider: SocialProvider.google,
+          idToken: 'not-a-token',
+          rawNonce: 'nonce',
+        );
+      } on AuthenticationException {
+        enabled = null;
+      }
+
+      expect(enabled, isNot(true));
+      expect(client.auth.currentSession, isNull);
+    }, skip: skip);
+
+    test('completing the profile records terms and a missing name', () async {
+      final user = await socialUser(const {});
+
+      await AuthRemoteDataSourceImpl(user)
+          .completeSocialProfile(fullName: ' Ali Khan ');
+
+      final row = await profile(user);
+      expect(row['full_name'], 'Ali Khan');
+      expect(row['accepted_terms_at'], isNotNull);
+    }, skip: skip);
+
+    test('completing the profile overwrites nothing', () async {
+      final user = await socialUser(const {
+        'full_name': 'Sara',
+        'accepted_terms': 'true',
+      });
+      final before = await profile(user);
+
+      await AuthRemoteDataSourceImpl(user)
+          .completeSocialProfile(fullName: 'Other');
+
+      final after = await profile(user);
+      expect(after['full_name'], 'Sara');
+      expect(after['accepted_terms_at'], before['accepted_terms_at']);
+    }, skip: skip);
+
+    test('completing a profile needs a session', () async {
+      await expectLater(
+        dataSource.completeSocialProfile(),
+        throwsA(isA<AuthenticationException>()),
+      );
+    }, skip: skip);
   });
 }
 

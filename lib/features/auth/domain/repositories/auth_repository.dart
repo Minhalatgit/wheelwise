@@ -1,6 +1,8 @@
 import '../../../../core/result/result.dart';
 import '../entities/auth_user.dart';
 import '../entities/sign_in_result.dart';
+import '../entities/social_provider.dart';
+import '../entities/social_sign_in_result.dart';
 
 abstract interface class AuthRepository {
   /// The signed-in user, or `null` when signed out. Emits the current value
@@ -11,6 +13,12 @@ abstract interface class AuthRepository {
     required String email,
     required String password,
   });
+
+  /// Signs in with [provider]'s native sheet, creating the account on first
+  /// use.
+  Future<Result<SocialSignInResult>> signInWithProvider(
+    SocialProvider provider,
+  );
 
   /// Creates an account. Supabase emails a 6-digit code that
   /// [verifyEmail] checks; no session exists until then.

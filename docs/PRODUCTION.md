@@ -18,8 +18,8 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 
 | # | Item | Unblocks |
 |---|---|---|
-| 8 | **Google OAuth client IDs** | Web client ID plus iOS and Android IDs for `com.wheelwise.app` and `.dev` (Android needs the debug, upload and Play signing SHA-1s). Add them to `.env.*` and Supabase's Google provider. Unblocks Google sign-in. |
-| 8a | **Apple Developer account** | Sign in with Apple capability on both App IDs; add both bundle IDs to Supabase's Apple provider. |
+| 8 | **Google OAuth client IDs** | Code is in place; setup steps under "Google and Apple sign-in" below. Unblocks Google sign-in. |
+| 8a | **Apple Developer account** | Code is in place; setup steps under "Google and Apple sign-in" below. Unblocks Sign in with Apple. |
 | 8b | **Google Maps API keys** | Google Cloud project with billing; keys per platform and flavor. Until then trip maps don't display. |
 | 9 | **Support email domain** | "Email us" (`mailto:` via `url_launcher`), and the SMTP sender address (item 4). |
 | 10 | **Terms and Privacy Policy URLs** | Sign-up links, store listings (both stores require a privacy policy URL). |
@@ -38,7 +38,7 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 | # | Item | Notes |
 |---|---|---|
 | 11 | Delete account | Store requirement (PLAN.md step 8). Play also needs an account deletion web URL. |
-| 12 | Google + Apple sign-in | PLAN.md step 9; needs items 8 and 8a to work on devices. On iOS, Apple requires Sign in with Apple next to Google. |
+| 12 | Google + Apple sign-in | Built (PLAN.md step 9); needs items 8, 8a and 20-22 to work. On iOS, Apple requires Sign in with Apple next to Google. |
 | 13 | Admin dashboard for support tickets | Decided 2026-12-03: tickets are read in a separate admin dashboard, built later. Until then, read `support_tickets` in the Supabase dashboard. |
 
 ## Stores and release
@@ -51,3 +51,29 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 | 17 | Permission texts | Review camera / photo library and location usage texts in `Info.plist` and Android. | ☐ |
 | 18 | Phase 3 push | APNs key and Firebase service account in Supabase secrets (PLAN.md section 8). | ☐ |
 | 19 | Final check | Prod flavor on real iOS and Android devices, light and dark, sign-up → verify → reset password with real emails. | ☐ |
+
+## Google and Apple sign-in
+
+Until these are done the buttons show a "not available" or "couldn't sign you in" message.
+
+### Google (item 8)
+
+1. Google Cloud project: set up the OAuth consent screen (app name, support email, Terms and Privacy URLs) and publish it.
+2. Create OAuth client IDs: one **Web** client; **iOS** clients for `com.wheelwise.app` and `com.wheelwise.app.dev`; **Android** clients for both package names with every signing SHA-1 (debug, upload, Play app signing). The Android IDs are only registered with Google, never put in the app. A missing or wrong SHA-1 often looks like the user cancelling (nothing happens).
+3. `.env.dev` / `.env.prod`: `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID` (that flavor's iOS client).
+4. `ios/Runner.xcodeproj`: set the Runner target's build setting `GOOGLE_REVERSED_CLIENT_ID` (now `google-sign-in-unconfigured`) to the reversed iOS client ID (`com.googleusercontent.apps.<id>`) in the three `-dev` and three `-prod` configurations, and in `Debug` / `Release` / `Profile`.
+5. Supabase dashboard (each project) > Authentication > Providers > Google: enable it and list the Web and iOS client IDs under "Client IDs" (web first). Leave "Skip nonce check" **off**. A client secret is not needed for native sign-in.
+
+### Apple (item 8a)
+
+1. In the Apple Developer portal enable **Sign in with Apple** on both App IDs.
+2. Add the entitlement to the Runner target: set the build setting `CODE_SIGN_ENTITLEMENTS` to `Runner/Runner.entitlements` (or add the capability in Xcode and keep one entitlements file). It is deliberately not set now: a free personal team can't sign an app that has it.
+3. Supabase dashboard (each project) > Authentication > Providers > Apple: enable it and put the bundle ID in "Client IDs" (`com.wheelwise.app.dev` on dev, `com.wheelwise.app` on prod). No secret is needed for native sign-in.
+4. If emails are ever sent to Apple "Hide My Email" users, register the sending domain with Apple's private email relay (after item 4).
+
+| # | Item | Notes | Status |
+|---|---|---|---|
+| 20 | **Revoke Apple tokens on account deletion** | Not built; needs the Apple account. App Store review requires apps with Sign in with Apple to revoke the user's tokens when the account is deleted (Apple TN3194). `delete-account` currently only deletes the Supabase user. To build: create a Sign in with Apple key (`.p8`, Team ID, Key ID) as Supabase secrets; have the app re-authorize with Apple before deleting and send the `authorizationCode` to the function; the function exchanges it at `https://appleid.apple.com/auth/token` and calls `/auth/revoke`. **Must ship before the App Store release.** | ☐ |
+| 21 | Consent for social accounts | Confirm that the notice "By continuing with Google or Apple, you agree to the Terms and Privacy Policy" is enough to record `accepted_terms_at` (it needs the real links, item 10). | ☐ |
+| 22 | Test on real devices | Sign in with both providers on iOS and Android: new account, returning account, same email as an existing password account, cancel, delete account. | ☐ |
+

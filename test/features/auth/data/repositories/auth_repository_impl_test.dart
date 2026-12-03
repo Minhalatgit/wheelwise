@@ -6,19 +6,26 @@ import 'package:wheelwise/core/error/exceptions.dart';
 import 'package:wheelwise/core/error/failures.dart';
 import 'package:wheelwise/core/result/result.dart';
 import 'package:wheelwise/features/auth/data/models/auth_user_model.dart';
+import 'package:wheelwise/features/auth/data/models/social_credential_response.dart';
 import 'package:wheelwise/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:wheelwise/features/auth/domain/entities/auth_user.dart';
 import 'package:wheelwise/features/auth/domain/entities/sign_in_result.dart';
+import 'package:wheelwise/features/auth/domain/entities/social_provider.dart';
+import 'package:wheelwise/features/auth/domain/entities/social_sign_in_result.dart';
 
 import '../../../../helpers/mocks/auth_mocks.dart';
 
 void main() {
+  setUpAll(() => registerFallbackValue(SocialProvider.google));
+
   late MockAuthRemoteDataSource remote;
+  late MockSocialCredentialDataSource social;
   late AuthRepositoryImpl repository;
 
   setUp(() {
     remote = MockAuthRemoteDataSource();
-    repository = AuthRepositoryImpl(remote);
+    social = MockSocialCredentialDataSource();
+    repository = AuthRepositoryImpl(remote, social);
   });
 
   /// Every exception the data source can throw and the failure it becomes.
@@ -66,6 +73,89 @@ void main() {
         ..add(null)
         ..close();
     });
+  });
+
+  group('signInWithProvider', () {
+    const credential = SocialCredential(
+      idToken: 'token',
+      rawNonce: 'nonce',
+      fullName: 'Ali Khan',
+    );
+
+    void stubCredential(SocialCredentialResponse response) =>
+        when(() => social.requestCredential(SocialProvider.apple))
+            .thenAnswer((_) async => response);
+
+    When<Future<bool>> whenExchange() => when(
+      () => remote.signInWithIdToken(
+        provider: SocialProvider.apple,
+        idToken: 'token',
+        rawNonce: 'nonce',
+      ),
+    );
+
+    Future<Result<SocialSignInResult>> signIn() =>
+        repository.signInWithProvider(SocialProvider.apple);
+
+    setUp(() {
+      when(() => remote.completeSocialProfile(fullName: 'Ali Khan'))
+          .thenAnswer((_) async {});
+    });
+
+    test('exchanges the token, then completes the profile', () async {
+      stubCredential(credential);
+      whenExchange().thenAnswer((_) async => true);
+
+      expect(await signIn(), const Success(SocialSignInResult.signedIn));
+      verify(() => remote.completeSocialProfile(fullName: 'Ali Khan'));
+    });
+
+    test('stays signed in when completing the profile fails', () async {
+      stubCredential(credential);
+      whenExchange().thenAnswer((_) async => true);
+      when(() => remote.completeSocialProfile(fullName: 'Ali Khan'))
+          .thenThrow(const ServerException('500'));
+
+      expect(await signIn(), const Success(SocialSignInResult.signedIn));
+    });
+
+    test('is unavailable when Supabase has the provider off', () async {
+      stubCredential(credential);
+      whenExchange().thenAnswer((_) async => false);
+
+      expect(await signIn(), const Success(SocialSignInResult.unavailable));
+      verifyNever(
+        () => remote.completeSocialProfile(fullName: any(named: 'fullName')),
+      );
+    });
+
+    for (final (response, result) in [
+      (const SocialCredentialCancelled(), SocialSignInResult.cancelled),
+      (const SocialCredentialUnavailable(), SocialSignInResult.unavailable),
+    ]) {
+      test('returns $result without calling Supabase', () async {
+        stubCredential(response);
+
+        expect(await signIn(), Success(result));
+        verifyZeroInteractions(remote);
+      });
+    }
+
+    for (final (exception, failure) in exceptionCases) {
+      test('maps $exception from the provider sheet', () async {
+        when(() => social.requestCredential(SocialProvider.apple))
+            .thenThrow(exception);
+
+        expect(await signIn(), Err<SocialSignInResult>(failure));
+      });
+
+      test('maps $exception from the token exchange', () async {
+        stubCredential(credential);
+        whenExchange().thenThrow(exception);
+
+        expect(await signIn(), Err<SocialSignInResult>(failure));
+      });
+    }
   });
 
   group('signIn', () {
