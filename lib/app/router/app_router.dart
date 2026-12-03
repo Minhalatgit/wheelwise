@@ -13,6 +13,10 @@ import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/sign_in_page.dart';
 import '../../features/auth/presentation/pages/sign_up_page.dart';
 import '../../features/auth/presentation/pages/verify_email_page.dart';
+import '../../features/help/presentation/bloc/faqs_bloc.dart';
+import '../../features/help/presentation/bloc/support_form_bloc.dart';
+import '../../features/help/presentation/pages/faqs_page.dart';
+import '../../features/help/presentation/pages/support_form_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import 'app_shell.dart';
 import 'go_router_refresh_stream.dart';
@@ -245,7 +249,24 @@ abstract final class AppRouter {
   static List<RouteBase> _notificationRoutes() => const [];
 
   /// FAQs, contact support.
-  static List<RouteBase> _helpRoutes() => const [];
+  static List<RouteBase> _helpRoutes() => [
+    GoRoute(
+      path: AppRoutes.faqs,
+      name: AppRouteNames.faqs,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<FaqsBloc>()..add(const FaqsRequested()),
+        child: const FaqsPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.support,
+      name: AppRouteNames.support,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<SupportFormBloc>(),
+        child: const SupportFormPage(),
+      ),
+    ),
+  ];
 
   /// Delete account.
   static List<RouteBase> _accountRoutes() => const [];

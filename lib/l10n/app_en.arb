@@ -410,5 +410,99 @@
   "authPasswordUpdateRejected": "We couldn't update your password. Choose one you haven't used before.",
   "@authPasswordUpdateRejected": {
     "description": "Snackbar when Supabase rejects the new password."
+  },
+  "helpContactSupport": "Contact support",
+  "@helpContactSupport": {
+    "description": "Title of the Contact support screen and label of links that open it."
+  },
+  "helpFaqsTitle": "FAQs",
+  "@helpFaqsTitle": {
+    "description": "Title of the FAQs screen."
+  },
+  "helpFaqsSearchHint": "Search questions",
+  "@helpFaqsSearchHint": {
+    "description": "Hint text of the search box on the FAQs screen."
+  },
+  "helpFaqsEmpty": "No questions here yet.",
+  "@helpFaqsEmpty": {
+    "description": "Shown on the FAQs screen when there are no FAQs at all."
+  },
+  "helpFaqsNoResults": "No questions match \"{query}\".",
+  "@helpFaqsNoResults": {
+    "description": "Shown on the FAQs screen when no FAQ matches the search text.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "battery"
+      }
+    }
+  },
+  "helpFaqsStillStuck": "Still stuck?",
+  "@helpFaqsStillStuck": {
+    "description": "Title of the card at the end of the FAQs that leads to Contact support."
+  },
+  "helpSupportEmailUs": "Email us",
+  "@helpSupportEmailUs": {
+    "description": "Row on the Contact support screen for emailing the support team."
+  },
+  "helpSupportSendMessageHeader": "Send a message",
+  "@helpSupportSendMessageHeader": {
+    "description": "Section header above the support message form."
+  },
+  "helpSupportTopicLabel": "Topic",
+  "@helpSupportTopicLabel": {
+    "description": "Label of the topic field on the Contact support form."
+  },
+  "helpSupportTopicRequired": "Choose a topic",
+  "@helpSupportTopicRequired": {
+    "description": "Error under the topic field when no topic is chosen."
+  },
+  "helpSupportTopicTripTracking": "Trip tracking",
+  "@helpSupportTopicTripTracking": {
+    "description": "Support topic: problems with trip tracking."
+  },
+  "helpSupportTopicFuelOrExpenses": "Fuel or expenses",
+  "@helpSupportTopicFuelOrExpenses": {
+    "description": "Support topic: problems with fuel entries or expenses."
+  },
+  "helpSupportTopicAccount": "Account",
+  "@helpSupportTopicAccount": {
+    "description": "Support topic: problems with the user account."
+  },
+  "helpSupportTopicOther": "Something else",
+  "@helpSupportTopicOther": {
+    "description": "Support topic for anything that fits no other topic."
+  },
+  "helpSupportMessageLabel": "Message",
+  "@helpSupportMessageLabel": {
+    "description": "Label of the message field on the Contact support form."
+  },
+  "helpSupportMessageHint": "Tell us what happened",
+  "@helpSupportMessageHint": {
+    "description": "Hint text of the message field on the Contact support form."
+  },
+  "helpSupportMessageRequired": "Enter a message",
+  "@helpSupportMessageRequired": {
+    "description": "Error under the message field when it is empty."
+  },
+  "helpSupportAttachScreenshot": "Attach screenshot",
+  "@helpSupportAttachScreenshot": {
+    "description": "Button that attaches a screenshot to a support message."
+  },
+  "helpSupportRemoveScreenshot": "Remove screenshot",
+  "@helpSupportRemoveScreenshot": {
+    "description": "Tooltip of the button that removes the attached screenshot."
+  },
+  "helpSupportScreenshotLabel": "Attached screenshot",
+  "@helpSupportScreenshotLabel": {
+    "description": "Accessibility label of the attached screenshot preview."
+  },
+  "helpSupportSend": "Send message",
+  "@helpSupportSend": {
+    "description": "Button that sends the support message."
+  },
+  "helpSupportSent": "Thanks! Your message has been sent.",
+  "@helpSupportSent": {
+    "description": "Snackbar after a support message was sent."
   }
 }
