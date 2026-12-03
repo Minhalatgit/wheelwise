@@ -7,6 +7,8 @@ import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/oil_change/presentation/bloc/oil_reminder_bloc.dart';
 import '../features/oil_change/presentation/widgets/oil_reminder_sync.dart';
 import '../features/theme/presentation/bloc/theme_bloc.dart';
+import '../features/trips/presentation/bloc/trip_recording_bloc.dart';
+import '../features/trips/presentation/widgets/trip_recording_sync.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'config/flavor.dart';
 import 'theme/app_theme.dart';
@@ -36,9 +38,14 @@ class App extends StatelessWidget {
           create: (_) => getIt<ThemeBloc>()..add(const ThemeStarted()),
         ),
         BlocProvider<OilReminderBloc>(create: (_) => getIt<OilReminderBloc>()),
+        BlocProvider<TripRecordingBloc>(
+          create: (_) => getIt<TripRecordingBloc>(),
+        ),
       ],
       child: OilReminderSync(
-        child: AppView(flavor: flavor, router: router),
+        child: TripRecordingSync(
+          child: AppView(flavor: flavor, router: router),
+        ),
       ),
     );
   }

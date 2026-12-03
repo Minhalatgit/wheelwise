@@ -16,6 +16,8 @@ import 'package:wheelwise/features/oil_change/domain/entities/oil_reminder_setti
 import '../../../../helpers/mocks/expenses_mocks.dart';
 import '../../../../helpers/mocks/fuel_mocks.dart';
 import '../../../../helpers/mocks/oil_change_mocks.dart';
+import '../../../../helpers/mocks/trips_mocks.dart';
+import '../../../trips/trip_test_data.dart';
 import '../../../vehicles/vehicle_test_data.dart';
 import '../../home_test_data.dart';
 
@@ -23,6 +25,7 @@ void main() {
   late MockFuelRepository fuel;
   late MockExpenseRepository expenses;
   late MockOilChangeRepository oil;
+  late MockTripRepository trips;
   late GetHomeDashboard useCase;
 
   final today = DateTime(2026, 12, 15, 18);
@@ -37,11 +40,15 @@ void main() {
     fuel = MockFuelRepository();
     expenses = MockExpenseRepository();
     oil = MockOilChangeRepository();
+    trips = MockTripRepository();
+    when(() => trips.getTrips('v1', since: DateTime(2026, 11)))
+        .thenAnswer((_) async => const Success([]));
     useCase = GetHomeDashboard(
       fuel,
       expenses,
       oil,
       const CalculateFuelAverage(),
+      trips,
     );
   });
 
@@ -73,6 +80,31 @@ void main() {
 
   OilChange change(DateTime date, int km) =>
       OilChange(id: 'o1', vehicleId: 'v1', date: date, odometerKm: km, cost: 0);
+
+  test('counts this month\'s trips and lists trips as activity', () async {
+    stub();
+    when(() => trips.getTrips('v1', since: DateTime(2026, 11)))
+        .thenAnswer((_) async => Success([sampleTrip]));
+
+    final dashboard = await load();
+
+    expect(dashboard.tripCount, 1);
+    // Without odometer readings the recorded distance is shown.
+    expect(dashboard.distanceKm, 12);
+    expect(dashboard.recent, [TripActivity(sampleTrip)]);
+  });
+
+  test('fails when the trips cannot be read', () async {
+    stub();
+    when(() => trips.getTrips('v1', since: DateTime(2026, 11)))
+        .thenAnswer((_) async => const Err(NetworkFailure()));
+
+    final result = await useCase(
+      GetHomeDashboardParams(vehicle: corolla, today: today),
+    );
+
+    expect(result, isA<Err<HomeDashboard>>());
+  });
 
   test('adds up this month and works out distance and average', () async {
     stub(

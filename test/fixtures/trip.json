@@ -1,0 +1,11 @@
+{
+  "id": "6f1a0c1e-4b1a-4c55-9a76-0d3d2c0f1a11",
+  "vehicle_id": "v1",
+  "started_at": "2026-12-03T04:10:00.000Z",
+  "ended_at": "2026-12-03T04:34:00.000Z",
+  "distance_m": 12400,
+  "duration_s": 1440,
+  "polyline": "_p~iF~ps|U_ulLnnqC_mqNvxq`@",
+  "start_label": "Clifton",
+  "end_label": "DHA Phase 6"
+}

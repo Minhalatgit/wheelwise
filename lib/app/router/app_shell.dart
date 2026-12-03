@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/l10n_extension.dart';
 
-/// Bottom navigation around the tab branches: Home, Garage, Profile.
-/// The Trips tab is added in phase 2.
+/// Bottom navigation around the tab branches: Home, Garage, Trips, Profile.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -33,6 +32,11 @@ class AppShell extends StatelessWidget {
             icon: const Icon(Icons.directions_car_outlined),
             selectedIcon: const Icon(Icons.directions_car_rounded),
             label: l10n.navGarage,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.route_outlined),
+            selectedIcon: const Icon(Icons.route_rounded),
+            label: l10n.navTrips,
           ),
           NavigationDestination(
             icon: const Icon(Icons.person_outline_rounded),

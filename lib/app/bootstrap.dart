@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection.dart';
@@ -8,11 +9,14 @@ import 'app_bloc_observer.dart';
 import 'config/env.dart';
 import 'config/flavor.dart';
 import 'router/app_router.dart';
+import 'trip_recording_task.dart';
 
 /// Shared startup for every flavor's `main`.
 Future<void> bootstrap(Flavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
   await Env.load(flavor);
+  // Lets the trip recording service talk to the app.
+  FlutterForegroundTask.initCommunicationPort();
 
   if (flavor == Flavor.dev) {
     Bloc.observer = const AppBlocObserver();
@@ -24,11 +28,15 @@ Future<void> bootstrap(Flavor flavor) async {
   );
 
   final authBloc = getIt<AuthBloc>()..add(const AuthSubscriptionRequested());
-  runApp(
-    App(
-      flavor: flavor,
-      router: AppRouter.create(authBloc: authBloc),
-      authBloc: authBloc,
-    ),
-  );
+  final router = AppRouter.create(authBloc: authBloc);
+  // Tapping the recording notification opens the live trip.
+  FlutterForegroundTask.addTaskDataCallback((message) {
+    final onLiveTrip =
+        router.routerDelegate.currentConfiguration.last.matchedLocation ==
+        AppRoutes.liveTrip;
+    if (message == openLiveTripMessage && !onLiveTrip) {
+      router.push(AppRoutes.liveTrip);
+    }
+  });
+  runApp(App(flavor: flavor, router: router, authBloc: authBloc));
 }

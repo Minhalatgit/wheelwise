@@ -16,6 +16,8 @@ extension FailureMessage on Failure {
       ValidationReason.odometerBelowPrevious => l10n.errorOdometerBelowPrevious(
         limit?.round() ?? 0,
       ),
+      ValidationReason.noVehicle => l10n.errorNoVehicle,
+      ValidationReason.tripTooShort => l10n.errorTripTooShort,
     },
     CacheFailure() => l10n.errorCache,
     UnexpectedFailure() => l10n.errorUnexpected,

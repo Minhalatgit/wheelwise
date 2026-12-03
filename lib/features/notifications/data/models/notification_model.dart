@@ -84,6 +84,7 @@ final class NotificationModel extends Equatable {
     NotificationType.tripSaved => switch (payload) {
       {'distance_m': final num metres} => TripSavedDetails(
         distanceKm: metres / 1000,
+        tripId: _text('trip_id'),
         startLabel: _text('start_label'),
         endLabel: _text('end_label'),
       ),

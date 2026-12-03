@@ -3,17 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/l10n_extension.dart';
 
-/// Shortcuts to the common actions. Start trip joins in phase 2.
+/// Shortcuts to the common actions.
 class HomeQuickActions extends StatelessWidget {
   const HomeQuickActions({
     super.key,
     required this.onAddFuel,
     required this.onAddExpense,
+    required this.onStartTrip,
     required this.onOilChange,
   });
 
   final VoidCallback onAddFuel;
   final VoidCallback onAddExpense;
+  final VoidCallback onStartTrip;
   final VoidCallback onOilChange;
 
   @override
@@ -61,6 +63,7 @@ class HomeQuickActions extends StatelessWidget {
             l10n.homeAddExpense,
             onAddExpense,
           ),
+          action(Icons.route_outlined, l10n.tripStartAction, onStartTrip),
           action(Icons.oil_barrel_outlined, l10n.oilChangeTitle, onOilChange),
         ],
       ),

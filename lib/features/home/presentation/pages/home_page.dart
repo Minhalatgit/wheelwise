@@ -12,6 +12,8 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../notifications/presentation/bloc/notification_badge_bloc.dart';
+import '../../../trips/presentation/bloc/trip_recording_bloc.dart';
+import '../../../trips/presentation/widgets/live_trip_card.dart';
 import '../../domain/entities/home_activity.dart';
 import '../bloc/home_bloc.dart';
 import '../widgets/home_activity_list.dart';
@@ -62,6 +64,11 @@ class _HomePageState extends State<HomePage> {
     if (mounted) _refresh();
   }
 
+  void _startTrip() {
+    context.read<TripRecordingBloc>().add(const TripStartRequested());
+    _open(AppRouteNames.liveTrip);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -84,6 +91,20 @@ class _HomePageState extends State<HomePage> {
                   unreadCount: badge.unreadCount,
                   onNotifications: () => _open(AppRouteNames.notifications),
                 ),
+              ),
+              BlocBuilder<TripRecordingBloc, TripRecordingState>(
+                builder: (context, trip) => switch (trip) {
+                  TripInProgress(:final trip) => Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.spacing.md,
+                    ),
+                    child: LiveTripCard(
+                      trip: trip,
+                      onTap: () => _open(AppRouteNames.liveTrip),
+                    ),
+                  ),
+                  _ => const SizedBox.shrink(),
+                },
               ),
               Expanded(child: _body(state, now)),
             ],
@@ -141,6 +162,7 @@ class _HomePageState extends State<HomePage> {
             HomeQuickActions(
               onAddFuel: () => _open(AppRouteNames.fuelNew),
               onAddExpense: () => _open(AppRouteNames.expenseNew),
+              onStartTrip: _startTrip,
               onOilChange: () => _open(AppRouteNames.oilChange),
             ),
             SizedBox(height: spacing.md),
@@ -167,6 +189,10 @@ class _HomePageState extends State<HomePage> {
                 ExpenseActivity(:final expense) => _open(
                   AppRouteNames.expenseEdit,
                   id: expense.id,
+                ),
+                TripActivity(:final trip) => _open(
+                  AppRouteNames.tripDetail,
+                  id: trip.id,
                 ),
               },
             ),

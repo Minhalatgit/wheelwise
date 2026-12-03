@@ -36,16 +36,18 @@ final class FuelAverageImprovedDetails extends NotificationDetails {
 final class TripSavedDetails extends NotificationDetails {
   const TripSavedDetails({
     required this.distanceKm,
+    this.tripId,
     this.startLabel,
     this.endLabel,
   });
 
   final double distanceKm;
+  final String? tripId;
   final String? startLabel;
   final String? endLabel;
 
   @override
-  List<Object?> get props => [distanceKm, startLabel, endLabel];
+  List<Object?> get props => [distanceKm, tripId, startLabel, endLabel];
 }
 
 final class MonthlySummaryDetails extends NotificationDetails {

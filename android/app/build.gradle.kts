@@ -4,6 +4,20 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The optional Google Maps key from the flavor's git-ignored env file.
+fun googleMapsApiKey(flavor: String): String {
+    val env = rootProject.file("../.env.$flavor")
+    if (!env.exists()) return ""
+    return env.readLines()
+        .map { it.trim() }
+        .firstOrNull { it.startsWith("GOOGLE_MAPS_API_KEY_ANDROID=") }
+        ?.substringAfter("=")
+        ?.trim()
+        ?.removeSurrounding("\"")
+        ?.removeSurrounding("'")
+        .orEmpty()
+}
+
 android {
     namespace = "com.wheelwise.app"
     // flutter_local_notifications needs 37 or later.
@@ -29,6 +43,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["googleMapsApiKey"] = ""
     }
 
     buildFeatures {
@@ -40,11 +55,13 @@ android {
         create("dev") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
+            manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey("dev")
             resValue("string", "app_name", "Wheelwise Dev")
         }
         create("prod") {
             dimension = "environment"
             resValue("string", "app_name", "Wheelwise")
+            manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey("prod")
         }
     }
 

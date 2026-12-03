@@ -8,6 +8,18 @@
 	<string>Wheelwise uses the camera to take your profile photo and photos of receipts.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Wheelwise uses your photos to set your profile photo and attach receipts or screenshots.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Wheelwise uses your location to measure and map a trip, only from when you start it until you end it.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>fetch</string>
+	</array>
+	<!-- Required by flutter_foreground_task, which registers this at launch. -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.pravera.flutter_foreground_task.refresh</string>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

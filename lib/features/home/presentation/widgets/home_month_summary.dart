@@ -4,7 +4,7 @@ import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/l10n_extension.dart';
 import '../../domain/entities/home_dashboard.dart';
 
-/// This month's total spent, litres and distance. Trips join in phase 2.
+/// This month's total spent, litres, distance and trips.
 class HomeMonthSummary extends StatelessWidget {
   const HomeMonthSummary({super.key, required this.dashboard});
 
@@ -39,7 +39,17 @@ class HomeMonthSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        tile(l10n.homeTotalSpent, l10n.amountRupees(dashboard.totalSpent)),
+        Row(
+          children: [
+            Expanded(
+              child: tile(
+                l10n.homeTotalSpent,
+                l10n.amountRupees(dashboard.totalSpent),
+              ),
+            ),
+            Expanded(child: tile(l10n.homeTrips, '${dashboard.tripCount}')),
+          ],
+        ),
         Row(
           children: [
             Expanded(

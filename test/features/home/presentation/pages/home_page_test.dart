@@ -8,9 +8,12 @@ import 'package:wheelwise/core/error/failures.dart';
 import 'package:wheelwise/features/home/presentation/bloc/home_bloc.dart';
 import 'package:wheelwise/features/home/presentation/pages/home_page.dart';
 import 'package:wheelwise/features/notifications/presentation/bloc/notification_badge_bloc.dart';
+import 'package:wheelwise/features/trips/presentation/bloc/trip_recording_bloc.dart';
 
 import '../../../../helpers/mocks/home_mocks.dart';
 import '../../../../helpers/mocks/notifications_mocks.dart';
+import '../../../../helpers/mocks/trips_mocks.dart';
+import '../../../trips/trip_test_data.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../vehicles/vehicle_test_data.dart';
 import '../../home_test_data.dart';
@@ -18,6 +21,7 @@ import '../../home_test_data.dart';
 void main() {
   late MockHomeBloc bloc;
   late MockNotificationBadgeBloc badge;
+  late MockTripRecordingBloc recording;
 
   final loaded = HomeLoadSuccess(
     firstName: 'Ali',
@@ -28,6 +32,8 @@ void main() {
   setUp(() {
     bloc = MockHomeBloc();
     badge = MockNotificationBadgeBloc();
+    recording = MockTripRecordingBloc();
+    when(() => recording.state).thenReturn(const TripIdle());
     when(() => badge.state).thenReturn(const NotificationBadgeLoadSuccess(2));
   });
 
@@ -47,6 +53,7 @@ void main() {
         providers: [
           BlocProvider<HomeBloc>.value(value: bloc),
           BlocProvider<NotificationBadgeBloc>.value(value: badge),
+          BlocProvider<TripRecordingBloc>.value(value: recording),
         ],
         child: HomePage(clock: () => DateTime(2026, 12, 3, hour)),
       ),
@@ -58,6 +65,15 @@ void main() {
     ('light', AppTheme.light),
     ('dark', AppTheme.dark),
   ]) {
+    testWidgets('shows the live trip card ($name)', (tester) async {
+      when(() => recording.state).thenReturn(TripInProgress(activeTrip()));
+
+      await pump(tester, loaded, theme: theme);
+
+      expect(find.text('Trip recording'), findsOneWidget);
+      expect(find.text('12.4 km · 24 min · Toyota Corolla'), findsOneWidget);
+    });
+
     testWidgets('shows the dashboard ($name)', (tester) async {
       await pump(tester, loaded, theme: theme);
 
@@ -146,6 +162,7 @@ void main() {
         providers: [
           BlocProvider<HomeBloc>.value(value: bloc),
           BlocProvider<NotificationBadgeBloc>.value(value: badge),
+          BlocProvider<TripRecordingBloc>.value(value: recording),
         ],
         child: ValueListenableBuilder(
           valueListenable: visible,
