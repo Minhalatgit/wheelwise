@@ -6,16 +6,19 @@ import '../core/di/injection.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/oil_change/presentation/bloc/oil_reminder_bloc.dart';
 import '../features/oil_change/presentation/widgets/oil_reminder_sync.dart';
+import '../features/push/presentation/bloc/push_bloc.dart';
+import '../features/push/presentation/widgets/push_sync.dart';
 import '../features/theme/presentation/bloc/theme_bloc.dart';
 import '../features/trips/presentation/bloc/trip_recording_bloc.dart';
 import '../features/trips/presentation/widgets/trip_recording_sync.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'config/flavor.dart';
+import 'router/push_destination.dart';
 import 'theme/app_theme.dart';
 
 /// Root widget. Provides app-wide Blocs.
 class App extends StatelessWidget {
-  const App({
+  App({
     super.key,
     required this.flavor,
     required this.router,
@@ -29,6 +32,9 @@ class App extends StatelessWidget {
   /// (and subscribed) in `bootstrap` rather than here.
   final AuthBloc authBloc;
 
+  /// Lets a push show a snackbar from above the `MaterialApp`.
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -41,10 +47,19 @@ class App extends StatelessWidget {
         BlocProvider<TripRecordingBloc>(
           create: (_) => getIt<TripRecordingBloc>(),
         ),
+        BlocProvider<PushBloc>(create: (_) => getIt<PushBloc>()),
       ],
       child: OilReminderSync(
         child: TripRecordingSync(
-          child: AppView(flavor: flavor, router: router),
+          child: PushSync(
+            messengerKey: _messengerKey,
+            onOpen: (type) => openPushDestination(router, type),
+            child: AppView(
+              flavor: flavor,
+              router: router,
+              messengerKey: _messengerKey,
+            ),
+          ),
         ),
       ),
     );
@@ -54,10 +69,16 @@ class App extends StatelessWidget {
 /// The `MaterialApp`, separate from [App] so it can be tested with a
 /// mocked [ThemeBloc].
 class AppView extends StatelessWidget {
-  const AppView({super.key, required this.flavor, required this.router});
+  const AppView({
+    super.key,
+    required this.flavor,
+    required this.router,
+    this.messengerKey,
+  });
 
   final Flavor flavor;
   final GoRouter router;
+  final GlobalKey<ScaffoldMessengerState>? messengerKey;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +93,7 @@ class AppView extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
+      scaffoldMessengerKey: messengerKey,
     );
   }
 }

@@ -62,6 +62,21 @@ void main() {
         .thenAnswer((_) async => const Success(null));
   });
 
+  test('leaves the km reminder to push where push works', () async {
+    stubOverview();
+
+    await SyncOilReminders(
+      changes,
+      reminders,
+      const FakeTexts(),
+      now: () => now,
+      pushSendsDistance: true,
+    )(SyncOilRemindersParams([dueCorolla]));
+
+    verifyNever(() => reminders.showOnce(any()));
+    verify(() => reminders.schedule(any(), any())).called(1);
+  });
+
   test('shows the km reminder and schedules the time reminder', () async {
     stubOverview();
 

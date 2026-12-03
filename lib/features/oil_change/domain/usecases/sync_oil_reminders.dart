@@ -19,12 +19,17 @@ class SyncOilReminders implements UseCase<void, SyncOilRemindersParams> {
     this._reminders,
     this._texts, {
     this._now = DateTime.now,
+    this._pushSendsDistance = false,
   });
 
   final OilChangeRepository _oilChanges;
   final OilReminderRepository _reminders;
   final OilReminderTexts _texts;
   final DateTime Function() _now;
+
+  /// Where push works, the server announces "due soon" by distance, so the
+  /// device doesn't show it a second time.
+  final bool _pushSendsDistance;
 
   /// Time of day a time-based reminder arrives.
   static const reminderHour = 9;
@@ -77,6 +82,7 @@ class SyncOilReminders implements UseCase<void, SyncOilRemindersParams> {
     if (!overview.settings.kmReminder || !due) {
       return _reminders.cancel(vehicle.id, OilReminderKind.distance);
     }
+    if (_pushSendsDistance) return Future.value(const Success(null));
     return _reminders.showOnce(
       _reminder(
         vehicle,

@@ -77,3 +77,15 @@ Until these are done the buttons show a "not available" or "couldn't sign you in
 | 21 | Consent for social accounts | Confirm that the notice "By continuing with Google or Apple, you agree to the Terms and Privacy Policy" is enough to record `accepted_terms_at` (it needs the real links, item 10). | ☐ |
 | 22 | Test on real devices | Sign in with both providers on iOS and Android: new account, returning account, same email as an existing password account, cancel, delete account. | ☐ |
 
+## Push notifications
+
+Android only for now. Do this for dev first, then prod.
+
+| # | Item | Notes | Status |
+|---|---|---|---|
+| 27 | Firebase project | Add Android apps `com.wheelwise.app.dev` and `com.wheelwise.app`. From each app's `google-services.json` copy into `.env.dev` / `.env.prod`: `project_info.project_id` → `FIREBASE_PROJECT_ID`, `project_info.project_number` → `FIREBASE_SENDER_ID`, `client[].api_key[].current_key` → `FIREBASE_ANDROID_API_KEY`, `client[].client_info.mobilesdk_app_id` → `FIREBASE_ANDROID_APP_ID` (use the entry matching the package name). Don't commit the file. Rebuild the app. | ☐ |
+| 28 | Server secrets | Download a service-account key (Project settings > Service accounts). `supabase secrets set FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" SEND_PUSH_SECRET=<long random string>`. Delete the file afterwards; never commit it. | ☐ |
+| 29 | Migration and function | `supabase db push` (needs `pg_net`), then `supabase functions deploy send-push`. | ☐ |
+| 30 | Vault entries | In each project's SQL editor (data, not schema): `select vault.create_secret('https://<ref>.supabase.co/functions/v1/send-push', 'send_push_url');` and `select vault.create_secret('<same string as SEND_PUSH_SECRET>', 'send_push_secret');`. Until both exist nothing is sent. | ☐ |
+| 31 | iOS push | Apple Developer account, APNs key uploaded to Firebase, push entitlement, iOS Firebase values and code to start Firebase on iOS. | ☐ |
+

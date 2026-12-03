@@ -4,18 +4,34 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// The optional Google Maps key from the flavor's git-ignored env file.
-fun googleMapsApiKey(flavor: String): String {
+// An optional value from the flavor's git-ignored env file.
+fun envValue(flavor: String, key: String): String {
     val env = rootProject.file("../.env.$flavor")
     if (!env.exists()) return ""
     return env.readLines()
         .map { it.trim() }
-        .firstOrNull { it.startsWith("GOOGLE_MAPS_API_KEY_ANDROID=") }
+        .firstOrNull { it.startsWith("$key=") }
         ?.substringAfter("=")
         ?.trim()
         ?.removeSurrounding("\"")
         ?.removeSurrounding("'")
         .orEmpty()
+}
+
+fun googleMapsApiKey(flavor: String) = envValue(flavor, "GOOGLE_MAPS_API_KEY_ANDROID")
+
+// The string resources Firebase initializes itself from, also when a push
+// starts a closed app. Replaces google-services.json and its Gradle plugin.
+// Left out unless all values are set.
+fun com.android.build.api.dsl.ApplicationProductFlavor.firebaseValues(flavor: String) {
+    val values = mapOf(
+        "project_id" to envValue(flavor, "FIREBASE_PROJECT_ID"),
+        "gcm_defaultSenderId" to envValue(flavor, "FIREBASE_SENDER_ID"),
+        "google_api_key" to envValue(flavor, "FIREBASE_ANDROID_API_KEY"),
+        "google_app_id" to envValue(flavor, "FIREBASE_ANDROID_APP_ID"),
+    )
+    if (values.values.any { it.isEmpty() }) return
+    values.forEach { (name, value) -> resValue("string", name, value) }
 }
 
 android {
@@ -56,12 +72,14 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey("dev")
+            firebaseValues("dev")
             resValue("string", "app_name", "Wheelwise Dev")
         }
         create("prod") {
             dimension = "environment"
             resValue("string", "app_name", "Wheelwise")
             manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey("prod")
+            firebaseValues("prod")
         }
     }
 

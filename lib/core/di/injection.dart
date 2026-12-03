@@ -1,3 +1,7 @@
+import 'dart:developer';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -142,6 +146,17 @@ import '../../features/trips/presentation/bloc/trip_history_bloc.dart';
 import '../../features/trips/presentation/bloc/trip_recording_bloc.dart';
 import '../../features/trips/presentation/bloc/trip_settings_bloc.dart';
 import '../../features/trips/presentation/widgets/localized_trip_notification_texts.dart';
+import '../../features/push/data/datasources/device_token_remote_data_source.dart';
+import '../../features/push/data/datasources/push_messaging_data_source.dart';
+import '../../features/push/data/repositories/push_repository_impl.dart';
+import '../../features/push/domain/repositories/push_repository.dart';
+import '../../features/push/domain/usecases/register_device.dart';
+import '../../features/push/domain/usecases/save_device_id.dart';
+import '../../features/push/domain/usecases/unregister_device.dart';
+import '../../features/push/domain/usecases/watch_device_ids.dart';
+import '../../features/push/domain/usecases/watch_foreground_pushes.dart';
+import '../../features/push/domain/usecases/watch_opened_pushes.dart';
+import '../../features/push/presentation/bloc/push_bloc.dart';
 import '../../features/vehicles/data/datasources/vehicle_remote_data_source.dart';
 import '../../features/vehicles/data/repositories/vehicle_repository_impl.dart';
 import '../../features/vehicles/domain/repositories/vehicle_repository.dart';
@@ -174,6 +189,7 @@ Future<void> configureDependencies({
   required String supabasePublishableKey,
   String googleWebClientId = '',
   String googleIosClientId = '',
+  FirebaseOptions? firebaseOptions,
 }) async {
   await Supabase.initialize(
     url: supabaseUrl,
@@ -184,6 +200,8 @@ Future<void> configureDependencies({
     ..registerLazySingleton<SupabaseClient>(() => Supabase.instance.client)
     ..registerLazySingleton<SharedPreferencesAsync>(SharedPreferencesAsync.new)
     ..registerLazySingleton<ImagePicker>(ImagePicker.new);
+
+  final firebaseReady = await _initFirebase(firebaseOptions);
 
   _initMedia();
   _initTheme();
@@ -198,6 +216,19 @@ Future<void> configureDependencies({
   _initHelp();
   _initAccount();
   _initTrips();
+  _initPush(firebaseReady);
+}
+
+/// Push is optional, so a bad Firebase setup must not stop the app.
+Future<bool> _initFirebase(FirebaseOptions? options) async {
+  if (options == null) return false;
+  try {
+    await Firebase.initializeApp(options: options);
+    return true;
+  } on Exception catch (e, stackTrace) {
+    log('Firebase not started', error: e, stackTrace: stackTrace);
+    return false;
+  }
 }
 
 void _initMedia() {
@@ -262,7 +293,7 @@ void _initAuth(GoogleClientIds googleClientIds) {
     ..registerLazySingleton(() => SendPasswordResetCode(getIt()))
     ..registerLazySingleton(() => VerifyPasswordResetCode(getIt()))
     ..registerLazySingleton(() => ResetPassword(getIt()))
-    ..registerLazySingleton(() => SignOut(getIt()))
+    ..registerLazySingleton(() => SignOut(getIt(), getIt()))
     // Blocs. AuthBloc is app-wide: one instance, provided at the app root
     // and read by the router.
     ..registerLazySingleton(
@@ -446,7 +477,14 @@ void _initOilChange() {
     ..registerLazySingleton(() => LogOilChange(getIt(), getIt(), getIt()))
     ..registerLazySingleton(() => DeleteOilChange(getIt()))
     ..registerLazySingleton(() => UpdateOilReminderSettings(getIt(), getIt()))
-    ..registerLazySingleton(() => SyncOilReminders(getIt(), getIt(), getIt()))
+    ..registerLazySingleton(
+      () => SyncOilReminders(
+        getIt(),
+        getIt(),
+        getIt(),
+        pushSendsDistance: getIt<PushRepository>().isSupported,
+      ),
+    )
     // Blocs. OilReminderBloc is app-wide, provided at the app root.
     ..registerFactory(
       () => OilChangeBloc(
@@ -653,6 +691,51 @@ void _initTrips() {
         getLocationAccess: getIt(),
         requestLocationAccess: getIt(),
         openLocationSettings: getIt(),
+      ),
+    );
+}
+
+/// Push notifications (Android).
+void _initPush(bool firebaseReady) {
+  getIt
+    // Data sources
+    ..registerLazySingleton<PushMessagingDataSource>(
+      () => firebaseReady
+          ? FirebasePushMessagingDataSource(
+              FirebaseMessaging.instance,
+              onMessage: FirebaseMessaging.onMessage,
+              onMessageOpened: FirebaseMessaging.onMessageOpenedApp,
+            )
+          : const DisabledPushMessagingDataSource(),
+    )
+    ..registerLazySingleton<DeviceTokenRemoteDataSource>(
+      () => DeviceTokenRemoteDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<PushRepository>(
+      () => PushRepositoryImpl(
+        getIt(),
+        getIt(),
+        platform: defaultTargetPlatform.name.toLowerCase(),
+      ),
+    )
+    // Use cases
+    ..registerLazySingleton(() => RegisterDevice(getIt()))
+    ..registerLazySingleton(() => UnregisterDevice(getIt()))
+    ..registerLazySingleton(() => WatchDeviceIds(getIt()))
+    ..registerLazySingleton(() => SaveDeviceId(getIt()))
+    ..registerLazySingleton(() => WatchOpenedPushes(getIt()))
+    ..registerLazySingleton(() => WatchForegroundPushes(getIt()))
+    // Blocs. PushBloc is app-wide, provided at the app root.
+    ..registerLazySingleton(
+      () => PushBloc(
+        registerDevice: getIt(),
+        unregisterDevice: getIt(),
+        watchDeviceIds: getIt(),
+        saveDeviceId: getIt(),
+        watchOpenedPushes: getIt(),
+        watchForegroundPushes: getIt(),
+        markNotificationRead: getIt(),
       ),
     );
 }

@@ -1,3 +1,5 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +24,19 @@ Future<void> bootstrap(Flavor flavor) async {
     Bloc.observer = const AppBlocObserver();
   }
 
+  final firebase = defaultTargetPlatform == TargetPlatform.android
+      ? Env.firebaseAndroid
+      : null;
+
   await configureDependencies(
+    firebaseOptions: firebase == null
+        ? null
+        : FirebaseOptions(
+            projectId: firebase.projectId,
+            messagingSenderId: firebase.senderId,
+            apiKey: firebase.apiKey,
+            appId: firebase.appId,
+          ),
     supabaseUrl: Env.supabaseUrl,
     supabasePublishableKey: Env.supabasePublishableKey,
     googleWebClientId: Env.googleWebClientId,
