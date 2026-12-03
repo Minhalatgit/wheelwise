@@ -504,5 +504,179 @@
   "helpSupportSent": "Thanks! Your message has been sent.",
   "@helpSupportSent": {
     "description": "Snackbar after a support message was sent."
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+    "description": "Title of the Profile tab."
+  },
+  "profileEditShort": "Edit",
+  "@profileEditShort": {
+    "description": "Small action on the Profile header card that opens Edit profile."
+  },
+  "profileAvatarLabel": "Profile photo",
+  "@profileAvatarLabel": {
+    "description": "Accessibility label of the user's profile photo."
+  },
+  "profileNoName": "No name yet",
+  "@profileNoName": {
+    "description": "Shown on the Profile header when the user has not entered a name."
+  },
+  "profileSectionAccount": "Account",
+  "@profileSectionAccount": {
+    "description": "Section header on the Profile tab above Edit profile and Appearance."
+  },
+  "profileSectionHelp": "Help",
+  "@profileSectionHelp": {
+    "description": "Section header on the Profile tab above FAQs and Contact support."
+  },
+  "profileEditProfile": "Edit profile",
+  "@profileEditProfile": {
+    "description": "Profile menu row and title of the Edit profile screen."
+  },
+  "profileAppearance": "Appearance",
+  "@profileAppearance": {
+    "description": "Profile menu row and bottom sheet title for choosing System, Light or Dark theme."
+  },
+  "profileFaqs": "FAQs",
+  "@profileFaqs": {
+    "description": "Profile menu row that opens the FAQs."
+  },
+  "profileContactSupport": "Contact support",
+  "@profileContactSupport": {
+    "description": "Profile menu row that opens Contact support."
+  },
+  "profileLogOut": "Log out",
+  "@profileLogOut": {
+    "description": "Profile menu row that signs the user out."
+  },
+  "profileDeleteAccount": "Delete account",
+  "@profileDeleteAccount": {
+    "description": "Profile menu row that opens the Delete account screen."
+  },
+  "profileAppVersion": "Wheelwise v{version}",
+  "@profileAppVersion": {
+    "description": "App name and version at the bottom of the Profile tab, e.g. Wheelwise v1.0.0.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "profileChangePhoto": "Change photo",
+  "@profileChangePhoto": {
+    "description": "Button on Edit profile that picks a new photo when one is set."
+  },
+  "profileAddPhoto": "Add photo",
+  "@profileAddPhoto": {
+    "description": "Button on Edit profile that picks a photo when none is set."
+  },
+  "profileRemovePhoto": "Remove photo",
+  "@profileRemovePhoto": {
+    "description": "Button on Edit profile that removes the photo."
+  },
+  "profileFullNameLabel": "Full name",
+  "@profileFullNameLabel": {
+    "description": "Label of the full name field on Edit profile."
+  },
+  "profileFullNameRequired": "Enter your name",
+  "@profileFullNameRequired": {
+    "description": "Inline error when the full name is empty."
+  },
+  "profileEmailLabel": "Email",
+  "@profileEmailLabel": {
+    "description": "Label of the read-only email field on Edit profile."
+  },
+  "profileEmailReadOnly": "Your sign-in email can't be changed.",
+  "@profileEmailReadOnly": {
+    "description": "Helper text under the read-only email field on Edit profile."
+  },
+  "profilePhoneLabel": "Phone",
+  "@profilePhoneLabel": {
+    "description": "Label of the optional phone field on Edit profile."
+  },
+  "profilePhoneHint": "03xx xxxxxxx",
+  "@profilePhoneHint": {
+    "description": "Example of a Pakistani mobile number shown inside an empty phone field."
+  },
+  "profilePhoneInvalid": "Enter a valid phone number",
+  "@profilePhoneInvalid": {
+    "description": "Inline error when the phone number contains invalid characters."
+  },
+  "profileCityLabel": "City",
+  "@profileCityLabel": {
+    "description": "Label of the optional city field on Edit profile."
+  },
+  "profileCityHint": "e.g. Karachi",
+  "@profileCityHint": {
+    "description": "Example shown inside an empty city field."
+  },
+  "profileSave": "Save changes",
+  "@profileSave": {
+    "description": "Button that saves Edit profile."
+  },
+  "profileSaved": "Profile updated",
+  "@profileSaved": {
+    "description": "Snackbar after the profile was saved."
+  },
+  "accountDeleteTitle": "Delete account",
+  "@accountDeleteTitle": {
+    "description": "Title of the Delete account screen."
+  },
+  "accountDeleteHeading": "Delete your account?",
+  "@accountDeleteHeading": {
+    "description": "Heading on the Delete account screen."
+  },
+  "accountDeleteIntro": "This permanently removes:",
+  "@accountDeleteIntro": {
+    "description": "Text above the list of what deleting the account removes."
+  },
+  "accountDeleteItemProfile": "Your profile, photo and vehicles",
+  "@accountDeleteItemProfile": {
+    "description": "Delete account list item."
+  },
+  "accountDeleteItemEntries": "All fuel and expense entries, with their receipt photos",
+  "@accountDeleteItemEntries": {
+    "description": "Delete account list item."
+  },
+  "accountDeleteItemHistory": "Trip history, oil change records and support messages",
+  "@accountDeleteItemHistory": {
+    "description": "Delete account list item."
+  },
+  "accountDeleteIrreversible": "This can't be undone.",
+  "@accountDeleteIrreversible": {
+    "description": "Warning on the Delete account screen."
+  },
+  "accountDeleteConfirmWord": "DELETE",
+  "@accountDeleteConfirmWord": {
+    "description": "The word the user must type to confirm deleting the account. Translate it together with accountDeleteConfirmLabel."
+  },
+  "accountDeleteConfirmLabel": "Type {word} to confirm",
+  "@accountDeleteConfirmLabel": {
+    "description": "Label of the confirmation field on Delete account.",
+    "placeholders": {
+      "word": {
+        "type": "String",
+        "example": "DELETE"
+      }
+    }
+  },
+  "accountDeleteConfirmMismatch": "Type {word} exactly to continue",
+  "@accountDeleteConfirmMismatch": {
+    "description": "Inline error when the confirmation text does not match.",
+    "placeholders": {
+      "word": {
+        "type": "String",
+        "example": "DELETE"
+      }
+    }
+  },
+  "accountDeleteButton": "Delete account permanently",
+  "@accountDeleteButton": {
+    "description": "Destructive button that deletes the account."
+  },
+  "accountDeleted": "Your account has been deleted.",
+  "@accountDeleted": {
+    "description": "Snackbar after the account was deleted (shown on Sign in)."
   }
 }

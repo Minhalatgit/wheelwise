@@ -12,7 +12,7 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 | 4 | Custom SMTP | The built-in mailer sends only a few emails per hour. Set up an SMTP provider with a sending domain (SPF, DKIM, DMARC), then raise the auth email rate limit. Until then users hit "Too many attempts" quickly. | ☐ |
 | 5 | Real FAQ content | `supabase/seed.sql` only has local samples. Add the real FAQs through a migration. | ☐ |
 | 6 | Secrets | Service-role key only in Supabase secrets (Edge Functions), never in the app or `.env.prod`. `.env.prod` holds only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. | ☐ |
-| 7 | Edge Function `delete-account` | Deploy with `supabase functions deploy` once built (PLAN.md step 8). | ☐ |
+| 7 | Edge Function `delete-account` | Built (`supabase/functions/delete-account/`). Deploy with `supabase functions deploy delete-account` to dev and prod. `config.toml` sets `verify_jwt = false` for it (the function checks the caller's token itself with `auth.getUser`), so deploy from the repo so that setting goes with it. It uses the `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` that Supabase provides to every function; nothing to set by hand. If legacy API keys are ever disabled on a project, switch the function to a secret key (`SUPABASE_SECRET_KEYS`) first. After deploying, delete a throwaway account from the app and check it's gone from Auth, `profiles` and Storage. | ☐ |
 
 ## Decisions still needed
 
