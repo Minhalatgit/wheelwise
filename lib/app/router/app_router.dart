@@ -25,6 +25,7 @@ import '../../features/help/presentation/bloc/faqs_bloc.dart';
 import '../../features/help/presentation/bloc/support_form_bloc.dart';
 import '../../features/help/presentation/pages/faqs_page.dart';
 import '../../features/help/presentation/pages/support_form_page.dart';
+import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/notifications/presentation/bloc/notification_badge_bloc.dart';
 import '../../features/notifications/presentation/bloc/notifications_bloc.dart';
@@ -143,7 +144,20 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.home,
                   name: AppRouteNames.home,
-                  builder: (context, state) => const HomePage(),
+                  builder: (context, state) => MultiBlocProvider(
+                    providers: [
+                      BlocProvider(
+                        create: (_) =>
+                            getIt<HomeBloc>()..add(const HomeRequested()),
+                      ),
+                      BlocProvider(
+                        create: (_) =>
+                            getIt<NotificationBadgeBloc>()
+                              ..add(const NotificationBadgeRequested()),
+                      ),
+                    ],
+                    child: const HomePage(),
+                  ),
                 ),
               ],
             ),
@@ -340,8 +354,6 @@ abstract final class AppRouter {
   ];
 
   /// Expenses, add / edit expense.
-  // TODO(decision): nothing links here yet. The Home dashboard (step 7) owns
-  // the "Add expense" and "See expenses" entry points.
   static List<RouteBase> _expenseRoutes() => [
     GoRoute(
       path: AppRoutes.expenses,

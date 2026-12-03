@@ -60,6 +60,8 @@ import '../../features/help/domain/usecases/search_faqs.dart';
 import '../../features/help/domain/usecases/submit_support_ticket.dart';
 import '../../features/help/presentation/bloc/faqs_bloc.dart';
 import '../../features/help/presentation/bloc/support_form_bloc.dart';
+import '../../features/home/domain/usecases/get_home_dashboard.dart';
+import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/notifications/data/datasources/notification_remote_data_source.dart';
 import '../../features/notifications/data/repositories/notification_repository_impl.dart';
 import '../../features/notifications/domain/repositories/notification_repository.dart';
@@ -432,7 +434,21 @@ void _initNotifications() {
 }
 
 /// Home dashboard.
-void _initHome() {}
+void _initHome() {
+  getIt
+    // Use cases
+    ..registerLazySingleton(
+      () => GetHomeDashboard(getIt(), getIt(), getIt(), getIt()),
+    )
+    // Blocs
+    ..registerFactory(
+      () => HomeBloc(
+        watchDefaultVehicle: getIt(),
+        getHomeDashboard: getIt(),
+        getProfile: getIt(),
+      ),
+    );
+}
 
 /// FAQs and contact support.
 void _initHelp() {

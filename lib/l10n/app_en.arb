@@ -4,18 +4,6 @@
   "@appTitle": {
     "description": "The application name."
   },
-  "homeTitle": "Wheelwise",
-  "@homeTitle": {
-    "description": "Title shown in the app bar of the home page."
-  },
-  "homePlaceholder": "The project is set up. Start building your first feature.",
-  "@homePlaceholder": {
-    "description": "Placeholder text on the home page until the first feature exists."
-  },
-  "themeModeLabel": "Theme",
-  "@themeModeLabel": {
-    "description": "Label for the theme mode selector."
-  },
   "themeModeSystem": "System",
   "@themeModeSystem": {
     "description": "Theme option that follows the device setting."
@@ -1637,5 +1625,116 @@
   "notificationUnknownBody": "Update the app to see the details.",
   "@notificationUnknownBody": {
     "description": "Body for a type this app version doesn't know."
+  },
+  "homeGreetingMorning": "Good morning",
+  "@homeGreetingMorning": {
+    "description": "Home greeting before noon."
+  },
+  "homeGreetingAfternoon": "Good afternoon",
+  "@homeGreetingAfternoon": {
+    "description": "Home greeting from noon to 5 pm."
+  },
+  "homeGreetingEvening": "Good evening",
+  "@homeGreetingEvening": {
+    "description": "Home greeting after 5 pm."
+  },
+  "homeNotificationsUnread": "{count, plural, =1{Notifications, 1 unread} other{Notifications, {count} unread}}",
+  "@homeNotificationsUnread": {
+    "description": "Label of the Home notifications button with unread items.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoVehicle": "Add your first vehicle to see your fuel, expenses and oil changes here.",
+  "@homeNoVehicle": {
+    "description": "Home with no vehicles."
+  },
+  "homeDefaultVehicle": "Default vehicle",
+  "@homeDefaultVehicle": {
+    "description": "Caption of the vehicle card on Home."
+  },
+  "homeSwitchVehicle": "Switch",
+  "@homeSwitchVehicle": {
+    "description": "Button to change the default vehicle."
+  },
+  "homeOdometer": "Odometer",
+  "@homeOdometer": {
+    "description": "Caption of the odometer reading."
+  },
+  "homeAverageThisMonth": "Avg this month",
+  "@homeAverageThisMonth": {
+    "description": "Caption of this month's fuel average."
+  },
+  "homeNoValue": "—",
+  "@homeNoValue": {
+    "description": "Shown when a figure cannot be worked out yet."
+  },
+  "homeOilDueTitle": "Oil change due",
+  "@homeOilDueTitle": {
+    "description": "Title of the oil change card on Home."
+  },
+  "homeOilKmLeft": "{km} km left",
+  "@homeOilKmLeft": {
+    "description": "Distance left before the oil change.",
+    "placeholders": {
+      "km": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "homeOilDueNow": "Change it now",
+  "@homeOilDueNow": {
+    "description": "The oil change distance or date has been reached."
+  },
+  "homeAddExpense": "Add expense",
+  "@homeAddExpense": {
+    "description": "Quick action on Home."
+  },
+  "homeSeeExpenses": "See expenses",
+  "@homeSeeExpenses": {
+    "description": "Link to the Expenses screen."
+  },
+  "homeTotalSpent": "Total spent",
+  "@homeTotalSpent": {
+    "description": "Fuel plus expenses this month."
+  },
+  "homeFuel": "Fuel",
+  "@homeFuel": {
+    "description": "Litres filled this month."
+  },
+  "homeDistance": "Distance",
+  "@homeDistance": {
+    "description": "Distance driven this month."
+  },
+  "homeRecent": "Recent",
+  "@homeRecent": {
+    "description": "Title of the recent activity list."
+  },
+  "homeNoActivity": "Fuel and expenses you add will show up here.",
+  "@homeNoActivity": {
+    "description": "Empty recent activity."
+  },
+  "homeToday": "Today",
+  "@homeToday": {
+    "description": "Date of an entry made today."
+  },
+  "homeYesterday": "Yesterday",
+  "@homeYesterday": {
+    "description": "Date of an entry made yesterday."
+  },
+  "homeActivitySubtitle": "{date} · {detail}",
+  "@homeActivitySubtitle": {
+    "description": "Second line of a recent activity row.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
   }
 }
