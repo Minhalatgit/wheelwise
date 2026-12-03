@@ -38,3 +38,32 @@ final class SignInSubmitFailure extends SignInState {
   @override
   List<Object?> get props => [failure];
 }
+
+final class SignInProviderInProgress extends SignInState {
+  const SignInProviderInProgress(this.provider);
+
+  final SocialProvider provider;
+
+  @override
+  List<Object?> get props => [provider];
+}
+
+/// [provider] isn't set up or supported on this build or device.
+final class SignInProviderUnavailable extends SignInState {
+  const SignInProviderUnavailable(this.provider);
+
+  final SocialProvider provider;
+
+  @override
+  List<Object?> get props => [provider];
+}
+
+final class SignInProviderFailure extends SignInState {
+  const SignInProviderFailure(this.provider, this.failure);
+
+  final SocialProvider provider;
+  final Failure failure;
+
+  @override
+  List<Object?> get props => [provider, failure];
+}

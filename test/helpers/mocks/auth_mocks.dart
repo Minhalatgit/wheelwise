@@ -1,11 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:wheelwise/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:wheelwise/features/auth/data/datasources/social_credential_data_source.dart';
+import 'package:wheelwise/features/auth/data/datasources/url_scheme_data_source.dart';
 import 'package:wheelwise/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wheelwise/features/auth/domain/usecases/resend_sign_up_code.dart';
 import 'package:wheelwise/features/auth/domain/usecases/reset_password.dart';
 import 'package:wheelwise/features/auth/domain/usecases/send_password_reset_code.dart';
 import 'package:wheelwise/features/auth/domain/usecases/sign_in.dart';
+import 'package:wheelwise/features/auth/domain/usecases/sign_in_with_provider.dart';
 import 'package:wheelwise/features/auth/domain/usecases/sign_out.dart';
 import 'package:wheelwise/features/auth/domain/usecases/sign_up.dart';
 import 'package:wheelwise/features/auth/domain/usecases/verify_email.dart';
@@ -20,12 +23,19 @@ import 'package:wheelwise/features/auth/presentation/bloc/verify_email_bloc.dart
 // Data
 class MockAuthRemoteDataSource extends Mock implements AuthRemoteDataSource {}
 
+class MockSocialCredentialDataSource extends Mock
+    implements SocialCredentialDataSource {}
+
+class MockUrlSchemeDataSource extends Mock implements UrlSchemeDataSource {}
+
 class MockAuthRepository extends Mock implements AuthRepository {}
 
 // Use cases
 class MockWatchAuthUser extends Mock implements WatchAuthUser {}
 
 class MockSignIn extends Mock implements SignIn {}
+
+class MockSignInWithProvider extends Mock implements SignInWithProvider {}
 
 class MockSignUp extends Mock implements SignUp {}
 

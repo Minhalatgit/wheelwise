@@ -23,6 +23,11 @@ abstract final class Env {
   static const _supabasePublishableKeyKey = 'SUPABASE_PUBLISHABLE_KEY';
   static const _requiredKeys = [_supabaseUrlKey, _supabasePublishableKeyKey];
 
+  /// Google OAuth client IDs. Optional: empty until they exist, and Google
+  /// sign-in then says it isn't available.
+  static String get googleWebClientId => _value('GOOGLE_WEB_CLIENT_ID');
+  static String get googleIosClientId => _value('GOOGLE_IOS_CLIENT_ID');
+
   static String get supabaseUrl => _value(_supabaseUrlKey);
   static String get supabasePublishableKey =>
       _value(_supabasePublishableKeyKey);
