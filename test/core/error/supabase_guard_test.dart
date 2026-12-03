@@ -85,6 +85,34 @@ void main() {
     }
   });
 
+  group('edge functions', () {
+    test('request not sent → NetworkException', () {
+      return expectThrows(
+        const FunctionsFetchException(details: 'offline'),
+        isA<NetworkException>(),
+      );
+    });
+
+    for (final (status, matcher) in [
+      (401, isA<AuthenticationException>()),
+      (403, isA<PermissionException>()),
+      (404, isA<NotFoundException>()),
+      (429, isA<RateLimitException>()),
+      (500, isA<ServerException>()),
+    ]) {
+      test('status $status', () {
+        return expectThrows(FunctionsHttpException(status: status), matcher);
+      });
+    }
+
+    test('relay error → ServerException', () {
+      return expectThrows(
+        const FunctionsRelayException(status: 502),
+        isA<ServerException>(),
+      );
+    });
+  });
+
   group('network', () {
     test('SocketException → NetworkException', () {
       return expectThrows(

@@ -2,8 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/di/injection.dart';
-import '../../core/utils/l10n_extension.dart';
-import '../../core/widgets/placeholder_page.dart';
+import '../../features/account/presentation/bloc/delete_account_bloc.dart';
+import '../../features/account/presentation/pages/delete_account_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/bloc/forgot_password_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
@@ -18,10 +18,15 @@ import '../../features/help/presentation/bloc/support_form_bloc.dart';
 import '../../features/help/presentation/pages/faqs_page.dart';
 import '../../features/help/presentation/pages/support_form_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/profile/presentation/bloc/edit_profile_bloc.dart';
+import '../../features/profile/presentation/bloc/profile_bloc.dart';
+import '../../features/profile/presentation/pages/edit_profile_page.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
 import '../../features/vehicles/presentation/bloc/vehicles_bloc.dart';
 import '../../features/vehicles/presentation/pages/vehicle_form_page.dart';
 import '../../features/vehicles/presentation/pages/vehicles_page.dart';
+import '../config/app_info.dart';
 import 'app_shell.dart';
 import 'go_router_refresh_stream.dart';
 
@@ -145,8 +150,11 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.profile,
                   name: AppRouteNames.profile,
-                  builder: (context, state) =>
-                      PlaceholderPage(title: context.l10n.navProfile),
+                  builder: (context, state) => BlocProvider(
+                    create: (_) =>
+                        getIt<ProfileBloc>()..add(const ProfileRequested()),
+                    child: const ProfilePage(appVersion: AppInfo.version),
+                  ),
                 ),
               ],
             ),
@@ -238,7 +246,17 @@ abstract final class AppRouter {
   ];
 
   /// Edit profile.
-  static List<RouteBase> _profileRoutes() => const [];
+  static List<RouteBase> _profileRoutes() => [
+    GoRoute(
+      path: AppRoutes.editProfile,
+      name: AppRouteNames.editProfile,
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<EditProfileBloc>()..add(const EditProfileStarted()),
+        child: const EditProfilePage(),
+      ),
+    ),
+  ];
 
   /// Add / edit vehicle.
   static List<RouteBase> _vehicleRoutes() => [
@@ -299,5 +317,14 @@ abstract final class AppRouter {
   ];
 
   /// Delete account.
-  static List<RouteBase> _accountRoutes() => const [];
+  static List<RouteBase> _accountRoutes() => [
+    GoRoute(
+      path: AppRoutes.deleteAccount,
+      name: AppRouteNames.deleteAccount,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<DeleteAccountBloc>(),
+        child: const DeleteAccountPage(),
+      ),
+    ),
+  ];
 }

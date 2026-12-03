@@ -3,6 +3,11 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/account/data/datasources/account_remote_data_source.dart';
+import '../../features/account/data/repositories/account_repository_impl.dart';
+import '../../features/account/domain/repositories/account_repository.dart';
+import '../../features/account/domain/usecases/delete_account.dart';
+import '../../features/account/presentation/bloc/delete_account_bloc.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -31,6 +36,13 @@ import '../../features/help/domain/usecases/search_faqs.dart';
 import '../../features/help/domain/usecases/submit_support_ticket.dart';
 import '../../features/help/presentation/bloc/faqs_bloc.dart';
 import '../../features/help/presentation/bloc/support_form_bloc.dart';
+import '../../features/profile/data/datasources/profile_remote_data_source.dart';
+import '../../features/profile/data/repositories/profile_repository_impl.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
+import '../../features/profile/domain/usecases/get_profile.dart';
+import '../../features/profile/domain/usecases/update_profile.dart';
+import '../../features/profile/presentation/bloc/edit_profile_bloc.dart';
+import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/theme/data/datasources/theme_local_data_source.dart';
 import '../../features/theme/data/repositories/theme_repository_impl.dart';
 import '../../features/theme/domain/repositories/theme_repository.dart';
@@ -155,7 +167,29 @@ void _initAuth() {
 }
 
 /// Profile, edit profile, avatar.
-void _initProfile() {}
+void _initProfile() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<ProfileRemoteDataSource>(
+      () => ProfileRemoteDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<ProfileRepository>(
+      () => ProfileRepositoryImpl(getIt()),
+    )
+    // Use cases
+    ..registerLazySingleton(() => GetProfile(getIt()))
+    ..registerLazySingleton(() => UpdateProfile(getIt()))
+    // Blocs
+    ..registerFactory(() => ProfileBloc(getProfile: getIt()))
+    ..registerFactory(
+      () => EditProfileBloc(
+        getProfile: getIt(),
+        updateProfile: getIt(),
+        pickImage: getIt(),
+      ),
+    );
+}
 
 /// Vehicles and the default vehicle.
 void _initVehicles() {
@@ -237,4 +271,18 @@ void _initHelp() {
 }
 
 /// Delete account.
-void _initAccount() {}
+void _initAccount() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<AccountRemoteDataSource>(
+      () => AccountRemoteDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<AccountRepository>(
+      () => AccountRepositoryImpl(getIt()),
+    )
+    // Use cases
+    ..registerLazySingleton(() => DeleteAccount(getIt()))
+    // Blocs
+    ..registerFactory(() => DeleteAccountBloc(deleteAccount: getIt()));
+}

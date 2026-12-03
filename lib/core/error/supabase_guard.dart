@@ -26,6 +26,8 @@ const _tooManyRequestsStatus = '429';
 /// | [PostgrestException] `PGRST116` (no row) | [NotFoundException] |
 /// | other [PostgrestException] | [ServerException] |
 /// | [StorageException] 401/403, 404, 429, other | [PermissionException], [NotFoundException], [RateLimitException], [ServerException] |
+/// | [FunctionsFetchException] (Edge Function not reached) | [NetworkException] |
+/// | [FunctionException] 401, 403, 404, 429, other | [AuthenticationException], [PermissionException], [NotFoundException], [RateLimitException], [ServerException] |
 ///
 /// Anything else is rethrown unchanged; the repository guard turns it into
 /// an `UnexpectedFailure`.
@@ -50,6 +52,16 @@ Future<T> guardSupabase<T>(Future<T> Function() call) async {
       '404' => NotFoundException(e.message),
       _tooManyRequestsStatus => RateLimitException(e.message),
       _ => ServerException(e.message),
+    };
+  } on FunctionsFetchException catch (e) {
+    throw NetworkException(e.toString());
+  } on FunctionException catch (e) {
+    throw switch (e.status) {
+      401 => AuthenticationException(e.toString()),
+      403 => PermissionException(e.toString()),
+      404 => NotFoundException(e.toString()),
+      429 => RateLimitException(e.toString()),
+      _ => ServerException(e.toString()),
     };
   } on SocketException catch (e) {
     throw NetworkException(e.message);
