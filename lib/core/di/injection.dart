@@ -25,6 +25,17 @@ import '../../features/auth/presentation/bloc/forgot_password_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
 import '../../features/auth/presentation/bloc/sign_up_bloc.dart';
 import '../../features/auth/presentation/bloc/verify_email_bloc.dart';
+import '../../features/fuel/data/datasources/fuel_remote_data_source.dart';
+import '../../features/fuel/data/repositories/fuel_repository_impl.dart';
+import '../../features/fuel/domain/repositories/fuel_repository.dart';
+import '../../features/fuel/domain/usecases/add_fuel_entry.dart';
+import '../../features/fuel/domain/usecases/calculate_fuel_average.dart';
+import '../../features/fuel/domain/usecases/delete_fuel_entry.dart';
+import '../../features/fuel/domain/usecases/get_fuel_entry.dart';
+import '../../features/fuel/domain/usecases/get_fuel_month_summary.dart';
+import '../../features/fuel/domain/usecases/update_fuel_entry.dart';
+import '../../features/fuel/presentation/bloc/fuel_form_bloc.dart';
+import '../../features/fuel/presentation/bloc/fuel_log_bloc.dart';
 import '../../features/help/data/datasources/faq_remote_data_source.dart';
 import '../../features/help/data/datasources/support_remote_data_source.dart';
 import '../../features/help/data/repositories/faq_repository_impl.dart';
@@ -230,7 +241,39 @@ void _initVehicles() {
 }
 
 /// Fuel log and fuel average.
-void _initFuel() {}
+void _initFuel() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<FuelRemoteDataSource>(
+      () => FuelRemoteDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<FuelRepository>(() => FuelRepositoryImpl(getIt()))
+    // Use cases
+    ..registerLazySingleton(CalculateFuelAverage.new)
+    ..registerLazySingleton(() => GetFuelMonthSummary(getIt(), getIt()))
+    ..registerLazySingleton(() => GetFuelEntry(getIt()))
+    ..registerLazySingleton(() => AddFuelEntry(getIt(), getIt()))
+    ..registerLazySingleton(() => UpdateFuelEntry(getIt()))
+    ..registerLazySingleton(() => DeleteFuelEntry(getIt()))
+    // Blocs
+    ..registerFactory(
+      () => FuelLogBloc(
+        watchDefaultVehicle: getIt(),
+        getFuelMonthSummary: getIt(),
+      ),
+    )
+    ..registerFactory(
+      () => FuelFormBloc(
+        watchDefaultVehicle: getIt(),
+        getVehicle: getIt(),
+        getFuelEntry: getIt(),
+        addFuelEntry: getIt(),
+        updateFuelEntry: getIt(),
+        deleteFuelEntry: getIt(),
+      ),
+    );
+}
 
 /// Expenses and receipts.
 void _initExpenses() {}

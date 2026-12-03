@@ -1,0 +1,10 @@
+{
+  "vehicle_id": "v1",
+  "date": "2026-12-03",
+  "odometer_km": 48300,
+  "litres": 32.0,
+  "price_per_litre": 285.0,
+  "total_amount": 9120.0,
+  "is_full_tank": true,
+  "station": "Shell Clifton"
+}
