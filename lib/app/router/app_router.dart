@@ -13,6 +13,10 @@ import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/sign_in_page.dart';
 import '../../features/auth/presentation/pages/sign_up_page.dart';
 import '../../features/auth/presentation/pages/verify_email_page.dart';
+import '../../features/expenses/presentation/bloc/expense_form_bloc.dart';
+import '../../features/expenses/presentation/bloc/expenses_bloc.dart';
+import '../../features/expenses/presentation/pages/expense_form_page.dart';
+import '../../features/expenses/presentation/pages/expenses_page.dart';
 import '../../features/fuel/presentation/bloc/fuel_form_bloc.dart';
 import '../../features/fuel/presentation/bloc/fuel_log_bloc.dart';
 import '../../features/fuel/presentation/pages/fuel_form_page.dart';
@@ -320,7 +324,40 @@ abstract final class AppRouter {
   ];
 
   /// Expenses, add / edit expense.
-  static List<RouteBase> _expenseRoutes() => const [];
+  // TODO(decision): nothing links here yet. The Home dashboard (step 7) owns
+  // the "Add expense" and "See expenses" entry points.
+  static List<RouteBase> _expenseRoutes() => [
+    GoRoute(
+      path: AppRoutes.expenses,
+      name: AppRouteNames.expenses,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<ExpensesBloc>()..add(const ExpensesRequested()),
+        child: const ExpensesPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.expenseNew,
+      name: AppRouteNames.expenseNew,
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<ExpenseFormBloc>()..add(const ExpenseFormStarted()),
+        child: const ExpenseFormPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.expenseEdit,
+      name: AppRouteNames.expenseEdit,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<ExpenseFormBloc>()
+          ..add(
+            ExpenseFormStarted(
+              expenseId: state.pathParameters[AppRouteParams.id],
+            ),
+          ),
+        child: const ExpenseFormPage(),
+      ),
+    ),
+  ];
 
   /// Oil change, log an oil change.
   static List<RouteBase> _oilChangeRoutes() => const [];
