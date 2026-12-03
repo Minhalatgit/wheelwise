@@ -227,6 +227,42 @@
   "@authContinueWithGoogle": {
     "description": "Button for signing in with a Google account."
   },
+  "authSignInWithApple": "Sign in with Apple",
+  "@authSignInWithApple": {
+    "description": "Button for signing in with an Apple Account. iOS only."
+  },
+  "authProviderGoogle": "Google",
+  "@authProviderGoogle": {
+    "description": "Name of the Google sign-in provider, used inside messages."
+  },
+  "authProviderApple": "Apple",
+  "@authProviderApple": {
+    "description": "Name of the Apple sign-in provider, used inside messages."
+  },
+  "authProviderUnavailable": "{provider} sign-in isn't available yet. Please use your email instead.",
+  "@authProviderUnavailable": {
+    "description": "Snackbar when Google or Apple sign-in is not set up or not supported.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google"
+      }
+    }
+  },
+  "authProviderRejected": "We couldn't sign you in with {provider}. Please try again.",
+  "@authProviderRejected": {
+    "description": "Snackbar when Google or Apple sign-in fails.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google"
+      }
+    }
+  },
+  "authSocialTermsNotice": "By continuing with Google or Apple, you agree to the Terms and Privacy Policy.",
+  "@authSocialTermsNotice": {
+    "description": "Notice under the Google and Apple buttons."
+  },
   "authNoAccountPrompt": "New to Wheelwise?",
   "@authNoAccountPrompt": {
     "description": "Text before the Create account link on the sign in screen."

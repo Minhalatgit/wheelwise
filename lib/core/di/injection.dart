@@ -1,9 +1,12 @@
-import 'dart:ui';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/account/data/datasources/account_remote_data_source.dart';
@@ -12,12 +15,15 @@ import '../../features/account/domain/repositories/account_repository.dart';
 import '../../features/account/domain/usecases/delete_account.dart';
 import '../../features/account/presentation/bloc/delete_account_bloc.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
+import '../../features/auth/data/datasources/social_credential_data_source.dart';
+import '../../features/auth/data/datasources/url_scheme_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/resend_sign_up_code.dart';
 import '../../features/auth/domain/usecases/reset_password.dart';
 import '../../features/auth/domain/usecases/send_password_reset_code.dart';
 import '../../features/auth/domain/usecases/sign_in.dart';
+import '../../features/auth/domain/usecases/sign_in_with_provider.dart';
 import '../../features/auth/domain/usecases/sign_out.dart';
 import '../../features/auth/domain/usecases/sign_up.dart';
 import '../../features/auth/domain/usecases/verify_email.dart';
@@ -129,6 +135,8 @@ final GetIt getIt = GetIt.instance;
 Future<void> configureDependencies({
   required String supabaseUrl,
   required String supabasePublishableKey,
+  String googleWebClientId = '',
+  String googleIosClientId = '',
 }) async {
   await Supabase.initialize(
     url: supabaseUrl,
@@ -142,7 +150,7 @@ Future<void> configureDependencies({
 
   _initMedia();
   _initTheme();
-  _initAuth();
+  _initAuth(GoogleClientIds(web: googleWebClientId, ios: googleIosClientId));
   _initProfile();
   _initVehicles();
   _initFuel();
@@ -180,18 +188,36 @@ void _initTheme() {
     );
 }
 
-/// Auth: email/password, verify email, forgot password.
-void _initAuth() {
+/// Auth: email/password, verify email, forgot password, Google and Apple.
+void _initAuth(GoogleClientIds googleClientIds) {
   getIt
     // Data sources
+    ..registerLazySingleton<UrlSchemeDataSource>(
+      () => const UrlSchemeDataSourceImpl(
+        MethodChannel(UrlSchemeDataSourceImpl.channelName),
+      ),
+    )
+    ..registerLazySingleton<SocialCredentialDataSource>(
+      () => SocialCredentialDataSourceImpl(
+        google: GoogleSignIn.instance,
+        requestAppleCredential: SignInWithApple.getAppleIDCredential,
+        urlSchemes: getIt(),
+        clientIds: googleClientIds,
+        platform: defaultTargetPlatform,
+        generateNonce: getIt<SupabaseClient>().auth.generateRawNonce,
+      ),
+    )
     ..registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSourceImpl(getIt()),
     )
     // Repositories
-    ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(getIt()))
+    ..registerLazySingleton<AuthRepository>(
+      () => AuthRepositoryImpl(getIt(), getIt()),
+    )
     // Use cases
     ..registerLazySingleton(() => WatchAuthUser(getIt()))
     ..registerLazySingleton(() => SignIn(getIt()))
+    ..registerLazySingleton(() => SignInWithProvider(getIt()))
     ..registerLazySingleton(() => SignUp(getIt()))
     ..registerLazySingleton(() => VerifyEmail(getIt()))
     ..registerLazySingleton(() => ResendSignUpCode(getIt()))
@@ -204,7 +230,9 @@ void _initAuth() {
     ..registerLazySingleton(
       () => AuthBloc(watchAuthUser: getIt(), signOut: getIt()),
     )
-    ..registerFactory(() => SignInBloc(signIn: getIt()))
+    ..registerFactory(
+      () => SignInBloc(signIn: getIt(), signInWithProvider: getIt()),
+    )
     ..registerFactory(() => SignUpBloc(signUp: getIt()))
     ..registerFactory(
       () => VerifyEmailBloc(verifyEmail: getIt(), resendSignUpCode: getIt()),

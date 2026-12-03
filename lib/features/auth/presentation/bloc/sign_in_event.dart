@@ -20,3 +20,13 @@ final class SignInSubmitted extends SignInEvent {
   @override
   List<Object?> get props => [email, password];
 }
+
+/// "Continue with Google" / "Sign in with Apple" was tapped.
+final class SignInProviderRequested extends SignInEvent {
+  const SignInProviderRequested(this.provider);
+
+  final SocialProvider provider;
+
+  @override
+  List<Object?> get props => [provider];
+}

@@ -2,8 +2,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:wheelwise/app/router/app_router.dart';
 import 'package:wheelwise/core/error/failures.dart';
+import 'package:wheelwise/features/auth/domain/entities/social_provider.dart';
 import 'package:wheelwise/features/auth/presentation/bloc/sign_in_bloc.dart';
 import 'package:wheelwise/features/auth/presentation/pages/sign_in_page.dart';
 
@@ -152,13 +154,114 @@ void main() {
     );
   });
 
-  testWidgets('Continue with Google shows "coming soon"', (tester) async {
+  final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
+  final android = TargetPlatformVariant.only(TargetPlatform.android);
+
+  for (final (name, theme) in themes) {
+    testWidgets('shows both providers on iOS ($name)', (tester) async {
+      await pump(tester, theme: theme);
+
+      expect(find.text('Continue with Google'), findsOneWidget);
+      final apple = tester.widget<SignInWithAppleButton>(
+        find.byType(SignInWithAppleButton),
+      );
+      expect(apple.text, 'Sign in with Apple');
+      expect(
+        apple.style,
+        theme.brightness == Brightness.dark
+            ? SignInWithAppleButtonStyle.white
+            : SignInWithAppleButtonStyle.black,
+      );
+      expect(tester.takeException(), isNull);
+    }, variant: ios);
+
+    testWidgets('has no Apple button on Android ($name)', (tester) async {
+      await pump(tester, theme: theme);
+
+      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(find.byType(SignInWithAppleButton), findsNothing);
+      expect(
+        find.textContaining('By continuing with Google or Apple'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    }, variant: android);
+  }
+
+  testWidgets('Continue with Google asks the Bloc', (tester) async {
     await pump(tester);
 
     await tapText(tester, 'Continue with Google');
 
-    expect(find.text('Coming soon'), findsOneWidget);
+    verify(() => bloc.add(const SignInProviderRequested(SocialProvider.google)))
+        .called(1);
   });
+
+  testWidgets('Sign in with Apple asks the Bloc', (tester) async {
+    await pump(tester);
+
+    await tapText(tester, 'Sign in with Apple');
+
+    verify(() => bloc.add(const SignInProviderRequested(SocialProvider.apple)))
+        .called(1);
+  }, variant: ios);
+
+  testWidgets('disables the buttons while a provider is signing in', (
+    tester,
+  ) async {
+    when(() => bloc.state)
+        .thenReturn(const SignInProviderInProgress(SocialProvider.google));
+    await pump(tester);
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.tap(find.text('Continue with Google'), warnIfMissed: false);
+    verifyNever(() => bloc.add(any()));
+  });
+
+  for (final (name, state, message) in <(String, SignInState, String)>[
+    (
+      'unavailable',
+      const SignInProviderUnavailable(SocialProvider.google),
+      "Google sign-in isn't available yet. Please use your email instead.",
+    ),
+    (
+      'rejected',
+      const SignInProviderFailure(
+        SocialProvider.apple,
+        AuthenticationFailure(),
+      ),
+      "We couldn't sign you in with Apple. Please try again.",
+    ),
+    (
+      'offline',
+      const SignInProviderFailure(SocialProvider.apple, NetworkFailure()),
+      'No connection. Check your internet and try again.',
+    ),
+  ]) {
+    testWidgets('shows a message when a provider is $name', (tester) async {
+      whenListen(
+        bloc,
+        Stream.value(state),
+        initialState: const SignInInitial(),
+      );
+      await pump(tester);
+      await tester.pump();
+
+      expect(find.text(message), findsOneWidget);
+    });
+  }
+
+  for (final link in ['Terms', 'Privacy Policy']) {
+    testWidgets('$link shows "coming soon"', (tester) async {
+      await pump(tester);
+
+      await tapText(tester, link);
+
+      expect(find.text('Coming soon'), findsOneWidget);
+    });
+  }
 
   testWidgets('Forgot password? passes on the typed email', (tester) async {
     await pump(tester);
