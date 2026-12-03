@@ -2,8 +2,7 @@
 abstract final class AppInfo {
   /// The marketing version, without the build number. Must match `version:`
   /// in `pubspec.yaml`; `test/app/config/app_info_test.dart` checks it.
-  ///
-  /// TODO(decision): read it from the platform instead (needs
-  /// `package_info_plus`, which is not in PLAN.md section 5).
+  /// A constant, not read from the platform, because `package_info_plus` is
+  /// not an approved package (decided 2026-12-03).
   static const String version = '0.1.0';
 }

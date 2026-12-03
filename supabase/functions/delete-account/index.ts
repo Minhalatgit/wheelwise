@@ -10,8 +10,9 @@
 // the `vehicles_reassign_default` delete trigger (security invoker) then
 // fails with "permission denied for table vehicles", so the auth server
 // answers "Database error deleting user". Deleting the vehicles first, as
-// the service role, avoids that without a migration. TODO(decision): fix the
-// trigger in a migration (see docs/decisions/profile.md) and drop this step.
+// the service role, avoids that. The vehicles branch fixes the trigger
+// (migration 20261203112223_vehicles_reassign_default_security_definer);
+// this step is removed when that is merged into this branch.
 //
 // Storage is emptied first: if that fails the account still exists and the
 // user can simply try again.
