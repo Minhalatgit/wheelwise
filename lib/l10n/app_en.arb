@@ -56,6 +56,10 @@
   "@errorCache": {
     "description": "Shown when reading or writing local storage fails."
   },
+  "errorRateLimited": "Too many attempts. Please wait a minute and try again.",
+  "@errorRateLimited": {
+    "description": "Shown when the server rejects a request because too many were sent in a short time."
+  },
   "errorUnexpected": "Something unexpected happened. Please try again.",
   "@errorUnexpected": {
     "description": "Fallback error message."
@@ -172,6 +176,240 @@
   "monthNext": "Next month",
   "@monthNext": {
     "description": "Tooltip of the button that shows the next month."
+  },
+  "authSignInSubtitle": "Every kilometre and every rupee, in one place.",
+  "@authSignInSubtitle": {
+    "description": "Tagline under the app name on the sign in screen."
+  },
+  "authEmailLabel": "Email",
+  "@authEmailLabel": {
+    "description": "Label of the email field on auth screens."
+  },
+  "authEmailHint": "you@example.com",
+  "@authEmailHint": {
+    "description": "Example shown inside an empty email field."
+  },
+  "authEmailRequired": "Enter your email",
+  "@authEmailRequired": {
+    "description": "Inline error when the email field is empty."
+  },
+  "authEmailInvalid": "Enter a valid email address",
+  "@authEmailInvalid": {
+    "description": "Inline error when the email is not a valid address."
+  },
+  "authPasswordLabel": "Password",
+  "@authPasswordLabel": {
+    "description": "Label of the password field."
+  },
+  "authPasswordRequired": "Enter your password",
+  "@authPasswordRequired": {
+    "description": "Inline error when the password field is empty."
+  },
+  "authPasswordTooShort": "Use at least {count} characters",
+  "@authPasswordTooShort": {
+    "description": "Inline error when a new password is too short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "authPasswordShow": "Show password",
+  "@authPasswordShow": {
+    "description": "Tooltip of the button that reveals the password."
+  },
+  "authPasswordHide": "Hide password",
+  "@authPasswordHide": {
+    "description": "Tooltip of the button that hides the password."
+  },
+  "authForgotPasswordLink": "Forgot password?",
+  "@authForgotPasswordLink": {
+    "description": "Link on the sign in screen to reset a forgotten password."
+  },
+  "authSignInButton": "Sign in",
+  "@authSignInButton": {
+    "description": "Button that signs the user in."
+  },
+  "authOrDivider": "or",
+  "@authOrDivider": {
+    "description": "Divider between email sign in and other sign in options."
+  },
+  "authContinueWithGoogle": "Continue with Google",
+  "@authContinueWithGoogle": {
+    "description": "Button for signing in with a Google account."
+  },
+  "authNoAccountPrompt": "New to Wheelwise?",
+  "@authNoAccountPrompt": {
+    "description": "Text before the Create account link on the sign in screen."
+  },
+  "authCreateAccountLink": "Create account",
+  "@authCreateAccountLink": {
+    "description": "Link from the sign in screen to the create account screen."
+  },
+  "authSignInRejected": "Incorrect email or password.",
+  "@authSignInRejected": {
+    "description": "Snackbar when the email or password is wrong."
+  },
+  "authSignUpTitle": "Create account",
+  "@authSignUpTitle": {
+    "description": "Title of the create account screen."
+  },
+  "authSignUpSubtitle": "Takes less than a minute.",
+  "@authSignUpSubtitle": {
+    "description": "Text under the create account title."
+  },
+  "authFullNameLabel": "Full name",
+  "@authFullNameLabel": {
+    "description": "Label of the full name field on the create account screen."
+  },
+  "authFullNameRequired": "Enter your full name",
+  "@authFullNameRequired": {
+    "description": "Inline error when the full name is empty."
+  },
+  "authPhoneLabel": "Phone (optional)",
+  "@authPhoneLabel": {
+    "description": "Label of the optional phone number field."
+  },
+  "authPhoneHint": "03xx xxxxxxx",
+  "@authPhoneHint": {
+    "description": "Example of a Pakistani mobile number shown inside an empty phone field."
+  },
+  "authPhoneInvalid": "Enter a valid phone number",
+  "@authPhoneInvalid": {
+    "description": "Inline error when the phone number contains invalid characters."
+  },
+  "authAcceptTermsLabel": "I agree to the Terms and Privacy Policy",
+  "@authAcceptTermsLabel": {
+    "description": "Label of the checkbox the user must tick to create an account."
+  },
+  "authAcceptTermsRequired": "Please agree to the Terms and Privacy Policy to continue",
+  "@authAcceptTermsRequired": {
+    "description": "Inline error when the terms checkbox is not ticked."
+  },
+  "authTermsLink": "Terms",
+  "@authTermsLink": {
+    "description": "Link that opens the Terms of Service."
+  },
+  "authPrivacyLink": "Privacy Policy",
+  "@authPrivacyLink": {
+    "description": "Link that opens the Privacy Policy."
+  },
+  "authSignUpButton": "Create account",
+  "@authSignUpButton": {
+    "description": "Button that creates the account."
+  },
+  "authHaveAccountPrompt": "Already have an account?",
+  "@authHaveAccountPrompt": {
+    "description": "Text before the Sign in link on the create account screen."
+  },
+  "authSignInLink": "Sign in",
+  "@authSignInLink": {
+    "description": "Link from the create account screen to the sign in screen."
+  },
+  "authSignUpRejected": "We couldn't create your account. This email may already be registered.",
+  "@authSignUpRejected": {
+    "description": "Snackbar when Supabase rejects the sign-up."
+  },
+  "authVerifyEmailTitle": "Verify your email",
+  "@authVerifyEmailTitle": {
+    "description": "Title of the screen where the user enters the code from the sign-up email."
+  },
+  "authCodeSentMessage": "Enter the 6-digit code we sent to {email}.",
+  "@authCodeSentMessage": {
+    "description": "Instructions on the code entry screens.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "ali@example.com"
+      }
+    }
+  },
+  "authCodeLabel": "6-digit code",
+  "@authCodeLabel": {
+    "description": "Label of the code entry field."
+  },
+  "authCodeInvalidFormat": "Enter the 6-digit code",
+  "@authCodeInvalidFormat": {
+    "description": "Inline error when the code is not 6 digits."
+  },
+  "authCodeRejected": "That code is wrong or has expired.",
+  "@authCodeRejected": {
+    "description": "Snackbar when the entered code is not accepted."
+  },
+  "authVerifyButton": "Verify",
+  "@authVerifyButton": {
+    "description": "Button that checks the sign-up code."
+  },
+  "authVerifyEmailSuccess": "Email verified. Welcome to Wheelwise!",
+  "@authVerifyEmailSuccess": {
+    "description": "Snackbar after the email is verified and the user is signed in."
+  },
+  "authResendCode": "Resend code",
+  "@authResendCode": {
+    "description": "Button that emails a new code."
+  },
+  "authResendCodeIn": "Resend code in {seconds}s",
+  "@authResendCodeIn": {
+    "description": "Disabled resend button with the seconds left until a new code can be requested.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "authCodeResent": "We sent you a new code.",
+  "@authCodeResent": {
+    "description": "Snackbar after a new code was emailed."
+  },
+  "authCodeResendRejected": "We couldn't send a new code. Please try again in a moment.",
+  "@authCodeResendRejected": {
+    "description": "Snackbar when emailing a new code is refused."
+  },
+  "authForgotPasswordTitle": "Reset password",
+  "@authForgotPasswordTitle": {
+    "description": "Title of the forgot password screens."
+  },
+  "authForgotPasswordEmailMessage": "Enter your account email and we'll send you a 6-digit code.",
+  "@authForgotPasswordEmailMessage": {
+    "description": "Instructions on the first forgot password step."
+  },
+  "authSendCodeButton": "Send code",
+  "@authSendCodeButton": {
+    "description": "Button that emails a password reset code."
+  },
+  "authContinueButton": "Continue",
+  "@authContinueButton": {
+    "description": "Button that checks the password reset code."
+  },
+  "authNewPasswordMessage": "Choose a new password for your account.",
+  "@authNewPasswordMessage": {
+    "description": "Instructions on the new password step."
+  },
+  "authNewPasswordLabel": "New password",
+  "@authNewPasswordLabel": {
+    "description": "Label of the new password field."
+  },
+  "authConfirmPasswordLabel": "Confirm new password",
+  "@authConfirmPasswordLabel": {
+    "description": "Label of the field that repeats the new password."
+  },
+  "authPasswordsDoNotMatch": "Passwords don't match",
+  "@authPasswordsDoNotMatch": {
+    "description": "Inline error when the two new password fields differ."
+  },
+  "authSavePasswordButton": "Save password",
+  "@authSavePasswordButton": {
+    "description": "Button that saves the new password."
+  },
+  "authPasswordResetSuccess": "Password updated. Sign in with your new password.",
+  "@authPasswordResetSuccess": {
+    "description": "Snackbar after the password was reset."
+  },
+  "authPasswordUpdateRejected": "We couldn't update your password. Choose one you haven't used before.",
+  "@authPasswordUpdateRejected": {
+    "description": "Snackbar when Supabase rejects the new password."
   },
   "helpContactSupport": "Contact support",
   "@helpContactSupport": {

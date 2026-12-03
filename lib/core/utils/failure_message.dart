@@ -8,6 +8,7 @@ extension FailureMessage on Failure {
     ServerFailure() => l10n.errorServer,
     NetworkFailure() => l10n.errorNetwork,
     AuthenticationFailure() => l10n.errorAuthentication,
+    RateLimitFailure() => l10n.errorRateLimited,
     NotFoundFailure() => l10n.errorNotFound,
     PermissionFailure() => l10n.errorPermission,
     ValidationFailure(:final reason, :final limit) => switch (reason) {

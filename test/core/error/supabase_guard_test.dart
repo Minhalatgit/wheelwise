@@ -33,6 +33,13 @@ void main() {
       );
     });
 
+    test('rate limit (429) → RateLimitException', () {
+      return expectThrows(
+        const AuthApiException('Too many requests', statusCode: '429'),
+        isA<RateLimitException>(),
+      );
+    });
+
     test('other AuthException → AuthenticationException', () {
       return expectThrows(
         const AuthApiException('Invalid login credentials'),
@@ -69,6 +76,7 @@ void main() {
       ('401', isA<PermissionException>()),
       ('403', isA<PermissionException>()),
       ('404', isA<NotFoundException>()),
+      ('429', isA<RateLimitException>()),
       ('500', isA<ServerException>()),
     ]) {
       test('status $code', () {

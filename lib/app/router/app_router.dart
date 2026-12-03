@@ -4,12 +4,22 @@ import 'package:go_router/go_router.dart';
 import '../../core/di/injection.dart';
 import '../../core/utils/l10n_extension.dart';
 import '../../core/widgets/placeholder_page.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/bloc/forgot_password_bloc.dart';
+import '../../features/auth/presentation/bloc/sign_in_bloc.dart';
+import '../../features/auth/presentation/bloc/sign_up_bloc.dart';
+import '../../features/auth/presentation/bloc/verify_email_bloc.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
+import '../../features/auth/presentation/pages/sign_in_page.dart';
+import '../../features/auth/presentation/pages/sign_up_page.dart';
+import '../../features/auth/presentation/pages/verify_email_page.dart';
 import '../../features/help/presentation/bloc/faqs_bloc.dart';
 import '../../features/help/presentation/bloc/support_form_bloc.dart';
 import '../../features/help/presentation/pages/faqs_page.dart';
 import '../../features/help/presentation/pages/support_form_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import 'app_shell.dart';
+import 'go_router_refresh_stream.dart';
 
 /// Route paths. Use these constants; never hardcode paths in widgets.
 ///
@@ -75,9 +85,13 @@ abstract final class AppRouteNames {
   static const String deleteAccount = 'deleteAccount';
 }
 
-/// Path parameter names.
+/// Path and query parameter names.
 abstract final class AppRouteParams {
   static const String id = 'id';
+
+  /// Query parameter: the email on verify email (required) and forgot
+  /// password (optional pre-fill).
+  static const String email = 'email';
 }
 
 /// Builds the app's router.
@@ -85,12 +99,16 @@ abstract final class AppRouteParams {
 /// Route builders are the place to create a page's `BlocProvider` with
 /// `getIt<XBloc>()`. Each feature adds its full-screen routes only inside its
 /// own `_xRoutes()` function and replaces only its own tab placeholder.
-/// The auth branch adds `redirect` and
-/// `refreshListenable: GoRouterRefreshStream(authBloc.stream)`.
+///
+/// [authBloc] gates the app: its state drives [authRedirect], re-run on every
+/// auth change through [GoRouterRefreshStream].
 abstract final class AppRouter {
-  static GoRouter create() {
+  static GoRouter create({required AuthBloc authBloc}) {
     return GoRouter(
       initialLocation: AppRoutes.home,
+      refreshListenable: GoRouterRefreshStream(authBloc.stream),
+      redirect: (context, state) =>
+          authRedirect(authBloc.state, state.matchedLocation),
       routes: [
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) =>
@@ -140,8 +158,77 @@ abstract final class AppRouter {
     );
   }
 
+  /// Routes a signed-out user may open.
+  static const _authLocations = {
+    AppRoutes.signIn,
+    AppRoutes.signUp,
+    AppRoutes.verifyEmail,
+    AppRoutes.forgotPassword,
+  };
+
+  /// Where to send the user for [auth] when they open [location], or `null`
+  /// to stay.
+  ///
+  /// * Not known yet (app start): stay; the first value arrives right away.
+  /// * Signed out: only the auth routes; anything else goes to Sign in.
+  /// * Signed in: auth routes go Home, except Forgot password, which signs
+  ///   the user in with the reset code before they choose the new password.
+  static String? authRedirect(AuthState auth, String location) {
+    final onAuthRoute = _authLocations.contains(location);
+    return switch (auth) {
+      AuthInitial() => null,
+      AuthUnauthenticated() => onAuthRoute ? null : AppRoutes.signIn,
+      AuthAuthenticated() || AuthSignOutFailure() =>
+        onAuthRoute && location != AppRoutes.forgotPassword
+            ? AppRoutes.home
+            : null,
+    };
+  }
+
   /// Sign in, sign up, verify email, forgot password.
-  static List<RouteBase> _authRoutes() => const [];
+  static List<RouteBase> _authRoutes() => [
+    GoRoute(
+      path: AppRoutes.signIn,
+      name: AppRouteNames.signIn,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<SignInBloc>(),
+        child: const SignInPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.signUp,
+      name: AppRouteNames.signUp,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<SignUpBloc>(),
+        child: const SignUpPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.verifyEmail,
+      name: AppRouteNames.verifyEmail,
+      // Without an email there is nothing to verify.
+      redirect: (context, state) =>
+          (state.uri.queryParameters[AppRouteParams.email] ?? '').isEmpty
+          ? AppRoutes.signIn
+          : null,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<VerifyEmailBloc>(),
+        child: VerifyEmailPage(
+          email: state.uri.queryParameters[AppRouteParams.email]!,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.forgotPassword,
+      name: AppRouteNames.forgotPassword,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<ForgotPasswordBloc>(),
+        child: ForgotPasswordPage(
+          initialEmail: state.uri.queryParameters[AppRouteParams.email] ?? '',
+        ),
+      ),
+    ),
+  ];
 
   /// Edit profile.
   static List<RouteBase> _profileRoutes() => const [];

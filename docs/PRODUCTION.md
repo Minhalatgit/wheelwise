@@ -1,0 +1,42 @@
+# Production readiness
+
+Everything that must be done before Wheelwise goes to real users. Feature branches add an item here whenever they find a prod-only step. Owner: **you** unless noted; tick items off as they're done.
+
+## Supabase (prod project)
+
+| # | Item | Notes | Status |
+|---|---|---|---|
+| 1 | Apply all migrations | `supabase link --project-ref <prod>` then `supabase db push`. Never edit the schema in the dashboard. | ☐ |
+| 2 | Auth settings | Minimum password length **8**, **email confirmations on**, OTP length **6**, OTP expiry **3600 s** (same as `supabase/config.toml`). Do the same on the dev project. | ☐ |
+| 3 | Email templates | Paste `supabase/templates/prod/confirmation.html` (Confirm signup, subject "Your Wheelwise verification code") and `supabase/templates/prod/recovery.html` (Reset password, subject "Your Wheelwise password reset code"). The dev project uses the plain templates in `supabase/templates/`. | ☐ |
+| 4 | Custom SMTP | The built-in mailer sends only a few emails per hour. Set up an SMTP provider with a sending domain (SPF, DKIM, DMARC), then raise the auth email rate limit. Until then users hit "Too many attempts" quickly. | ☐ |
+| 5 | Real FAQ content | `supabase/seed.sql` only has local samples. Add the real FAQs through a migration. | ☐ |
+| 6 | Secrets | Service-role key only in Supabase secrets (Edge Functions), never in the app or `.env.prod`. `.env.prod` holds only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. | ☐ |
+| 7 | Edge Function `delete-account` | Deploy with `supabase functions deploy` once built (PLAN.md step 8). | ☐ |
+
+## Decisions still needed
+
+| # | Item | Unblocks |
+|---|---|---|
+| 8 | **Bundle ID** | Google + Apple sign-in (OAuth client IDs), Google Maps keys (phase 2), Firebase config (phase 3), store listings. |
+| 9 | **Support email domain** | "Email us" (`mailto:` via `url_launcher`), and the SMTP sender address (item 4). |
+| 10 | **Terms and Privacy Policy URLs** | Sign-up links, store listings (both stores require a privacy policy URL). |
+
+## Features that must ship before launch
+
+| # | Item | Notes |
+|---|---|---|
+| 11 | Delete account | Store requirement (PLAN.md step 8). Play also needs an account deletion web URL. |
+| 12 | Google + Apple sign-in | PLAN.md step 9, after item 8. On iOS, Apple requires Sign in with Apple next to Google. |
+| 13 | Admin dashboard for support tickets | Decided 2026-12-03: tickets are read in a separate admin dashboard, built later. Until then, read `support_tickets` in the Supabase dashboard. |
+
+## Stores and release
+
+| # | Item | Notes | Status |
+|---|---|---|---|
+| 14 | Android release signing | Upload keystore, kept out of the repo; Play App Signing on. | ☐ |
+| 15 | iOS signing | Apple Developer account, distribution certificate and profiles for the prod bundle ID. | ☐ |
+| 16 | Privacy declarations | App Store privacy labels and Play Data safety (email, name, phone, city, photos, location in phase 2). | ☐ |
+| 17 | Permission texts | Review camera / photo library (and phase 2 location) usage texts in `Info.plist` and Android. | ☐ |
+| 18 | Phase 3 push | APNs key and Firebase service account in Supabase secrets (PLAN.md section 8). | ☐ |
+| 19 | Final check | Prod flavor on real iOS and Android devices, light and dark, sign-up → verify → reset password with real emails. | ☐ |

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection.dart';
+import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/theme/presentation/bloc/theme_bloc.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'config/flavor.dart';
@@ -10,15 +11,29 @@ import 'theme/app_theme.dart';
 
 /// Root widget. Provides app-wide Blocs.
 class App extends StatelessWidget {
-  const App({super.key, required this.flavor, required this.router});
+  const App({
+    super.key,
+    required this.flavor,
+    required this.router,
+    required this.authBloc,
+  });
 
   final Flavor flavor;
   final GoRouter router;
 
+  /// Shared with [router], which redirects on its state, so it is created
+  /// (and subscribed) in `bootstrap` rather than here.
+  final AuthBloc authBloc;
+
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<ThemeBloc>(
-      create: (_) => getIt<ThemeBloc>()..add(const ThemeStarted()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>.value(value: authBloc),
+        BlocProvider<ThemeBloc>(
+          create: (_) => getIt<ThemeBloc>()..add(const ThemeStarted()),
+        ),
+      ],
       child: AppView(flavor: flavor, router: router),
     );
   }

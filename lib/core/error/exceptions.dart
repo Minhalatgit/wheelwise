@@ -31,6 +31,11 @@ final class AuthenticationException extends AppException {
   const AuthenticationException([super.message]);
 }
 
+/// The backend rejected the request as too frequent (HTTP 429).
+final class RateLimitException extends AppException {
+  const RateLimitException([super.message]);
+}
+
 /// The requested resource does not exist.
 final class NotFoundException extends AppException {
   const NotFoundException([super.message]);
