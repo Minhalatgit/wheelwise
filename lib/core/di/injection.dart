@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,6 +60,23 @@ import '../../features/help/domain/usecases/search_faqs.dart';
 import '../../features/help/domain/usecases/submit_support_ticket.dart';
 import '../../features/help/presentation/bloc/faqs_bloc.dart';
 import '../../features/help/presentation/bloc/support_form_bloc.dart';
+import '../../features/oil_change/data/datasources/local_notification_data_source.dart';
+import '../../features/oil_change/data/datasources/oil_change_remote_data_source.dart';
+import '../../features/oil_change/data/datasources/oil_reminder_local_data_source.dart';
+import '../../features/oil_change/data/repositories/oil_change_repository_impl.dart';
+import '../../features/oil_change/data/repositories/oil_reminder_repository_impl.dart';
+import '../../features/oil_change/domain/entities/oil_reminder_texts.dart';
+import '../../features/oil_change/domain/repositories/oil_change_repository.dart';
+import '../../features/oil_change/domain/repositories/oil_reminder_repository.dart';
+import '../../features/oil_change/domain/usecases/delete_oil_change.dart';
+import '../../features/oil_change/domain/usecases/get_oil_change_overview.dart';
+import '../../features/oil_change/domain/usecases/log_oil_change.dart';
+import '../../features/oil_change/domain/usecases/sync_oil_reminders.dart';
+import '../../features/oil_change/domain/usecases/update_oil_reminder_settings.dart';
+import '../../features/oil_change/presentation/bloc/oil_change_bloc.dart';
+import '../../features/oil_change/presentation/bloc/oil_change_log_bloc.dart';
+import '../../features/oil_change/presentation/bloc/oil_reminder_bloc.dart';
+import '../../features/oil_change/presentation/widgets/localized_oil_reminder_texts.dart';
 import '../../features/profile/data/datasources/profile_remote_data_source.dart';
 import '../../features/profile/data/repositories/profile_repository_impl.dart';
 import '../../features/profile/domain/repositories/profile_repository.dart';
@@ -321,7 +341,57 @@ void _initExpenses() {
 }
 
 /// Oil change and its reminders.
-void _initOilChange() {}
+void _initOilChange() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<OilChangeRemoteDataSource>(
+      () => OilChangeRemoteDataSourceImpl(getIt()),
+    )
+    ..registerLazySingleton<OilReminderLocalDataSource>(
+      () => OilReminderLocalDataSourceImpl(getIt()),
+    )
+    ..registerLazySingleton(FlutterLocalNotificationsPlugin.new)
+    ..registerLazySingleton<LocalNotificationDataSource>(
+      () => LocalNotificationDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<OilChangeRepository>(
+      () => OilChangeRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton<OilReminderRepository>(
+      () => OilReminderRepositoryImpl(getIt(), getIt()),
+    )
+    ..registerLazySingleton<OilReminderTexts>(
+      () => LocalizedOilReminderTexts(() => PlatformDispatcher.instance.locale),
+    )
+    // Use cases
+    ..registerLazySingleton(() => GetOilChangeOverview(getIt()))
+    ..registerLazySingleton(() => LogOilChange(getIt(), getIt(), getIt()))
+    ..registerLazySingleton(() => DeleteOilChange(getIt()))
+    ..registerLazySingleton(() => UpdateOilReminderSettings(getIt(), getIt()))
+    ..registerLazySingleton(() => SyncOilReminders(getIt(), getIt(), getIt()))
+    // Blocs. OilReminderBloc is app-wide, provided at the app root.
+    ..registerFactory(
+      () => OilChangeBloc(
+        watchDefaultVehicle: getIt(),
+        getOverview: getIt(),
+        deleteOilChange: getIt(),
+        updateSettings: getIt(),
+        syncReminders: getIt(),
+      ),
+    )
+    ..registerFactory(
+      () => OilChangeLogBloc(
+        watchDefaultVehicle: getIt(),
+        getVehicle: getIt(),
+        logOilChange: getIt(),
+        syncReminders: getIt(),
+      ),
+    )
+    ..registerLazySingleton(
+      () => OilReminderBloc(watchVehicles: getIt(), syncReminders: getIt()),
+    );
+}
 
 /// Notifications inbox.
 void _initNotifications() {}

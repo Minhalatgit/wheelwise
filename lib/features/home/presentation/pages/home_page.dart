@@ -51,6 +51,14 @@ class HomePage extends StatelessWidget {
                   icon: const Icon(Icons.local_gas_station_outlined),
                   label: Text(l10n.fuelLogTitle),
                 ),
+                const SizedBox(height: 12),
+                // TODO(decision): temporary way into Oil change until the
+                // dashboard (PLAN.md step 7) replaces this placeholder.
+                OutlinedButton.icon(
+                  onPressed: () => context.pushNamed(AppRouteNames.oilChange),
+                  icon: const Icon(Icons.oil_barrel_outlined),
+                  label: Text(l10n.oilChangeTitle),
+                ),
               ],
             ),
           ),
