@@ -1,0 +1,11 @@
+{
+  "type": "bike",
+  "make": "Honda",
+  "model": "CG 125",
+  "year": 2023,
+  "registration_no": "KHI-4567",
+  "fuel_type": "petrol",
+  "odometer_km": 5400,
+  "oil_interval_km": 1000,
+  "is_default": true
+}

@@ -18,6 +18,10 @@ import '../../features/help/presentation/bloc/support_form_bloc.dart';
 import '../../features/help/presentation/pages/faqs_page.dart';
 import '../../features/help/presentation/pages/support_form_page.dart';
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
+import '../../features/vehicles/presentation/bloc/vehicles_bloc.dart';
+import '../../features/vehicles/presentation/pages/vehicle_form_page.dart';
+import '../../features/vehicles/presentation/pages/vehicles_page.dart';
 import 'app_shell.dart';
 import 'go_router_refresh_stream.dart';
 
@@ -128,8 +132,11 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.garage,
                   name: AppRouteNames.garage,
-                  builder: (context, state) =>
-                      PlaceholderPage(title: context.l10n.navGarage),
+                  builder: (context, state) => BlocProvider(
+                    create: (_) =>
+                        getIt<VehiclesBloc>()..add(const VehiclesRequested()),
+                    child: const VehiclesPage(),
+                  ),
                 ),
               ],
             ),
@@ -234,7 +241,30 @@ abstract final class AppRouter {
   static List<RouteBase> _profileRoutes() => const [];
 
   /// Add / edit vehicle.
-  static List<RouteBase> _vehicleRoutes() => const [];
+  static List<RouteBase> _vehicleRoutes() => [
+    GoRoute(
+      path: AppRoutes.vehicleNew,
+      name: AppRouteNames.vehicleNew,
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<VehicleFormBloc>()..add(const VehicleFormStarted()),
+        child: const VehicleFormPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.vehicleEdit,
+      name: AppRouteNames.vehicleEdit,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<VehicleFormBloc>()
+          ..add(
+            VehicleFormStarted(
+              vehicleId: state.pathParameters[AppRouteParams.id],
+            ),
+          ),
+        child: const VehicleFormPage(),
+      ),
+    ),
+  ];
 
   /// Fuel log, add / edit fuel.
   static List<RouteBase> _fuelRoutes() => const [];
