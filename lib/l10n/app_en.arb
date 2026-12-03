@@ -1772,5 +1772,384 @@
         "type": "String"
       }
     }
+  },
+  "errorNoVehicle": "Add a vehicle first.",
+  "@errorNoVehicle": {
+    "description": "Starting a trip without any vehicle."
+  },
+  "errorTripTooShort": "This trip is too short to save. Keep driving or discard it.",
+  "@errorTripTooShort": {
+    "description": "Ending a trip that barely moved."
+  },
+  "navTrips": "Trips",
+  "@navTrips": {
+    "description": "Bottom navigation: trips tab."
+  },
+  "tripsTitle": "Trips",
+  "@tripsTitle": {
+    "description": "Title of the trip history."
+  },
+  "tripStartAction": "Start trip",
+  "@tripStartAction": {
+    "description": "Button that starts recording a trip."
+  },
+  "tripEndAction": "End trip",
+  "@tripEndAction": {
+    "description": "Button that ends and saves the running trip."
+  },
+  "tripSaveAction": "Save trip",
+  "@tripSaveAction": {
+    "description": "Retries uploading an ended trip."
+  },
+  "tripResumeAction": "Resume recording",
+  "@tripResumeAction": {
+    "description": "Continues a trip that stopped recording."
+  },
+  "tripDiscardAction": "Discard trip",
+  "@tripDiscardAction": {
+    "description": "Throws the unfinished trip away."
+  },
+  "tripDiscardTitle": "Discard this trip?",
+  "@tripDiscardTitle": {
+    "description": "Confirm dialog title."
+  },
+  "tripDiscardMessage": "The recorded route will be deleted. This can't be undone.",
+  "@tripDiscardMessage": {
+    "description": "Confirm dialog message."
+  },
+  "tripLiveTitle": "Live trip",
+  "@tripLiveTitle": {
+    "description": "Title of the live trip screen."
+  },
+  "tripRecording": "Recording",
+  "@tripRecording": {
+    "description": "Status while a trip records."
+  },
+  "tripInterrupted": "Recording stopped",
+  "@tripInterrupted": {
+    "description": "Status of a trip whose recording stopped by itself."
+  },
+  "tripInterruptedMessage": "Wheelwise was closed while recording. The trip is kept up to that point.",
+  "@tripInterruptedMessage": {
+    "description": "Explains an interrupted trip."
+  },
+  "tripUnsaved": "Not saved yet",
+  "@tripUnsaved": {
+    "description": "Status of an ended trip that couldn't be uploaded."
+  },
+  "tripUnsavedMessage": "The trip is safe on this phone. Save it when you're back online.",
+  "@tripUnsavedMessage": {
+    "description": "Explains an unsaved trip."
+  },
+  "tripRecordingHint": "Recording continues with the screen locked or while you use other apps.",
+  "@tripRecordingHint": {
+    "description": "Note under the live trip."
+  },
+  "tripNone": "No trip is running.",
+  "@tripNone": {
+    "description": "Live trip screen without a trip."
+  },
+  "tripDistanceLabel": "Distance",
+  "@tripDistanceLabel": {
+    "description": "Figure label."
+  },
+  "tripDurationLabel": "Duration",
+  "@tripDurationLabel": {
+    "description": "Figure label."
+  },
+  "tripAverageSpeedLabel": "Avg speed",
+  "@tripAverageSpeedLabel": {
+    "description": "Figure label."
+  },
+  "tripDriveTimeLabel": "Drive time",
+  "@tripDriveTimeLabel": {
+    "description": "Figure label in the weekly summary."
+  },
+  "tripDistanceKm": "{km} km",
+  "@tripDistanceKm": {
+    "description": "A trip distance with one decimal.",
+    "placeholders": {
+      "km": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "tripSpeedKmh": "{speed} km/h",
+  "@tripSpeedKmh": {
+    "description": "A speed.",
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDurationMinutes": "{minutes} min",
+  "@tripDurationMinutes": {
+    "description": "A duration under an hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDurationHours": "{hours}h {minutes}m",
+  "@tripDurationHours": {
+    "description": "A duration of an hour or more.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "tripRoute": "{start} → {end}",
+  "@tripRoute": {
+    "description": "A trip's start and end places.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "tripUnnamed": "Trip",
+  "@tripUnnamed": {
+    "description": "Name of a trip without place names."
+  },
+  "tripRowSubtitle": "{distance} · {duration}",
+  "@tripRowSubtitle": {
+    "description": "Second line of a trip row.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "tripThisWeek": "This week",
+  "@tripThisWeek": {
+    "description": "Weekly summary label."
+  },
+  "tripCount": "{count, plural, =1{1 trip} other{{count} trips}}",
+  "@tripCount": {
+    "description": "Number of trips.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripHistoryEmpty": "No trips yet. Start a trip when you set off.",
+  "@tripHistoryEmpty": {
+    "description": "Empty trip history."
+  },
+  "tripNoVehicle": "Add your first vehicle to record trips.",
+  "@tripNoVehicle": {
+    "description": "Trips tab without vehicles."
+  },
+  "tripSettingsTitle": "Trip tracking",
+  "@tripSettingsTitle": {
+    "description": "Title of trip settings, and the Profile row."
+  },
+  "tripDetailTitle": "Trip",
+  "@tripDetailTitle": {
+    "description": "Title of trip detail."
+  },
+  "tripStartedLabel": "Started",
+  "@tripStartedLabel": {
+    "description": "Detail row."
+  },
+  "tripEndedLabel": "Ended",
+  "@tripEndedLabel": {
+    "description": "Detail row."
+  },
+  "tripPlaceAndTime": "{place} · {time}",
+  "@tripPlaceAndTime": {
+    "description": "A place and a time.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tripVehicleLabel": "Vehicle",
+  "@tripVehicleLabel": {
+    "description": "Detail row."
+  },
+  "tripDeleteAction": "Delete trip",
+  "@tripDeleteAction": {
+    "description": "Button on trip detail."
+  },
+  "tripDeleteTitle": "Delete this trip?",
+  "@tripDeleteTitle": {
+    "description": "Confirm dialog title."
+  },
+  "tripDeleteMessage": "It will be removed from your history. This can't be undone.",
+  "@tripDeleteMessage": {
+    "description": "Confirm dialog message."
+  },
+  "tripDeleted": "Trip deleted",
+  "@tripDeleted": {
+    "description": "Snackbar."
+  },
+  "tripSaved": "Trip saved",
+  "@tripSaved": {
+    "description": "Snackbar after ending a trip."
+  },
+  "tripDiscarded": "Trip discarded",
+  "@tripDiscarded": {
+    "description": "Snackbar."
+  },
+  "tripPermissionTitle": "Allow location",
+  "@tripPermissionTitle": {
+    "description": "Heading before asking for location access."
+  },
+  "tripPermissionExplanation": "Wheelwise uses your location to measure and map a trip, only from when you tap Start trip until you tap End trip. Choose \"While using the app\".",
+  "@tripPermissionExplanation": {
+    "description": "Explains why location is needed."
+  },
+  "tripPermissionContinue": "Continue",
+  "@tripPermissionContinue": {
+    "description": "Button that shows the system permission prompt."
+  },
+  "tripLocationDenied": "Trips need your location to measure distance and draw the route. Allow it to start a trip.",
+  "@tripLocationDenied": {
+    "description": "Location refused."
+  },
+  "tripLocationImprecise": "Trips need your precise location. Turn on Precise location for Wheelwise in Settings.",
+  "@tripLocationImprecise": {
+    "description": "Only approximate location allowed."
+  },
+  "tripLocationOff": "Location is switched off on this phone. Turn it on to record a trip.",
+  "@tripLocationOff": {
+    "description": "Location services off."
+  },
+  "tripOpenSettings": "Open settings",
+  "@tripOpenSettings": {
+    "description": "Opens system settings."
+  },
+  "tripAllowLocation": "Allow location",
+  "@tripAllowLocation": {
+    "description": "Button that asks for location access."
+  },
+  "tripSettingsDefaultVehicle": "Default vehicle",
+  "@tripSettingsDefaultVehicle": {
+    "description": "Section heading."
+  },
+  "tripSettingsDefaultVehicleHint": "New trips are recorded for this vehicle.",
+  "@tripSettingsDefaultVehicleHint": {
+    "description": "Hint under the heading."
+  },
+  "tripSettingsPermissions": "Permissions",
+  "@tripSettingsPermissions": {
+    "description": "Section heading."
+  },
+  "tripSettingsLocation": "Location: while using the app",
+  "@tripSettingsLocation": {
+    "description": "Permission row title."
+  },
+  "tripSettingsAllowed": "Allowed",
+  "@tripSettingsAllowed": {
+    "description": "Permission status."
+  },
+  "tripSettingsNotAllowed": "Not allowed",
+  "@tripSettingsNotAllowed": {
+    "description": "Permission status."
+  },
+  "tripSettingsImprecise": "Approximate only",
+  "@tripSettingsImprecise": {
+    "description": "Permission status."
+  },
+  "tripSettingsLocationOff": "Location is off",
+  "@tripSettingsLocationOff": {
+    "description": "Permission status."
+  },
+  "tripSettingsBatteryTitle": "Turn off battery optimisation",
+  "@tripSettingsBatteryTitle": {
+    "description": "Android tip heading."
+  },
+  "tripSettingsBatteryTip": "Some phones stop apps to save battery. If trips stop early, turn off battery optimisation for Wheelwise. This is only a recommendation.",
+  "@tripSettingsBatteryTip": {
+    "description": "Android tip."
+  },
+  "tripSettingsHowItWorks": "Nothing is recorded until you tap Start trip. Recording ends when you tap End trip.",
+  "@tripSettingsHowItWorks": {
+    "description": "Explains manual tracking."
+  },
+  "tripMapUnavailable": "The map isn't available yet. Your route is still being recorded.",
+  "@tripMapUnavailable": {
+    "description": "Live map placeholder without a Maps key."
+  },
+  "tripMapUnavailableSaved": "The map isn't available yet.",
+  "@tripMapUnavailableSaved": {
+    "description": "Trip detail map placeholder."
+  },
+  "tripMapWaiting": "Waiting for GPS…",
+  "@tripMapWaiting": {
+    "description": "Map placeholder before the first point."
+  },
+  "tripMapNoRoute": "No route was recorded.",
+  "@tripMapNoRoute": {
+    "description": "Trip without points."
+  },
+  "tripMapLabel": "Map showing the trip route",
+  "@tripMapLabel": {
+    "description": "Accessibility label of the map."
+  },
+  "tripChannelName": "Trip recording",
+  "@tripChannelName": {
+    "description": "Android notification channel name."
+  },
+  "tripNotificationRecording": "Wheelwise · Recording trip",
+  "@tripNotificationRecording": {
+    "description": "Recording notification title."
+  },
+  "tripNotificationProgress": "{distance} · {duration} · {vehicle}",
+  "@tripNotificationProgress": {
+    "description": "Recording notification body.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      },
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTrips": "Trips",
+  "@homeTrips": {
+    "description": "Home month summary and quick action label."
+  },
+  "homeTripSubtitle": "{date} · {distance}",
+  "@homeTripSubtitle": {
+    "description": "Second line of a recent trip.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLiveTripTitle": "Trip recording",
+  "@homeLiveTripTitle": {
+    "description": "Home live trip card heading."
   }
 }

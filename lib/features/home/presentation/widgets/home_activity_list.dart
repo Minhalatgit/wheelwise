@@ -4,9 +4,10 @@ import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../../../core/utils/l10n_extension.dart';
 import '../../../expenses/presentation/widgets/expense_labels.dart';
+import '../../../trips/presentation/widgets/trip_labels.dart';
 import '../../domain/entities/home_activity.dart';
 
-/// The latest fuel entries and expenses. Tapping one opens it.
+/// The latest fuel entries, expenses and trips. Tapping one opens it.
 class HomeActivityList extends StatelessWidget {
   const HomeActivityList({
     super.key,
@@ -66,6 +67,18 @@ class HomeActivityList extends StatelessWidget {
                 title: Text(expense.category.label(l10n)),
                 subtitle: Text(dateLabel(item.date)),
                 trailing: Text(l10n.amountRupees(expense.amount)),
+                onTap: () => onTap(item),
+              ),
+              TripActivity(:final trip) => ListTile(
+                key: ValueKey('trip-${trip.id}'),
+                leading: const Icon(Icons.route_outlined),
+                title: Text(tripTitle(trip, l10n)),
+                subtitle: Text(
+                  l10n.homeTripSubtitle(
+                    dateLabel(item.date),
+                    l10n.tripDistanceKm(trip.distanceKm),
+                  ),
+                ),
                 onTap: () => onTap(item),
               ),
             },

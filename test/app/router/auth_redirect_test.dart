@@ -25,12 +25,14 @@ import 'package:wheelwise/features/home/presentation/pages/home_page.dart';
 import 'package:wheelwise/features/notifications/presentation/bloc/notification_badge_bloc.dart';
 import 'package:wheelwise/features/theme/domain/entities/app_theme_mode.dart';
 import 'package:wheelwise/features/theme/presentation/bloc/theme_bloc.dart';
+import 'package:wheelwise/features/trips/presentation/bloc/trip_recording_bloc.dart';
 import 'package:wheelwise/l10n/gen/app_localizations.dart';
 
 import '../../helpers/mocks.dart';
 import '../../helpers/mocks/auth_mocks.dart';
 import '../../helpers/mocks/home_mocks.dart';
 import '../../helpers/mocks/notifications_mocks.dart';
+import '../../helpers/mocks/trips_mocks.dart';
 
 void main() {
   const user = AuthUser(id: 'u1', email: 'ali@example.com');
@@ -144,9 +146,14 @@ void main() {
     });
 
     Future<void> pumpRouter(WidgetTester tester) async {
+      final recordingBloc = MockTripRecordingBloc();
+      when(() => recordingBloc.state).thenReturn(const TripIdle());
       await tester.pumpWidget(
-        BlocProvider<ThemeBloc>.value(
-          value: themeBloc,
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ThemeBloc>.value(value: themeBloc),
+            BlocProvider<TripRecordingBloc>.value(value: recordingBloc),
+          ],
           child: MaterialApp.router(
             theme: AppTheme.light,
             localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -2,8 +2,9 @@ import 'package:equatable/equatable.dart';
 
 import '../../../expenses/domain/entities/expense.dart';
 import '../../../fuel/domain/entities/fuel_entry.dart';
+import '../../../trips/domain/entities/trip.dart';
 
-/// One row of Home's recent activity. Trips join in phase 2.
+/// One row of Home's recent activity.
 sealed class HomeActivity extends Equatable {
   const HomeActivity();
 
@@ -32,4 +33,16 @@ final class ExpenseActivity extends HomeActivity {
 
   @override
   List<Object?> get props => [expense];
+}
+
+final class TripActivity extends HomeActivity {
+  const TripActivity(this.trip);
+
+  final Trip trip;
+
+  @override
+  DateTime get date => trip.startedAt.toLocal();
+
+  @override
+  List<Object?> get props => [trip];
 }

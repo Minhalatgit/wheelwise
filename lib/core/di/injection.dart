@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -107,6 +110,38 @@ import '../../features/theme/domain/repositories/theme_repository.dart';
 import '../../features/theme/domain/usecases/get_theme_mode.dart';
 import '../../features/theme/domain/usecases/set_theme_mode.dart';
 import '../../features/theme/presentation/bloc/theme_bloc.dart';
+import '../../features/trips/data/datasources/android_recording_data_source.dart';
+import '../../features/trips/data/datasources/ios_recording_data_source.dart';
+import '../../features/trips/data/datasources/location_data_source.dart';
+import '../../features/trips/data/datasources/place_name_data_source.dart';
+import '../../features/trips/data/datasources/recording_service_data_source.dart';
+import '../../features/trips/data/datasources/trip_buffer_data_source.dart';
+import '../../features/trips/data/datasources/trip_recorder.dart';
+import '../../features/trips/data/datasources/trip_remote_data_source.dart';
+import '../../features/trips/data/repositories/place_name_repository_impl.dart';
+import '../../features/trips/data/repositories/trip_recorder_repository_impl.dart';
+import '../../features/trips/data/repositories/trip_repository_impl.dart';
+import '../../features/trips/domain/entities/trip_notification_texts.dart';
+import '../../features/trips/domain/repositories/place_name_repository.dart';
+import '../../features/trips/domain/repositories/trip_recorder_repository.dart';
+import '../../features/trips/domain/repositories/trip_repository.dart';
+import '../../features/trips/domain/usecases/delete_trip.dart';
+import '../../features/trips/domain/usecases/discard_trip.dart';
+import '../../features/trips/domain/usecases/end_trip.dart';
+import '../../features/trips/domain/usecases/get_location_access.dart';
+import '../../features/trips/domain/usecases/get_trip.dart';
+import '../../features/trips/domain/usecases/get_trip_history.dart';
+import '../../features/trips/domain/usecases/open_location_settings.dart';
+import '../../features/trips/domain/usecases/request_location_access.dart';
+import '../../features/trips/domain/usecases/resume_trip.dart';
+import '../../features/trips/domain/usecases/start_trip.dart';
+import '../../features/trips/domain/usecases/stop_trip_recording.dart';
+import '../../features/trips/domain/usecases/watch_active_trip.dart';
+import '../../features/trips/presentation/bloc/trip_detail_bloc.dart';
+import '../../features/trips/presentation/bloc/trip_history_bloc.dart';
+import '../../features/trips/presentation/bloc/trip_recording_bloc.dart';
+import '../../features/trips/presentation/bloc/trip_settings_bloc.dart';
+import '../../features/trips/presentation/widgets/localized_trip_notification_texts.dart';
 import '../../features/vehicles/data/datasources/vehicle_remote_data_source.dart';
 import '../../features/vehicles/data/repositories/vehicle_repository_impl.dart';
 import '../../features/vehicles/domain/repositories/vehicle_repository.dart';
@@ -119,6 +154,8 @@ import '../../features/vehicles/domain/usecases/watch_default_vehicle.dart';
 import '../../features/vehicles/domain/usecases/watch_vehicles.dart';
 import '../../features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
 import '../../features/vehicles/presentation/bloc/vehicles_bloc.dart';
+import '../../app/router/app_router.dart';
+import '../../app/trip_recording_task.dart';
 import '../media/data/datasources/image_picker_data_source.dart';
 import '../media/data/repositories/media_repository_impl.dart';
 import '../media/domain/repositories/media_repository.dart';
@@ -160,6 +197,7 @@ Future<void> configureDependencies({
   _initHome();
   _initHelp();
   _initAccount();
+  _initTrips();
 }
 
 void _initMedia() {
@@ -466,7 +504,7 @@ void _initHome() {
   getIt
     // Use cases
     ..registerLazySingleton(
-      () => GetHomeDashboard(getIt(), getIt(), getIt(), getIt()),
+      () => GetHomeDashboard(getIt(), getIt(), getIt(), getIt(), getIt()),
     )
     // Blocs
     ..registerFactory(
@@ -519,4 +557,102 @@ void _initAccount() {
     ..registerLazySingleton(() => DeleteAccount(getIt()))
     // Blocs
     ..registerFactory(() => DeleteAccountBloc(deleteAccount: getIt()));
+}
+
+/// Trip recording, history and settings.
+void _initTrips() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<TripRemoteDataSource>(
+      () => TripRemoteDataSourceImpl(getIt()),
+    )
+    ..registerLazySingleton<TripBufferDataSource>(
+      () => TripBufferDataSourceImpl(getApplicationSupportDirectory),
+    )
+    ..registerLazySingleton<LocationDataSource>(
+      () => LocationDataSourceImpl(GeolocatorPlatform.instance),
+    )
+    ..registerLazySingleton<PlaceNameDataSource>(
+      () => PlaceNameDataSourceImpl(Geocoding().placemarkFromCoordinates),
+    )
+    ..registerLazySingleton<TripNotificationTexts>(
+      () => LocalizedTripNotificationTexts(
+        () => PlatformDispatcher.instance.locale,
+      ),
+    )
+    ..registerLazySingleton<RecordingServiceDataSource>(
+      () => defaultTargetPlatform == TargetPlatform.iOS
+          ? IosRecordingDataSource(
+              TripRecorder(getIt(), getIt()),
+              getIt(),
+              getIt(),
+            )
+          : AndroidRecordingDataSource(
+              getIt(),
+              taskCallback: tripRecordingCallback,
+              openRoute: AppRoutes.liveTrip,
+            ),
+    )
+    // Repositories
+    ..registerLazySingleton<TripRepository>(() => TripRepositoryImpl(getIt()))
+    ..registerLazySingleton<PlaceNameRepository>(
+      () => PlaceNameRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton<TripRecorderRepository>(
+      () => TripRecorderRepositoryImpl(
+        getIt(),
+        getIt(),
+        getIt(),
+        currentUserId: () => getIt<SupabaseClient>().auth.currentUser?.id,
+      ),
+    )
+    // Use cases
+    ..registerLazySingleton(() => StartTrip(getIt(), getIt()))
+    ..registerLazySingleton(() => EndTrip(getIt(), getIt(), getIt()))
+    ..registerLazySingleton(() => ResumeTrip(getIt()))
+    ..registerLazySingleton(() => DiscardTrip(getIt()))
+    ..registerLazySingleton(() => StopTripRecording(getIt()))
+    ..registerLazySingleton(() => WatchActiveTrip(getIt()))
+    ..registerLazySingleton(() => GetLocationAccess(getIt()))
+    ..registerLazySingleton(() => RequestLocationAccess(getIt()))
+    ..registerLazySingleton(() => OpenLocationSettings(getIt()))
+    ..registerLazySingleton(() => GetTripHistory(getIt()))
+    ..registerLazySingleton(() => GetTrip(getIt()))
+    ..registerLazySingleton(() => DeleteTrip(getIt()))
+    // Blocs. TripRecordingBloc is app-wide, provided at the app root.
+    ..registerLazySingleton(
+      () => TripRecordingBloc(
+        watchActiveTrip: getIt(),
+        startTrip: getIt(),
+        endTrip: getIt(),
+        resumeTrip: getIt(),
+        discardTrip: getIt(),
+        stopTripRecording: getIt(),
+        getLocationAccess: getIt(),
+        requestLocationAccess: getIt(),
+        openLocationSettings: getIt(),
+      ),
+    )
+    ..registerFactory(
+      () => TripHistoryBloc(
+        watchDefaultVehicle: getIt(),
+        getTripHistory: getIt(),
+      ),
+    )
+    ..registerFactory(
+      () => TripDetailBloc(
+        getTrip: getIt(),
+        getVehicle: getIt(),
+        deleteTrip: getIt(),
+      ),
+    )
+    ..registerFactory(
+      () => TripSettingsBloc(
+        watchVehicles: getIt(),
+        setDefaultVehicle: getIt(),
+        getLocationAccess: getIt(),
+        requestLocationAccess: getIt(),
+        openLocationSettings: getIt(),
+      ),
+    );
 }

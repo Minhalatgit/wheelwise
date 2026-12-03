@@ -42,7 +42,15 @@ import '../../features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
 import '../../features/vehicles/presentation/bloc/vehicles_bloc.dart';
 import '../../features/vehicles/presentation/pages/vehicle_form_page.dart';
 import '../../features/vehicles/presentation/pages/vehicles_page.dart';
+import '../../features/trips/presentation/bloc/trip_detail_bloc.dart';
+import '../../features/trips/presentation/bloc/trip_history_bloc.dart';
+import '../../features/trips/presentation/bloc/trip_settings_bloc.dart';
+import '../../features/trips/presentation/pages/live_trip_page.dart';
+import '../../features/trips/presentation/pages/trip_detail_page.dart';
+import '../../features/trips/presentation/pages/trip_history_page.dart';
+import '../../features/trips/presentation/pages/trip_settings_page.dart';
 import '../config/app_info.dart';
+import '../config/env.dart';
 import 'app_shell.dart';
 import 'go_router_refresh_stream.dart';
 
@@ -56,7 +64,6 @@ abstract final class AppRoutes {
   static const String garage = '/garage';
   static const String profile = '/profile';
 
-  /// Phase 2; the tab stays hidden until trip tracking ships.
   static const String trips = '/trips';
 
   // Auth.
@@ -81,6 +88,9 @@ abstract final class AppRoutes {
   static const String faqs = '/faqs';
   static const String support = '/support';
   static const String deleteAccount = '/delete-account';
+  static const String liveTrip = '/trips/live';
+  static const String tripSettings = '/trips/settings';
+  static const String tripDetail = '/trips/:${AppRouteParams.id}';
 }
 
 /// Route names, for `context.goNamed(...)` / `context.pushNamed(...)`.
@@ -108,6 +118,9 @@ abstract final class AppRouteNames {
   static const String faqs = 'faqs';
   static const String support = 'support';
   static const String deleteAccount = 'deleteAccount';
+  static const String liveTrip = 'liveTrip';
+  static const String tripSettings = 'tripSettings';
+  static const String tripDetail = 'tripDetail';
 }
 
 /// Path and query parameter names.
@@ -177,6 +190,20 @@ abstract final class AppRouter {
             StatefulShellBranch(
               routes: [
                 GoRoute(
+                  path: AppRoutes.trips,
+                  name: AppRouteNames.trips,
+                  builder: (context, state) => BlocProvider(
+                    create: (_) =>
+                        getIt<TripHistoryBloc>()
+                          ..add(const TripHistoryRequested()),
+                    child: const TripHistoryPage(),
+                  ),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
                   path: AppRoutes.profile,
                   name: AppRouteNames.profile,
                   builder: (context, state) => MultiBlocProvider(
@@ -207,6 +234,7 @@ abstract final class AppRouter {
         ..._notificationRoutes(),
         ..._helpRoutes(),
         ..._accountRoutes(),
+        ..._tripRoutes(),
       ],
     );
   }
@@ -449,6 +477,35 @@ abstract final class AppRouter {
       builder: (context, state) => BlocProvider(
         create: (_) => getIt<DeleteAccountBloc>(),
         child: const DeleteAccountPage(),
+      ),
+    ),
+  ];
+
+  /// Live trip, trip settings, trip detail.
+  static List<RouteBase> _tripRoutes() => [
+    GoRoute(
+      path: AppRoutes.liveTrip,
+      name: AppRouteNames.liveTrip,
+      builder: (context, state) =>
+          LiveTripPage(isMapAvailable: Env.hasGoogleMapsKey),
+    ),
+    GoRoute(
+      path: AppRoutes.tripSettings,
+      name: AppRouteNames.tripSettings,
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<TripSettingsBloc>()..add(const TripSettingsRequested()),
+        child: const TripSettingsPage(),
+      ),
+    ),
+    // After the fixed paths, which it would otherwise match.
+    GoRoute(
+      path: AppRoutes.tripDetail,
+      name: AppRouteNames.tripDetail,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<TripDetailBloc>()
+          ..add(TripDetailRequested(state.pathParameters[AppRouteParams.id]!)),
+        child: TripDetailPage(isMapAvailable: Env.hasGoogleMapsKey),
       ),
     ),
   ];

@@ -24,6 +24,15 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 | 9 | **Support email domain** | "Email us" (`mailto:` via `url_launcher`), and the SMTP sender address (item 4). |
 | 10 | **Terms and Privacy Policy URLs** | Sign-up links, store listings (both stores require a privacy policy URL). |
 
+## Trip tracking (PLAN.md phase 2)
+
+| # | Item | Notes | Status |
+|---|---|---|---|
+| 23 | Google Maps keys (item 8b) | Enable "Maps SDK for Android" and "Maps SDK for iOS". Create keys restricted by package name and signing SHA-1 (Android) and by bundle ID (iOS), then set `GOOGLE_MAPS_API_KEY_ANDROID` and `GOOGLE_MAPS_API_KEY_IOS` in `.env.dev` / `.env.prod` and rebuild. Check the map on both platforms; it has only been seen as a placeholder. | ☐ |
+| 24 | Trip migration on hosted Supabase | `20261204100000_trip_saved_and_monthly_summary.sql` needs the `pg_cron` extension. After `supabase db push`, check that the `wheelwise-monthly-summary` job exists (`select * from cron.job;`). | ☐ |
+| 25 | Store declarations for location | Play Console: declare the location foreground service (usually with a demo video). App Store review notes: explain the `location` background mode. The app asks for "While using" location only. | ☐ |
+| 26 | Test trips on real devices | Locked screen, background, swiped away, force-quit, permission refusals, distance against the odometer, battery use. Full list in `docs/decisions/trips.md`. | ☐ |
+
 ## Features that must ship before launch
 
 | # | Item | Notes |
@@ -39,7 +48,7 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 | 14 | Android release signing | Upload keystore, kept out of the repo; Play App Signing on. | ☐ |
 | 15 | iOS signing | Apple Developer account, distribution certificate and profiles for the prod bundle ID. | ☐ |
 | 16 | Privacy declarations | App Store privacy labels and Play Data safety (email, name, phone, city, photos, location in phase 2). | ☐ |
-| 17 | Permission texts | Review camera / photo library (and phase 2 location) usage texts in `Info.plist` and Android. | ☐ |
+| 17 | Permission texts | Review camera / photo library and location usage texts in `Info.plist` and Android. | ☐ |
 | 18 | Phase 3 push | APNs key and Firebase service account in Supabase secrets (PLAN.md section 8). | ☐ |
 | 19 | Final check | Prod flavor on real iOS and Android devices, light and dark, sign-up → verify → reset password with real emails. | ☐ |
 

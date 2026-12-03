@@ -118,6 +118,11 @@ class ProfilePage extends StatelessWidget {
                   ),
                   const NotificationMenuTile(),
                   ProfileMenuTile(
+                    icon: Icons.route_outlined,
+                    label: l10n.tripSettingsTitle,
+                    onTap: () => context.pushNamed(AppRouteNames.tripSettings),
+                  ),
+                  ProfileMenuTile(
                     icon: Icons.contrast_rounded,
                     label: l10n.profileAppearance,
                     value: appThemeModeLabel(themeMode, l10n),

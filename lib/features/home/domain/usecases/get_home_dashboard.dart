@@ -13,14 +13,16 @@ import '../../../fuel/domain/repositories/fuel_repository.dart';
 import '../../../fuel/domain/usecases/calculate_fuel_average.dart';
 import '../../../oil_change/domain/entities/oil_change_overview.dart';
 import '../../../oil_change/domain/repositories/oil_change_repository.dart';
+import '../../../trips/domain/entities/trip.dart';
+import '../../../trips/domain/repositories/trip_repository.dart';
 import '../../../vehicles/domain/entities/vehicle.dart';
 import '../entities/home_activity.dart';
 import '../entities/home_dashboard.dart';
 import '../entities/oil_change_due.dart';
 
 /// Home's figures for one vehicle: this month's spend, litres, distance and
-/// fuel average, a due oil change, and the latest fuel entries and expenses
-/// of this month and the one before.
+/// fuel average and trips, a due oil change, and the latest fuel entries,
+/// expenses and trips of this month and the one before.
 class GetHomeDashboard
     implements UseCase<HomeDashboard, GetHomeDashboardParams> {
   const GetHomeDashboard(
@@ -28,6 +30,7 @@ class GetHomeDashboard
     this._expenseRepository,
     this._oilChangeRepository,
     this._calculateFuelAverage,
+    this._tripRepository,
   );
 
   static const int recentLimit = 5;
@@ -36,6 +39,7 @@ class GetHomeDashboard
   final ExpenseRepository _expenseRepository;
   final OilChangeRepository _oilChangeRepository;
   final CalculateFuelAverage _calculateFuelAverage;
+  final TripRepository _tripRepository;
 
   @override
   Future<Result<HomeDashboard>> call(GetHomeDashboardParams params) async {
@@ -57,15 +61,22 @@ class GetHomeDashboard
     );
     final oilRequest = _oilChangeRepository.getOverview(vehicle.id);
 
+    final tripsRequest = _tripRepository.getTrips(
+      vehicle.id,
+      since: previousMonth,
+    );
+
     final fuelResult = await fuelRequest;
     final expensesResult = await expensesRequest;
     final previousResult = await previousRequest;
     final oilResult = await oilRequest;
+    final tripsResult = await tripsRequest;
 
     final List<FuelEntry> fuel;
     final List<Expense> expenses;
     final List<Expense> previousExpenses;
     final OilChangeOverview oil;
+    final List<Trip> trips;
     switch (fuelResult) {
       case Err(:final failure):
         return Err(failure);
@@ -90,6 +101,12 @@ class GetHomeDashboard
       case Success(:final data):
         oil = data;
     }
+    switch (tripsResult) {
+      case Err(:final failure):
+        return Err(failure);
+      case Success(:final data):
+        trips = data;
+    }
 
     final average = await _calculateFuelAverage(
       CalculateFuelAverageParams(entries: fuel, month: month),
@@ -109,10 +126,21 @@ class GetHomeDashboard
     final fuelSpent = monthFuel.fold(0.0, (sum, e) => sum + e.totalAmount);
     final expenseSpent = ExpenseMonthSummary.fromEntries(month, expenses).total;
 
+    final monthTrips = [
+      for (final t in trips)
+        if (!t.startedAt.toLocal().isBefore(month)) t,
+    ];
+    // TODO(decision): the month's distance stays odometer based, because it
+    // includes drives that weren't recorded; trips only fill in without it.
+    final tripDistanceKm = monthTrips.isEmpty
+        ? null
+        : (monthTrips.fold(0, (sum, t) => sum + t.distanceM) / 1000).round();
+
     final recent = <HomeActivity>[
       for (final e in fuel)
         if (!e.date.isBefore(previousMonth)) FuelActivity(e),
       for (final e in [...expenses, ...previousExpenses]) ExpenseActivity(e),
+      for (final t in trips) TripActivity(t),
     ]..sort((a, b) => b.date.compareTo(a.date));
 
     return Success(
@@ -120,12 +148,16 @@ class GetHomeDashboard
         month: month,
         totalSpent: fuelSpent + expenseSpent,
         fuelLitres: monthFuel.fold(0.0, (sum, e) => sum + e.litres),
-        distanceKm: _distance(month, [
-          for (final e in fuel) (e.date, e.odometerKm),
-          for (final e in [...expenses, ...previousExpenses])
-            if (e.odometerKm case final km?) (e.date, km),
-          for (final change in oil.history) (change.date, change.odometerKm),
-        ]),
+        distanceKm:
+            _distance(month, [
+              for (final e in fuel) (e.date, e.odometerKm),
+              for (final e in [...expenses, ...previousExpenses])
+                if (e.odometerKm case final km?) (e.date, km),
+              for (final change in oil.history)
+                (change.date, change.odometerKm),
+            ]) ??
+            tripDistanceKm,
+        tripCount: monthTrips.length,
         averageKmPerLitre: averageKmPerLitre,
         oilChangeDue: _oilChangeDue(oil, vehicle, params.today),
         recent: recent.take(recentLimit).toList(),

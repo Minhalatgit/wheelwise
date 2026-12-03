@@ -11,6 +11,7 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../domain/entities/app_notification.dart';
+import '../../domain/entities/notification_details.dart';
 import '../../domain/entities/notification_type.dart';
 import '../bloc/notifications_bloc.dart';
 import '../widgets/notification_text.dart';
@@ -32,9 +33,14 @@ class NotificationsPage extends StatelessWidget {
         context.pushNamed(AppRouteNames.fuelLog);
       case NotificationType.monthlySummary:
         context.pushNamed(AppRouteNames.expenses);
-      case NotificationType.welcome ||
-          NotificationType.tripSaved ||
-          NotificationType.unknown:
+      case NotificationType.tripSaved:
+        if (notification.details case TripSavedDetails(:final tripId?)) {
+          context.pushNamed(
+            AppRouteNames.tripDetail,
+            pathParameters: {AppRouteParams.id: tripId},
+          );
+        }
+      case NotificationType.welcome || NotificationType.unknown:
         break;
     }
   }

@@ -10,6 +10,7 @@ final class HomeDashboard extends Equatable {
     required this.totalSpent,
     required this.fuelLitres,
     required this.recent,
+    this.tripCount = 0,
     this.distanceKm,
     this.averageKmPerLitre,
     this.oilChangeDue,
@@ -22,10 +23,13 @@ final class HomeDashboard extends Equatable {
   final double totalSpent;
   final double fuelLitres;
 
-  /// Km driven this month by the logged odometer readings; `null` when there
-  /// are not enough readings.
+  /// Km driven this month by the logged odometer readings, else the recorded
+  /// trips; `null` when neither tells.
   final int? distanceKm;
   final double? averageKmPerLitre;
+
+  /// Trips started this month.
+  final int tripCount;
 
   /// `null` while no oil change is due.
   final OilChangeDue? oilChangeDue;
@@ -42,5 +46,6 @@ final class HomeDashboard extends Equatable {
     averageKmPerLitre,
     oilChangeDue,
     recent,
+    tripCount,
   ];
 }

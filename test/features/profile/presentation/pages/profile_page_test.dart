@@ -181,9 +181,8 @@ void main() {
   testWidgets('hides features that are not in v1', (tester) async {
     await pumpPage(tester);
 
-    for (final label in ['Trip tracking', 'Chat with assistant']) {
-      expect(find.text(label), findsNothing, reason: label);
-    }
+    expect(find.text('Chat with assistant'), findsNothing);
+    expect(find.text('Trip tracking'), findsOneWidget);
   });
 
   testWidgets('shows the photo when there is a signed URL', (tester) async {

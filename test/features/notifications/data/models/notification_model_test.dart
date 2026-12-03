@@ -97,4 +97,18 @@ void main() {
       NotificationType.unknown,
     );
   });
+
+  test('a saved trip carries its id', () {
+    final notification = NotificationModel.fromJson(const {
+      'id': 'n1',
+      'type': 'trip_saved',
+      'payload': {'trip_id': 't1', 'distance_m': 12400},
+      'created_at': '2026-12-03T04:00:00Z',
+    }).toEntity();
+
+    expect(
+      notification.details,
+      const TripSavedDetails(distanceKm: 12.4, tripId: 't1'),
+    );
+  });
 }

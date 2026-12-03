@@ -56,6 +56,12 @@ enum ValidationReason {
   /// A reading is lower than the vehicle's last odometer reading. The
   /// failure's `limit` is that last reading in km.
   odometerBelowPrevious,
+
+  /// A trip was started without any vehicle.
+  noVehicle,
+
+  /// The recording covers too little distance to be saved as a trip.
+  tripTooShort,
 }
 
 /// Input failed a business rule checked in a use case.

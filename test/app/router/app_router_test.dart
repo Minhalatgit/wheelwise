@@ -26,6 +26,14 @@ import 'package:wheelwise/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:wheelwise/features/profile/presentation/pages/profile_page.dart';
 import 'package:wheelwise/features/theme/domain/entities/app_theme_mode.dart';
 import 'package:wheelwise/features/theme/presentation/bloc/theme_bloc.dart';
+import 'package:wheelwise/features/trips/presentation/bloc/trip_detail_bloc.dart';
+import 'package:wheelwise/features/trips/presentation/bloc/trip_history_bloc.dart';
+import 'package:wheelwise/features/trips/presentation/bloc/trip_recording_bloc.dart';
+import 'package:wheelwise/features/trips/presentation/bloc/trip_settings_bloc.dart';
+import 'package:wheelwise/features/trips/presentation/pages/live_trip_page.dart';
+import 'package:wheelwise/features/trips/presentation/pages/trip_detail_page.dart';
+import 'package:wheelwise/features/trips/presentation/pages/trip_history_page.dart';
+import 'package:wheelwise/features/trips/presentation/pages/trip_settings_page.dart';
 import 'package:wheelwise/features/vehicles/presentation/bloc/vehicles_bloc.dart';
 import 'package:wheelwise/features/vehicles/presentation/pages/vehicles_page.dart';
 import 'package:wheelwise/l10n/gen/app_localizations.dart';
@@ -39,6 +47,7 @@ import '../../helpers/mocks/home_mocks.dart';
 import '../../helpers/mocks/notifications_mocks.dart';
 import '../../helpers/mocks/oil_change_mocks.dart';
 import '../../helpers/mocks/profile_mocks.dart';
+import '../../helpers/mocks/trips_mocks.dart';
 import '../../helpers/mocks/vehicles_mocks.dart';
 
 void main() {
@@ -46,6 +55,8 @@ void main() {
   late MockAuthBloc authBloc;
   late MockProfileBloc profileBloc;
   late GoRouter router;
+  late MockTripRecordingBloc recordingBloc;
+  final detailBlocs = <MockTripDetailBloc>[];
 
   const user = AuthUser(id: 'u1', email: 'ali@example.com');
 
@@ -76,6 +87,26 @@ void main() {
       return bloc;
     });
     router = AppRouter.create(authBloc: authBloc);
+    recordingBloc = MockTripRecordingBloc();
+    when(() => recordingBloc.state).thenReturn(const TripIdle());
+    detailBlocs.clear();
+    getIt
+      ..registerFactory<TripHistoryBloc>(() {
+        final bloc = MockTripHistoryBloc();
+        when(() => bloc.state).thenReturn(const TripHistoryNoVehicle());
+        return bloc;
+      })
+      ..registerFactory<TripSettingsBloc>(() {
+        final bloc = MockTripSettingsBloc();
+        when(() => bloc.state).thenReturn(const TripSettingsLoadInProgress());
+        return bloc;
+      })
+      ..registerFactory<TripDetailBloc>(() {
+        final bloc = MockTripDetailBloc();
+        when(() => bloc.state).thenReturn(const TripDetailLoadInProgress());
+        detailBlocs.add(bloc);
+        return bloc;
+      });
     // The Garage tab's route builder resolves its Bloc from get_it.
     getIt.registerFactory<VehiclesBloc>(() {
       final bloc = MockVehiclesBloc();
@@ -95,6 +126,7 @@ void main() {
         providers: [
           BlocProvider<ThemeBloc>.value(value: themeBloc),
           BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<TripRecordingBloc>.value(value: recordingBloc),
         ],
         child: MaterialApp.router(
           theme: theme ?? AppTheme.light,
@@ -110,12 +142,12 @@ void main() {
     ('light', AppTheme.light),
     ('dark', AppTheme.dark),
   ]) {
-    testWidgets('starts on Home with three tabs ($name)', (tester) async {
+    testWidgets('starts on Home with four tabs ($name)', (tester) async {
       await pumpRouter(tester, theme: theme);
       await tester.pumpAndSettle();
 
       expect(find.byType(HomePage), findsOneWidget);
-      expect(find.byType(NavigationDestination), findsNWidgets(3));
+      expect(find.byType(NavigationDestination), findsNWidgets(4));
       expect(tester.takeException(), isNull);
     });
   }
@@ -215,11 +247,38 @@ void main() {
     verify(() => bloc.add(const NotificationsRequested())).called(1);
   });
 
+  testWidgets('opens the Trips tab and the trip screens', (tester) async {
+    await pumpRouter(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.route_outlined).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(TripHistoryPage), findsOneWidget);
+
+    router.push(AppRoutes.liveTrip);
+    await tester.pumpAndSettle();
+    expect(find.byType(LiveTripPage), findsOneWidget);
+
+    router.push(AppRoutes.tripSettings);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(TripSettingsPage), findsOneWidget);
+    expect(detailBlocs, isEmpty);
+
+    router.push('/trips/t1');
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(TripDetailPage), findsOneWidget);
+    verify(() => detailBlocs.single.add(const TripDetailRequested('t1')))
+        .called(1);
+  });
+
   test('route paths with an id use the shared parameter name', () {
     for (final path in [
       AppRoutes.vehicleEdit,
       AppRoutes.fuelEdit,
       AppRoutes.expenseEdit,
+      AppRoutes.tripDetail,
     ]) {
       expect(path, contains(':${AppRouteParams.id}'));
     }

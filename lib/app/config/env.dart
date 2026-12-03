@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'flavor.dart';
@@ -31,6 +32,20 @@ abstract final class Env {
   static String get supabaseUrl => _value(_supabaseUrlKey);
   static String get supabasePublishableKey =>
       _value(_supabasePublishableKeyKey);
+
+  static const _mapsKeyAndroid = 'GOOGLE_MAPS_API_KEY_ANDROID';
+  static const _mapsKeyIos = 'GOOGLE_MAPS_API_KEY_IOS';
+
+  /// Whether this platform has a Google Maps key (optional). The native side
+  /// reads the same entry from the env file: `android/app/build.gradle.kts`
+  /// and `ios/Runner/AppDelegate.swift`.
+  static bool get hasGoogleMapsKey =>
+      dotenv.isInitialized &&
+      switch (defaultTargetPlatform) {
+        TargetPlatform.android => _value(_mapsKeyAndroid).isNotEmpty,
+        TargetPlatform.iOS => _value(_mapsKeyIos).isNotEmpty,
+        _ => false,
+      };
 
   static String _value(String key) => dotenv.env[key]?.trim() ?? '';
 }
