@@ -10,6 +10,7 @@ import 'package:wheelwise/core/error/failures.dart';
 import 'package:wheelwise/core/widgets/error_view.dart';
 import 'package:wheelwise/features/auth/domain/entities/auth_user.dart';
 import 'package:wheelwise/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:wheelwise/features/notifications/presentation/bloc/notification_badge_bloc.dart';
 import 'package:wheelwise/features/profile/domain/entities/profile.dart';
 import 'package:wheelwise/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:wheelwise/features/profile/presentation/pages/profile_page.dart';
@@ -21,12 +22,14 @@ import 'package:wheelwise/l10n/gen/app_localizations.dart';
 
 import '../../../../helpers/mocks.dart';
 import '../../../../helpers/mocks/auth_mocks.dart';
+import '../../../../helpers/mocks/notifications_mocks.dart';
 import '../../../../helpers/mocks/profile_mocks.dart';
 
 void main() {
   late MockProfileBloc profileBloc;
   late MockAuthBloc authBloc;
   late MockThemeBloc themeBloc;
+  late MockNotificationBadgeBloc badgeBloc;
 
   const user = AuthUser(id: 'u1', email: 'ali.khan@example.com');
   const profile = Profile(
@@ -42,6 +45,8 @@ void main() {
   });
 
   setUp(() {
+    badgeBloc = MockNotificationBadgeBloc();
+    when(() => badgeBloc.state).thenReturn(const NotificationBadgeInitial());
     profileBloc = MockProfileBloc();
     when(() => profileBloc.state).thenReturn(const ProfileLoadSuccess(profile));
     authBloc = MockAuthBloc();
@@ -65,8 +70,11 @@ void main() {
       routes: [
         GoRoute(
           path: AppRoutes.profile,
-          builder: (_, _) => BlocProvider<ProfileBloc>.value(
-            value: profileBloc,
+          builder: (_, _) => MultiBlocProvider(
+            providers: [
+              BlocProvider<ProfileBloc>.value(value: profileBloc),
+              BlocProvider<NotificationBadgeBloc>.value(value: badgeBloc),
+            ],
             child: const ProfilePage(appVersion: '1.2.3'),
           ),
         ),
@@ -122,6 +130,9 @@ void main() {
 
   Future<void> tapRow(WidgetTester tester, String label) async {
     await tester.scrollUntilVisible(find.text(label), 100);
+    // Fully on screen, not just peeking in at the bottom edge.
+    await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(label));
     await tester.pumpAndSettle();
   }
@@ -139,6 +150,7 @@ void main() {
       expect(find.text('AK'), findsOneWidget);
       for (final label in [
         'Edit profile',
+        'Notifications',
         'Appearance',
         'System',
         'FAQs',
@@ -169,11 +181,7 @@ void main() {
   testWidgets('hides features that are not in v1', (tester) async {
     await pumpPage(tester);
 
-    for (final label in [
-      'Notifications',
-      'Trip tracking',
-      'Chat with assistant',
-    ]) {
+    for (final label in ['Trip tracking', 'Chat with assistant']) {
       expect(find.text(label), findsNothing, reason: label);
     }
   });

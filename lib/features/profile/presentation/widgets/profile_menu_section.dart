@@ -54,6 +54,7 @@ class ProfileMenuTile extends StatelessWidget {
     required this.onTap,
     this.value,
     this.destructive = false,
+    this.badgeCount = 0,
   });
 
   final IconData icon;
@@ -63,6 +64,9 @@ class ProfileMenuTile extends StatelessWidget {
   /// The current setting, shown before the chevron (e.g. "System").
   final String? value;
   final bool destructive;
+
+  /// An unread count shown before the chevron; hidden when zero.
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +88,12 @@ class ProfileMenuTile extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
+            ),
+          if (badgeCount > 0)
+            Badge.count(
+              count: badgeCount,
+              backgroundColor: theme.colorScheme.secondary,
+              textColor: theme.colorScheme.onSecondary,
             ),
           Icon(
             Icons.chevron_right_rounded,

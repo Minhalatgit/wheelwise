@@ -57,6 +57,15 @@ import '../../features/help/domain/usecases/search_faqs.dart';
 import '../../features/help/domain/usecases/submit_support_ticket.dart';
 import '../../features/help/presentation/bloc/faqs_bloc.dart';
 import '../../features/help/presentation/bloc/support_form_bloc.dart';
+import '../../features/notifications/data/datasources/notification_remote_data_source.dart';
+import '../../features/notifications/data/repositories/notification_repository_impl.dart';
+import '../../features/notifications/domain/repositories/notification_repository.dart';
+import '../../features/notifications/domain/usecases/get_notifications.dart';
+import '../../features/notifications/domain/usecases/get_unread_notification_count.dart';
+import '../../features/notifications/domain/usecases/mark_all_notifications_read.dart';
+import '../../features/notifications/domain/usecases/mark_notification_read.dart';
+import '../../features/notifications/presentation/bloc/notification_badge_bloc.dart';
+import '../../features/notifications/presentation/bloc/notifications_bloc.dart';
 import '../../features/profile/data/datasources/profile_remote_data_source.dart';
 import '../../features/profile/data/repositories/profile_repository_impl.dart';
 import '../../features/profile/domain/repositories/profile_repository.dart';
@@ -324,7 +333,33 @@ void _initExpenses() {
 void _initOilChange() {}
 
 /// Notifications inbox.
-void _initNotifications() {}
+void _initNotifications() {
+  getIt
+    // Data sources
+    ..registerLazySingleton<NotificationRemoteDataSource>(
+      () => NotificationRemoteDataSourceImpl(getIt()),
+    )
+    // Repositories
+    ..registerLazySingleton<NotificationRepository>(
+      () => NotificationRepositoryImpl(getIt()),
+    )
+    // Use cases
+    ..registerLazySingleton(() => GetNotifications(getIt()))
+    ..registerLazySingleton(() => GetUnreadNotificationCount(getIt()))
+    ..registerLazySingleton(() => MarkNotificationRead(getIt()))
+    ..registerLazySingleton(() => MarkAllNotificationsRead(getIt()))
+    // Blocs
+    ..registerFactory(
+      () => NotificationsBloc(
+        getNotifications: getIt(),
+        markNotificationRead: getIt(),
+        markAllNotificationsRead: getIt(),
+      ),
+    )
+    ..registerFactory(
+      () => NotificationBadgeBloc(getUnreadNotificationCount: getIt()),
+    );
+}
 
 /// Home dashboard.
 void _initHome() {}
