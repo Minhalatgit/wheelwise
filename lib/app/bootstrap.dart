@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection.dart';
+import '../features/auth/presentation/bloc/auth_bloc.dart';
 import 'app.dart';
 import 'app_bloc_observer.dart';
 import 'config/env.dart';
@@ -22,5 +23,12 @@ Future<void> bootstrap(Flavor flavor) async {
     supabasePublishableKey: Env.supabasePublishableKey,
   );
 
-  runApp(App(flavor: flavor, router: AppRouter.create()));
+  final authBloc = getIt<AuthBloc>()..add(const AuthSubscriptionRequested());
+  runApp(
+    App(
+      flavor: flavor,
+      router: AppRouter.create(authBloc: authBloc),
+      authBloc: authBloc,
+    ),
+  );
 }

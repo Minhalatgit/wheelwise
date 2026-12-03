@@ -11,17 +11,21 @@ const _rlsViolationCode = '42501';
 /// PostgREST error for `.single()` when no row matched.
 const _noRowsCode = 'PGRST116';
 
+/// HTTP status for rate limits (e.g. too many auth emails).
+const _tooManyRequestsStatus = '429';
+
 /// Runs a Supabase call and rethrows Supabase's exceptions as the app's own
 /// [AppException]s. Every remote data source method wraps its call in this.
 ///
 /// | Caught | Thrown |
 /// |---|---|
 /// | network failures, [AuthRetryableFetchException] | [NetworkException] |
+/// | [AuthException] 429 (rate limit) | [RateLimitException] |
 /// | any other [AuthException] | [AuthenticationException] |
 /// | [PostgrestException] `42501` (RLS) | [PermissionException] |
 /// | [PostgrestException] `PGRST116` (no row) | [NotFoundException] |
 /// | other [PostgrestException] | [ServerException] |
-/// | [StorageException] 401/403, 404, other | [PermissionException], [NotFoundException], [ServerException] |
+/// | [StorageException] 401/403, 404, 429, other | [PermissionException], [NotFoundException], [RateLimitException], [ServerException] |
 ///
 /// Anything else is rethrown unchanged; the repository guard turns it into
 /// an `UnexpectedFailure`.
@@ -31,7 +35,9 @@ Future<T> guardSupabase<T>(Future<T> Function() call) async {
   } on AuthRetryableFetchException catch (e) {
     throw NetworkException(e.message);
   } on AuthException catch (e) {
-    throw AuthenticationException(e.message);
+    throw e.statusCode == _tooManyRequestsStatus
+        ? RateLimitException(e.message)
+        : AuthenticationException(e.message);
   } on PostgrestException catch (e) {
     throw switch (e.code) {
       _rlsViolationCode => PermissionException(e.message),
@@ -42,6 +48,7 @@ Future<T> guardSupabase<T>(Future<T> Function() call) async {
     throw switch (e.statusCode) {
       '401' || '403' => PermissionException(e.message),
       '404' => NotFoundException(e.message),
+      _tooManyRequestsStatus => RateLimitException(e.message),
       _ => ServerException(e.message),
     };
   } on SocketException catch (e) {

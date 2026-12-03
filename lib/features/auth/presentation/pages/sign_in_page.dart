@@ -1,0 +1,171 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../app/router/app_router.dart';
+import '../../../../app/theme/theme_extensions.dart';
+import '../../../../core/utils/l10n_extension.dart';
+import '../../../../core/utils/snackbar.dart';
+import '../../../../core/widgets/submit_button.dart';
+import '../bloc/sign_in_bloc.dart';
+import '../widgets/auth_failure_message.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/email_field.dart';
+import '../widgets/password_field.dart';
+
+/// Sign in with email and password. A successful sign-in is picked up by the
+/// router's redirect, which opens Home.
+class SignInPage extends StatefulWidget {
+  const SignInPage({super.key});
+
+  @override
+  State<SignInPage> createState() => _SignInPageState();
+}
+
+class _SignInPageState extends State<SignInPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    context.read<SignInBloc>().add(
+      SignInSubmitted(email: _email.text, password: _password.text),
+    );
+  }
+
+  /// Opened with `go`, not `push`: the router's redirect only sees the
+  /// bottom route, and Forgot password must stay open after the reset code
+  /// signs the user in.
+  void _openForgotPassword() {
+    final email = _email.text.trim();
+    context.goNamed(
+      AppRouteNames.forgotPassword,
+      queryParameters: {if (email.isNotEmpty) AppRouteParams.email: email},
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+
+    return BlocListener<SignInBloc, SignInState>(
+      listener: (context, state) {
+        switch (state) {
+          case SignInEmailNotConfirmed(:final email):
+            context.pushNamed(
+              AppRouteNames.verifyEmail,
+              queryParameters: {AppRouteParams.email: email},
+            );
+          case SignInSubmitFailure(:final failure):
+            context.showAppSnackBar(
+              failure.authMessage(l10n, rejected: l10n.authSignInRejected),
+            );
+          case SignInInitial() ||
+              SignInSubmitInProgress() ||
+              SignInSubmitSuccess():
+            break;
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(spacing.lg),
+            child: Form(
+              key: _formKey,
+              child: AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: spacing.xl),
+                    AuthHeader(
+                      title: l10n.appTitle,
+                      message: l10n.authSignInSubtitle,
+                    ),
+                    EmailField(controller: _email),
+                    SizedBox(height: spacing.md),
+                    PasswordField(
+                      controller: _password,
+                      onFieldSubmitted: (_) => _submit(),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        onPressed: _openForgotPassword,
+                        child: Text(l10n.authForgotPasswordLink),
+                      ),
+                    ),
+                    SizedBox(height: spacing.sm),
+                    BlocSelector<SignInBloc, SignInState, bool>(
+                      selector: (state) => state is SignInSubmitInProgress,
+                      builder: (context, busy) => SubmitButton(
+                        label: l10n.authSignInButton,
+                        isLoading: busy,
+                        onPressed: _submit,
+                      ),
+                    ),
+                    SizedBox(height: spacing.lg),
+                    const _OrDivider(),
+                    SizedBox(height: spacing.lg),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.account_circle_outlined),
+                      label: Text(l10n.authContinueWithGoogle),
+                      // Needs the bundle ID and OAuth client IDs (PLAN.md).
+                      onPressed: () =>
+                          context.showAppSnackBar(l10n.commonComingSoon),
+                    ),
+                    SizedBox(height: spacing.lg),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(l10n.authNoAccountPrompt),
+                        TextButton(
+                          onPressed: () =>
+                              context.pushNamed(AppRouteNames.signUp),
+                          child: Text(l10n.authCreateAccountLink),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.spacing.md),
+          child: Text(
+            context.l10n.authOrDivider,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        const Expanded(child: Divider()),
+      ],
+    );
+  }
+}

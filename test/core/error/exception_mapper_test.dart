@@ -10,6 +10,7 @@ void main() {
       const NetworkException('b'): const NetworkFailure('b'),
       const AuthenticationException('c'): const AuthenticationFailure('c'),
       const NotFoundException('d'): const NotFoundFailure('d'),
+      const RateLimitException('r'): const RateLimitFailure('r'),
       const PermissionException('e'): const PermissionFailure('e'),
       const CacheException('f'): const CacheFailure('f'),
     };
