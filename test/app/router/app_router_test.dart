@@ -8,6 +8,10 @@ import 'package:wheelwise/app/theme/app_theme.dart';
 import 'package:wheelwise/core/di/injection.dart';
 import 'package:wheelwise/features/auth/domain/entities/auth_user.dart';
 import 'package:wheelwise/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:wheelwise/features/fuel/presentation/bloc/fuel_form_bloc.dart';
+import 'package:wheelwise/features/fuel/presentation/bloc/fuel_log_bloc.dart';
+import 'package:wheelwise/features/fuel/presentation/pages/fuel_form_page.dart';
+import 'package:wheelwise/features/fuel/presentation/pages/fuel_log_page.dart';
 import 'package:wheelwise/features/home/presentation/pages/home_page.dart';
 import 'package:wheelwise/features/profile/domain/entities/profile.dart';
 import 'package:wheelwise/features/profile/presentation/bloc/profile_bloc.dart';
@@ -20,6 +24,7 @@ import 'package:wheelwise/l10n/gen/app_localizations.dart';
 
 import '../../helpers/mocks.dart';
 import '../../helpers/mocks/auth_mocks.dart';
+import '../../helpers/mocks/fuel_mocks.dart';
 import '../../helpers/mocks/profile_mocks.dart';
 import '../../helpers/mocks/vehicles_mocks.dart';
 
@@ -108,6 +113,40 @@ void main() {
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.byType(HomePage), findsOneWidget);
+  });
+
+  testWidgets('opens the fuel log from Home, and the fuel forms', (
+    tester,
+  ) async {
+    final formEvents = <MockFuelFormBloc>[];
+    getIt
+      ..registerFactory<FuelLogBloc>(() {
+        final bloc = MockFuelLogBloc();
+        when(() => bloc.state).thenReturn(FuelLogNoVehicle(DateTime(2026, 12)));
+        return bloc;
+      })
+      ..registerFactory<FuelFormBloc>(() {
+        final bloc = MockFuelFormBloc();
+        when(() => bloc.state).thenReturn(const FuelFormNoVehicle());
+        formEvents.add(bloc);
+        return bloc;
+      });
+    await pumpRouter(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Fuel log'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FuelLogPage), findsOneWidget);
+
+    router.push(AppRoutes.fuelNew);
+    await tester.pumpAndSettle();
+    expect(find.byType(FuelFormPage), findsOneWidget);
+    verify(() => formEvents.last.add(const FuelFormStarted())).called(1);
+
+    router.push('/fuel/f1/edit');
+    await tester.pumpAndSettle();
+    verify(() => formEvents.last.add(const FuelFormStarted(entryId: 'f1')))
+        .called(1);
   });
 
   test('route paths with an id use the shared parameter name', () {

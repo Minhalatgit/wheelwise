@@ -34,6 +34,7 @@ void main() {
 
       expect(find.text('Wheelwise'), findsOneWidget);
       expect(find.byType(ThemeModeSelector), findsOneWidget);
+      expect(find.text('Fuel log'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

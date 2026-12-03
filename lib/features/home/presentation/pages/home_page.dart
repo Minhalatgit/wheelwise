@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/router/app_router.dart';
 import '../../../../core/utils/failure_message.dart';
 import '../../../../core/utils/l10n_extension.dart';
 import '../../../theme/presentation/bloc/theme_bloc.dart';
@@ -41,6 +43,14 @@ class HomePage extends StatelessWidget {
                 Text(l10n.themeModeLabel, style: textTheme.titleMedium),
                 const SizedBox(height: 12),
                 const ThemeModeSelector(),
+                const SizedBox(height: 32),
+                // TODO(decision): temporary way into the Fuel log until the
+                // dashboard (PLAN.md step 7) replaces this placeholder.
+                OutlinedButton.icon(
+                  onPressed: () => context.pushNamed(AppRouteNames.fuelLog),
+                  icon: const Icon(Icons.local_gas_station_outlined),
+                  label: Text(l10n.fuelLogTitle),
+                ),
               ],
             ),
           ),

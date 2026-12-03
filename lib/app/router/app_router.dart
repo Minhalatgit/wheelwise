@@ -13,6 +13,10 @@ import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/sign_in_page.dart';
 import '../../features/auth/presentation/pages/sign_up_page.dart';
 import '../../features/auth/presentation/pages/verify_email_page.dart';
+import '../../features/fuel/presentation/bloc/fuel_form_bloc.dart';
+import '../../features/fuel/presentation/bloc/fuel_log_bloc.dart';
+import '../../features/fuel/presentation/pages/fuel_form_page.dart';
+import '../../features/fuel/presentation/pages/fuel_log_page.dart';
 import '../../features/help/presentation/bloc/faqs_bloc.dart';
 import '../../features/help/presentation/bloc/support_form_bloc.dart';
 import '../../features/help/presentation/pages/faqs_page.dart';
@@ -285,7 +289,35 @@ abstract final class AppRouter {
   ];
 
   /// Fuel log, add / edit fuel.
-  static List<RouteBase> _fuelRoutes() => const [];
+  static List<RouteBase> _fuelRoutes() => [
+    GoRoute(
+      path: AppRoutes.fuelLog,
+      name: AppRouteNames.fuelLog,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<FuelLogBloc>()..add(const FuelLogRequested()),
+        child: const FuelLogPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.fuelNew,
+      name: AppRouteNames.fuelNew,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<FuelFormBloc>()..add(const FuelFormStarted()),
+        child: const FuelFormPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.fuelEdit,
+      name: AppRouteNames.fuelEdit,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<FuelFormBloc>()
+          ..add(
+            FuelFormStarted(entryId: state.pathParameters[AppRouteParams.id]),
+          ),
+        child: const FuelFormPage(),
+      ),
+    ),
+  ];
 
   /// Expenses, add / edit expense.
   static List<RouteBase> _expenseRoutes() => const [];
