@@ -5,6 +5,7 @@ import 'package:wheelwise/core/usecase/usecase.dart';
 import 'package:wheelwise/features/notifications/domain/entities/notification_type.dart';
 import 'package:wheelwise/features/push/domain/entities/push_message.dart';
 import 'package:wheelwise/features/push/domain/usecases/register_device.dart';
+import 'package:wheelwise/features/push/domain/usecases/request_push_permission.dart';
 import 'package:wheelwise/features/push/domain/usecases/save_device_id.dart';
 import 'package:wheelwise/features/push/domain/usecases/unregister_device.dart';
 import 'package:wheelwise/features/push/domain/usecases/watch_device_ids.dart';
@@ -18,6 +19,13 @@ void main() {
   const message = PushMessage(type: NotificationType.oilChangeDue);
 
   setUp(() => repository = MockPushRepository());
+
+  test('requests permission once', () async {
+    when(repository.requestPermissionOnce)
+        .thenAnswer((_) async => const Success(null));
+    await RequestPushPermission(repository)(const NoParams());
+    verify(repository.requestPermissionOnce).called(1);
+  });
 
   test('registers the device', () async {
     when(repository.registerDevice)

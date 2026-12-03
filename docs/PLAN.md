@@ -76,7 +76,7 @@ The prototype shows the main "happy path" screens only. These are needed for a w
 
 **Permissions (asked only when needed)**
 - **Location**: asked the first time the user taps Start trip, after a short explanation. If refused, the screen explains why it's needed with an "Open settings" button.
-- **Notifications**: asked when the user turns on an oil change reminder or starts the first trip.
+- **Notifications**: asked once after sign-in where push is on (Android), and when the user turns on an oil change reminder or starts the first trip.
 
 **Small screens the prototype links to but doesn't show**
 - **Log an oil change** (button on the Oil change screen): date, odometer (pre-filled with the current reading), oil brand/grade (optional), cost. Saving adds it to history, restarts the km countdown, and adds a Service expense.
@@ -172,6 +172,7 @@ Every package below is approved. Each is added to `pubspec.yaml` by the ticket f
 - **Push notifications use FCM** (phase 3): app saves its FCM token to a `device_tokens` table (RLS); a trigger on `notifications` calls an Edge Function `send-push` that sends through the FCM HTTP v1 API with a service-account key held in Supabase secrets. iOS delivery goes through APNs (needs an APNs key from the Apple Developer account). v1 stays on local notifications + the in-app inbox.
 - Implementation patterns are fixed in `docs/PATTERNS.md` (2026-12-03), including: image picking is shared in `core/media/` (own domain/data folders), uploads belong to each feature; `ValidationFailure` carries a `ValidationReason` (+ optional `limit`) so business rules get specific localized messages.
 - **All packages in section 5 are approved** (2026-12-03); each is added by the ticket that needs it.
+- Notification permission is **also asked once after sign-in**, so users who never set a reminder or start a trip still get pushes (2026-12-04).
 - Bundle ID is **`com.wheelwise.app`** (`.dev` suffix for dev) (2026-12-04).
 - Support email domain and Terms / Privacy URLs move to the **production plan** (`docs/PRODUCTION.md`). Until then, the Terms / Privacy links and "Email us" show a **plain snackbar** with localised text.
 - Sign-in stays on **Supabase Auth** (no Firebase Auth). Google and Apple code is written now; the Google client IDs and the Apple Developer account move to the production plan. While unconfigured, the buttons show a clear localised message (2026-12-04).

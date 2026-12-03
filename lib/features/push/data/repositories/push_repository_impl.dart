@@ -4,17 +4,20 @@ import '../../domain/entities/push_message.dart';
 import '../../domain/repositories/push_repository.dart';
 import '../datasources/device_token_remote_data_source.dart';
 import '../datasources/push_messaging_data_source.dart';
+import '../datasources/push_prompt_local_data_source.dart';
 
 final class PushRepositoryImpl implements PushRepository {
   PushRepositoryImpl(
     this._messaging,
-    this._tokens, {
+    this._tokens,
+    this._prompt, {
     required this._platform,
     this._unregisterTimeout = const Duration(seconds: 5),
   });
 
   final PushMessagingDataSource _messaging;
   final DeviceTokenRemoteDataSource _tokens;
+  final PushPromptLocalDataSource _prompt;
 
   /// `android` or `ios`, as stored in `device_tokens.platform`.
   final String _platform;
@@ -28,6 +31,13 @@ final class PushRepositoryImpl implements PushRepository {
   /// The ID last saved, whose row signing out deletes. The device registers
   /// at every start, so it is known whenever a user is signed in.
   String? _deviceId;
+
+  @override
+  Future<Result<void>> requestPermissionOnce() => guardResult(() async {
+    if (!isSupported || await _prompt.wasAsked()) return;
+    await _messaging.requestPermission();
+    await _prompt.markAsked();
+  });
 
   @override
   Future<Result<void>> registerDevice() => guardResult(_messaging.register);

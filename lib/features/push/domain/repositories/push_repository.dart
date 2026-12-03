@@ -5,6 +5,9 @@ abstract interface class PushRepository {
   /// Whether this build can receive pushes (Android with Firebase set up).
   bool get isSupported;
 
+  /// Asks for notification permission, the first time only.
+  Future<Result<void>> requestPermissionOnce();
+
   /// Asks the push service to register this device; its ID then arrives on
   /// [watchDeviceIds].
   Future<Result<void>> registerDevice();

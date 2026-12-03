@@ -15,6 +15,7 @@ import '../../../../helpers/mocks/push_mocks.dart';
 
 void main() {
   late MockRegisterDevice register;
+  late MockRequestPushPermission permission;
   late MockUnregisterDevice unregister;
   late MockWatchDeviceIds deviceIds;
   late MockSaveDeviceId save;
@@ -35,6 +36,8 @@ void main() {
 
   setUp(() {
     register = MockRegisterDevice();
+    permission = MockRequestPushPermission();
+    when(() => permission(any())).thenAnswer((_) async => const Success(null));
     unregister = MockUnregisterDevice();
     deviceIds = MockWatchDeviceIds();
     save = MockSaveDeviceId();
@@ -52,6 +55,7 @@ void main() {
 
   PushBloc build() => PushBloc(
     registerDevice: register,
+    requestPermission: permission,
     unregisterDevice: unregister,
     watchDeviceIds: deviceIds,
     saveDeviceId: save,
@@ -69,6 +73,7 @@ void main() {
     expect: () => <PushState>[],
     verify: (_) {
       verify(() => register(any())).called(1);
+      verify(() => permission(any())).called(1);
       verify(() => save(const SaveDeviceIdParams('id'))).called(1);
     },
   );

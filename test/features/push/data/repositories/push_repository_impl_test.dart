@@ -12,14 +12,20 @@ import '../../../../helpers/mocks/push_mocks.dart';
 void main() {
   late MockPushMessagingDataSource messaging;
   late MockDeviceTokenRemoteDataSource tokens;
+  late MockPushPromptLocalDataSource prompt;
   late PushRepositoryImpl repository;
 
   setUp(() {
     messaging = MockPushMessagingDataSource();
     tokens = MockDeviceTokenRemoteDataSource();
+    prompt = MockPushPromptLocalDataSource();
+    when(() => prompt.wasAsked()).thenAnswer((_) async => false);
+    when(() => prompt.markAsked()).thenAnswer((_) async {});
+    when(() => messaging.requestPermission()).thenAnswer((_) async {});
     repository = PushRepositoryImpl(
       messaging,
       tokens,
+      prompt,
       platform: 'android',
       unregisterTimeout: const Duration(milliseconds: 10),
     );
@@ -28,6 +34,32 @@ void main() {
     when(() => messaging.unregister()).thenAnswer((_) async {});
     when(() => tokens.save('t', platform: 'android')).thenAnswer((_) async {});
     when(() => tokens.delete('t')).thenAnswer((_) async {});
+  });
+
+  test('asks for permission and remembers it', () async {
+    expect(await repository.requestPermissionOnce(), isA<Success<void>>());
+    verifyInOrder([
+      () => messaging.requestPermission(),
+      () => prompt.markAsked(),
+    ]);
+  });
+
+  test('does not ask a second time, or where push is off', () async {
+    when(() => prompt.wasAsked()).thenAnswer((_) async => true);
+    await repository.requestPermissionOnce();
+    when(() => prompt.wasAsked()).thenAnswer((_) async => false);
+    when(() => messaging.isSupported).thenReturn(false);
+    await repository.requestPermissionOnce();
+
+    verifyNever(() => messaging.requestPermission());
+  });
+
+  test('asks again next time if the prompt failed', () async {
+    when(() => messaging.requestPermission())
+        .thenThrow(const ServerException());
+
+    expect(await repository.requestPermissionOnce(), isA<Err<void>>());
+    verifyNever(() => prompt.markAsked());
   });
 
   test('registers the device', () async {

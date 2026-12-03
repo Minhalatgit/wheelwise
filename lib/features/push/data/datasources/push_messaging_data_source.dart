@@ -11,6 +11,9 @@ import '../models/push_message_model.dart';
 abstract interface class PushMessagingDataSource {
   bool get isSupported;
 
+  /// Shows the system's notification prompt where one is needed.
+  Future<void> requestPermission();
+
   Future<void> register();
 
   Future<void> unregister();
@@ -41,6 +44,9 @@ final class FirebasePushMessagingDataSource implements PushMessagingDataSource {
 
   @override
   bool get isSupported => true;
+
+  @override
+  Future<void> requestPermission() => _guard(_messaging.requestPermission);
 
   @override
   Future<void> register() => _guard(_messaging.register);
@@ -86,6 +92,9 @@ final class DisabledPushMessagingDataSource implements PushMessagingDataSource {
 
   @override
   bool get isSupported => false;
+
+  @override
+  Future<void> requestPermission() async {}
 
   @override
   Future<void> register() async {}

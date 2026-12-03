@@ -9,6 +9,7 @@ import '../../../../core/usecase/usecase.dart';
 import '../../../notifications/domain/usecases/mark_notification_read.dart';
 import '../../domain/entities/push_message.dart';
 import '../../domain/usecases/register_device.dart';
+import '../../domain/usecases/request_push_permission.dart';
 import '../../domain/usecases/save_device_id.dart';
 import '../../domain/usecases/unregister_device.dart';
 import '../../domain/usecases/watch_device_ids.dart';
@@ -24,6 +25,7 @@ part 'push_state.dart';
 class PushBloc extends Bloc<PushEvent, PushState> {
   PushBloc({
     required this._registerDevice,
+    required this._requestPermission,
     required this._unregisterDevice,
     required this._watchDeviceIds,
     required this._saveDeviceId,
@@ -42,6 +44,7 @@ class PushBloc extends Bloc<PushEvent, PushState> {
   }
 
   final RegisterDevice _registerDevice;
+  final RequestPushPermission _requestPermission;
   final UnregisterDevice _unregisterDevice;
   final WatchDeviceIds _watchDeviceIds;
   final SaveDeviceId _saveDeviceId;
@@ -69,6 +72,8 @@ class PushBloc extends Bloc<PushEvent, PushState> {
       ),
     ]);
     _log(await _registerDevice(const NoParams()));
+    // Last: the prompt stays open until the user answers it.
+    _log(await _requestPermission(const NoParams()));
     await subscriptions;
   }
 

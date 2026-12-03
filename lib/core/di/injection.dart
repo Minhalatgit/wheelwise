@@ -148,9 +148,11 @@ import '../../features/trips/presentation/bloc/trip_settings_bloc.dart';
 import '../../features/trips/presentation/widgets/localized_trip_notification_texts.dart';
 import '../../features/push/data/datasources/device_token_remote_data_source.dart';
 import '../../features/push/data/datasources/push_messaging_data_source.dart';
+import '../../features/push/data/datasources/push_prompt_local_data_source.dart';
 import '../../features/push/data/repositories/push_repository_impl.dart';
 import '../../features/push/domain/repositories/push_repository.dart';
 import '../../features/push/domain/usecases/register_device.dart';
+import '../../features/push/domain/usecases/request_push_permission.dart';
 import '../../features/push/domain/usecases/save_device_id.dart';
 import '../../features/push/domain/usecases/unregister_device.dart';
 import '../../features/push/domain/usecases/watch_device_ids.dart';
@@ -711,15 +713,20 @@ void _initPush(bool firebaseReady) {
     ..registerLazySingleton<DeviceTokenRemoteDataSource>(
       () => DeviceTokenRemoteDataSourceImpl(getIt()),
     )
+    ..registerLazySingleton<PushPromptLocalDataSource>(
+      () => PushPromptLocalDataSourceImpl(getIt()),
+    )
     // Repositories
     ..registerLazySingleton<PushRepository>(
       () => PushRepositoryImpl(
+        getIt(),
         getIt(),
         getIt(),
         platform: defaultTargetPlatform.name.toLowerCase(),
       ),
     )
     // Use cases
+    ..registerLazySingleton(() => RequestPushPermission(getIt()))
     ..registerLazySingleton(() => RegisterDevice(getIt()))
     ..registerLazySingleton(() => UnregisterDevice(getIt()))
     ..registerLazySingleton(() => WatchDeviceIds(getIt()))
@@ -730,6 +737,7 @@ void _initPush(bool firebaseReady) {
     ..registerLazySingleton(
       () => PushBloc(
         registerDevice: getIt(),
+        requestPermission: getIt(),
         unregisterDevice: getIt(),
         watchDeviceIds: getIt(),
         saveDeviceId: getIt(),

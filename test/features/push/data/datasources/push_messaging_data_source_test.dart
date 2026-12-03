@@ -59,6 +59,7 @@ void main() {
     const disabled = DisabledPushMessagingDataSource();
 
     expect(disabled.isSupported, isFalse);
+    await disabled.requestPermission();
     await disabled.register();
     await disabled.unregister();
     expect(await disabled.openedMessages().isEmpty, isTrue);

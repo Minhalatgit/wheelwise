@@ -3,7 +3,7 @@
 | # | Item | What I did | What you need to do |
 |---|---|---|---|
 | 1 | Nothing has been delivered yet | No Firebase project exists, so no push has reached a device. Locally the Edge Function starts and rejects unauthorised calls; sending has not run. | Follow "Push notifications" in `docs/PRODUCTION.md`, then check on an Android phone: app closed, in the background, open; tap; log out. |
-| 2 | Who sees a permission prompt | No new prompt: as PLAN.md says, notification permission is asked for oil change reminders and the first trip. A user who does neither gets no pushes on Android 13+. | Say if it should also be asked after sign-in. |
+| 2 | Permission prompt | Approved 2026-12-04: asked once per install after sign-in (an already signed-in user is asked at the next start), besides the oil reminder and first trip prompts. A time reminder granted this way is scheduled at the next reminder sync. | Check the prompt on an Android 13+ phone. |
 | 3 | iOS | Push is off on iOS (no Apple Developer account). The Firebase packages are included but never started. | Later: APNs key, push entitlement and iOS Firebase values. |
 | 4 | Which notifications push | Approved 2026-12-04: oil change due, monthly summary, fuel average improved. Not welcome or trip saved. | Nothing. |
 | 5 | Oil change "due soon" by distance | Approved: where push is on, the device no longer shows its own distance reminder; the time reminder stays local. If the server side isn't set up while the app has Firebase values, the distance reminder is only in the inbox. | Set up the app values and the server together. |
