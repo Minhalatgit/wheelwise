@@ -69,5 +69,19 @@ abstract final class Env {
     return token.startsWith(_publicTokenPrefix) ? token : null;
   }
 
+  /// Pages and address outside the app. Optional: `null` when unset, and the
+  /// link then says it is coming soon.
+  static Uri? get termsUrl => _webUrl('TERMS_URL');
+  static Uri? get privacyUrl => _webUrl('PRIVACY_URL');
+  static Uri? get supportEmail {
+    final email = _value('SUPPORT_EMAIL');
+    return email.isEmpty ? null : Uri(scheme: 'mailto', path: email);
+  }
+
+  static Uri? _webUrl(String key) {
+    final uri = Uri.tryParse(_value(key));
+    return uri != null && uri.isScheme('https') ? uri : null;
+  }
+
   static String _value(String key) => dotenv.env[key]?.trim() ?? '';
 }

@@ -7,6 +7,7 @@ import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection.dart';
+import '../core/links/domain/entities/app_link.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import 'app.dart';
 import 'app_bloc_observer.dart';
@@ -45,6 +46,11 @@ Future<void> bootstrap(Flavor flavor) async {
     supabasePublishableKey: Env.supabasePublishableKey,
     googleWebClientId: Env.googleWebClientId,
     googleIosClientId: Env.googleIosClientId,
+    links: {
+      AppLink.terms: ?Env.termsUrl,
+      AppLink.privacyPolicy: ?Env.privacyUrl,
+      AppLink.supportEmail: ?Env.supportEmail,
+    },
   );
 
   final authBloc = getIt<AuthBloc>()..add(const AuthSubscriptionRequested());

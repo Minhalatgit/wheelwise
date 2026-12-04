@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/links/domain/entities/app_link.dart';
+import '../../../../core/links/presentation/bloc/link_bloc.dart';
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/failure_message.dart';
 import '../../../../core/utils/l10n_extension.dart';
@@ -86,7 +88,9 @@ class _SupportFormPageState extends State<SupportFormPage> {
                   ),
                   title: Text(l10n.helpSupportEmailUs),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => context.showAppSnackBar(l10n.commonComingSoon),
+                  onTap: () => context.read<LinkBloc>().add(
+                    const LinkOpened(AppLink.supportEmail),
+                  ),
                 ),
               ),
               SizedBox(height: spacing.lg),

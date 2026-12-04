@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -16,6 +17,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../links/data/datasources/link_launcher_data_source.dart';
+import '../links/data/repositories/link_repository_impl.dart';
+import '../links/domain/entities/app_link.dart';
+import '../links/domain/repositories/link_repository.dart';
+import '../links/domain/usecases/open_link.dart';
+import '../links/presentation/bloc/link_bloc.dart';
 import '../../features/account/data/datasources/account_remote_data_source.dart';
 import '../../features/account/data/repositories/account_repository_impl.dart';
 import '../../features/account/domain/repositories/account_repository.dart';
@@ -192,6 +199,7 @@ Future<void> configureDependencies({
   String googleWebClientId = '',
   String googleIosClientId = '',
   FirebaseOptions? firebaseOptions,
+  Map<AppLink, Uri> links = const {},
 }) async {
   await Supabase.initialize(
     url: supabaseUrl,
@@ -219,6 +227,7 @@ Future<void> configureDependencies({
   _initAccount();
   _initTrips();
   _initPush(firebaseReady);
+  _initLinks(links);
 }
 
 /// Push is optional, so a bad Firebase setup must not stop the app.
@@ -746,4 +755,18 @@ void _initPush(bool firebaseReady) {
         markNotificationRead: getIt(),
       ),
     );
+}
+
+void _initLinks(Map<AppLink, Uri> links) {
+  getIt
+    ..registerLazySingleton<LinkLauncherDataSource>(
+      () => LinkLauncherDataSourceImpl(
+        (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+      ),
+    )
+    ..registerLazySingleton<LinkRepository>(
+      () => LinkRepositoryImpl(getIt(), links: links),
+    )
+    ..registerLazySingleton(() => OpenLink(getIt()))
+    ..registerFactory(() => LinkBloc(openLink: getIt()));
 }

@@ -1,3 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wheelwise/core/links/domain/entities/app_link.dart';
+import 'package:wheelwise/core/links/presentation/bloc/link_bloc.dart';
+
+import '../../../../helpers/mocks/link_mocks.dart';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +32,11 @@ void main() {
     ),
   );
 
+  late MockLinkBloc links;
+
   setUp(() {
+    links = MockLinkBloc();
+    when(() => links.state).thenReturn(const LinkIdle());
     bloc = MockSignUpBloc();
     when(() => bloc.state).thenReturn(const SignUpInitial());
   });
@@ -35,7 +45,10 @@ void main() {
       pumpAuthPage<SignUpBloc>(
         tester,
         bloc: bloc,
-        page: const SignUpPage(),
+        page: BlocProvider<LinkBloc>.value(
+          value: links,
+          child: const SignUpPage(),
+        ),
         theme: theme,
       );
 
@@ -131,16 +144,16 @@ void main() {
     ).called(1);
   });
 
-  testWidgets('Terms and Privacy Policy links show "coming soon"', (
+  testWidgets('Terms and Privacy Policy links open their pages', (
     tester,
   ) async {
     await pump(tester);
 
     await tapText(tester, 'Terms');
-    expect(find.text('Coming soon'), findsOneWidget);
+    verify(() => links.add(const LinkOpened(AppLink.terms))).called(1);
 
     await tapText(tester, 'Privacy Policy');
-    expect(find.text('Coming soon'), findsOneWidget);
+    verify(() => links.add(const LinkOpened(AppLink.privacyPolicy))).called(1);
   });
 
   testWidgets('opens verify email after the account is created', (

@@ -1,3 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wheelwise/core/links/domain/entities/app_link.dart';
+import 'package:wheelwise/core/links/presentation/bloc/link_bloc.dart';
+
+import '../../../../helpers/mocks/link_mocks.dart';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +25,11 @@ void main() {
     () => registerFallbackValue(const SignInSubmitted(email: '', password: '')),
   );
 
+  late MockLinkBloc links;
+
   setUp(() {
+    links = MockLinkBloc();
+    when(() => links.state).thenReturn(const LinkIdle());
     bloc = MockSignInBloc();
     when(() => bloc.state).thenReturn(const SignInInitial());
   });
@@ -28,7 +38,10 @@ void main() {
       pumpAuthPage<SignInBloc>(
         tester,
         bloc: bloc,
-        page: const SignInPage(),
+        page: BlocProvider<LinkBloc>.value(
+          value: links,
+          child: const SignInPage(),
+        ),
         theme: theme,
       );
 
@@ -253,13 +266,16 @@ void main() {
     });
   }
 
-  for (final link in ['Terms', 'Privacy Policy']) {
-    testWidgets('$link shows "coming soon"', (tester) async {
+  for (final (label, link) in [
+    ('Terms', AppLink.terms),
+    ('Privacy Policy', AppLink.privacyPolicy),
+  ]) {
+    testWidgets('$label opens its page', (tester) async {
       await pump(tester);
 
-      await tapText(tester, link);
+      await tapText(tester, label);
 
-      expect(find.text('Coming soon'), findsOneWidget);
+      verify(() => links.add(LinkOpened(link))).called(1);
     });
   }
 
