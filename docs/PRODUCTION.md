@@ -89,3 +89,18 @@ Android only for now. Do this for dev first, then prod.
 | 30 | Vault entries | In each project's SQL editor (data, not schema): `select vault.create_secret('https://<ref>.supabase.co/functions/v1/send-push', 'send_push_url');` and `select vault.create_secret('<same string as SEND_PUSH_SECRET>', 'send_push_secret');`. Until both exist nothing is sent. | ☐ |
 | 31 | iOS push | Apple Developer account, APNs key uploaded to Firebase, push entitlement, iOS Firebase values and code to start Firebase on iOS. | ☐ |
 
+## Android launch to-dos
+
+Android only for the first release. Saved 2026-12-05.
+
+| # | Item | Notes | Status |
+|---|---|---|---|
+| 32 | Google Play developer account | Bought; identity verification under review (2026-12-05). | ☐ |
+| 33 | Closed testing | New personal accounts need at least 12 testers opted in for 14 days before applying for production access. Collect a few spares. Confirm the current rule in Play Console. | ☐ |
+| 34 | Domain | Buy it, then: set up the support address and email sending (item 4), connect it to the website, update the contact address on the pages, and change `TERMS_URL`, `PRIVACY_URL`, `SUPPORT_EMAIL` in both env files. | ☐ |
+| 35 | Website | Live at https://wheelwise.minhalnadeem.workers.dev (`/privacy`, `/terms`, `/delete-account`), Cloudflare direct upload. Source is in `../wheelwise-site`, outside this repo and not under version control. The contact address is a temporary personal one. | ☑ |
+| 36 | Check links on a device | Terms and Privacy Policy open the website; Email us opens the email app. | ☐ |
+| 37 | Prod Supabase project and `.env.prod` | Needed before an uploadable build. `.env.prod` still has a placeholder Supabase address; also add the Mapbox and Firebase values. | ☐ |
+| 38 | Release build | Set up Android signing (item 14) and build the prod app bundle. Then register the release signing fingerprints for Google sign-in. | ☐ |
+| 39 | Store listing | Description, icon, screenshots, Data safety answers (must match the Privacy Policy), location foreground service declaration, privacy and account deletion URLs. | ☐ |
+| 40 | Mapbox payment method | Without one the account is a capped trial. Use separate dev and prod tokens. | ☐ |
