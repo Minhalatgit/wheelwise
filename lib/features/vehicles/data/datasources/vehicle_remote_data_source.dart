@@ -51,8 +51,7 @@ final class VehicleRemoteDataSourceImpl implements VehicleRemoteDataSource {
   /// tests: an insert made just before subscribing arrives as a Realtime
   /// event too, so the row is held twice and a later update or delete fixes
   /// only one copy (e.g. two "default" vehicles). Reloading also picks up
-  /// what the database triggers did to the other rows. See
-  /// `docs/decisions/vehicles.md`.
+  /// what the database triggers did to the other rows.
   @override
   Stream<List<VehicleModel>> watchVehicles() {
     late final StreamController<List<VehicleModel>> controller;

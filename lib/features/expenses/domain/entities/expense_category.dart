@@ -8,8 +8,8 @@ enum ExpenseCategory {
   parking(ExpenseGroup.parkingAndTolls),
   toll(ExpenseGroup.parkingAndTolls),
   insurance(ExpenseGroup.other),
-  // TODO(decision): tyres count as "Other" because PLAN.md names the four
-  // groups but not their members; the owner may prefer "Service & repair".
+  // TODO(decision): tyres count as "Other" because only the four group names
+  // were specified; the owner may prefer "Service & repair".
   tyres(ExpenseGroup.other),
   other(ExpenseGroup.other);
 

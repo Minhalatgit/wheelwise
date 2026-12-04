@@ -10,10 +10,6 @@
 - **Material import:** Material lives in the `material_ui` package. Import `package:material_ui/material_ui.dart` — never the deprecated `package:flutter/material.dart`.
 - **Org / bundle ID:** `com.wheelwise.app` (`.dev` suffix for the dev flavor).
 
-## Implementation patterns
-
-How screens, forms, errors, snackbars, images, data access and tests are written is defined in `docs/PATTERNS.md`. Read it before writing feature code; this file wins if they disagree.
-
 ## Golden rules
 
 1. **Bloc only.** Never use `Cubit`, `ChangeNotifier`, `setState` for business state, Riverpod, Provider-based state, or any other state solution. Exceptions:
@@ -262,7 +258,7 @@ Approved dependencies:
 
 - `supabase_flutter`, `flutter_bloc`, `bloc`, `bloc_concurrency`, `equatable`, `get_it`, `go_router`, `shared_preferences`, `flutter_dotenv`, `material_ui`, `flutter_localizations` (SDK), `intl`
 - Dev: `bloc_test`, `mocktail`, `flutter_lints`
-- Feature packages: everything in `docs/PLAN.md` section 5 is approved. Add each one only in the ticket/step that needs it.
+- Feature packages already listed in `pubspec.yaml` are approved.
 
 **Do not add any other package without asking first.** Explicitly disallowed: `freezed`, `json_serializable`, `injectable`, `dartz`, `fpdart`, `provider` (for state), `riverpod`, `get`, `dio`/`http` for Supabase calls, `very_good_analysis` (or any other lint package).
 
@@ -311,5 +307,5 @@ Work in this order, with tests at each step:
 ### Parallel branches
 
 - Feature work happens on a branch from `dev`, in its own git worktree; the PR targets `dev`. The owner merges PRs.
-- Each branch records its decisions in `docs/decisions/<branch>.md`, listing items that need the owner first. The PR description repeats that list.
-- When a question isn't answered by PLAN.md, PATTERNS.md or this file: take the recommended option and record it. If not confident, take the simplest safe option, add a `TODO(decision): <what and why>` comment at that spot, and list it under "Needs your review".
+- The PR description lists the items that need the owner first.
+- When a question isn't answered by this file or the existing code: take the recommended option and record it in the PR description. If not confident, take the simplest safe option, add a `TODO(decision): <what and why>` comment at that spot, and list it under "Needs your review".

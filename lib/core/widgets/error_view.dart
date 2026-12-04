@@ -7,7 +7,7 @@ import '../utils/l10n_extension.dart';
 
 /// Full-area error for a screen that failed to load, with a Retry button.
 ///
-/// Save and delete failures use a snackbar instead (see `docs/PATTERNS.md`).
+/// Save and delete failures use a snackbar instead.
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.failure, required this.onRetry});
 

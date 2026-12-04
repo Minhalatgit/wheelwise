@@ -1,4 +1,4 @@
--- Push notifications (PLAN.md section 8) ---------------------------------
+-- Push notifications ---------------------------------
 
 -- Saves the caller's device token. A device that changed users keeps one
 -- owner, so the previous user's pushes don't reach it. Security definer:

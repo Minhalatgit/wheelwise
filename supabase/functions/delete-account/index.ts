@@ -1,4 +1,4 @@
-// Deletes the calling user's account (PLAN.md feature 14, store requirement).
+// Deletes the calling user's account (store requirement).
 //
 // 1. Verifies the caller's access token with the auth server.
 // 2. Removes every file under `<uid>/` in the user's storage buckets.
