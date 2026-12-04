@@ -18,9 +18,9 @@ social sign-in PR.
    - start and end place names (reverse geocoding);
    - distance against the vehicle's odometer over a known route;
    - battery use.
-2. **Maps have never been shown.** There are no API keys, so only the placeholder
-   has been exercised. Check both platforms once keys exist
-   (`docs/PRODUCTION.md`).
+2. **Maps have never been shown.** There is no access token, so only the
+   placeholder has been exercised. Check once one exists (Mapbox replaced Google
+   Maps; see `mapbox-maps.md`).
 3. **Home distance for the month** (`TODO(decision)` in
    `get_home_dashboard.dart`): it comes from odometer readings, and falls back to
    the sum of recorded trips when there are not enough readings. Trips do not

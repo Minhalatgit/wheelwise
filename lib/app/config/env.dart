@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'flavor.dart';
@@ -16,6 +15,13 @@ abstract final class Env {
       throw StateError(
         'Missing ${missing.join(', ')} in .env.${flavor.name}. '
         'Copy .env.example and fill in the values.',
+      );
+    }
+    final mapboxToken = _value(_mapboxTokenKey);
+    if (mapboxToken.isNotEmpty && !mapboxToken.startsWith(_publicTokenPrefix)) {
+      throw StateError(
+        '$_mapboxTokenKey in .env.${flavor.name} must be a public (pk.) '
+        'token. Env files ship inside the app.',
       );
     }
   }
@@ -51,19 +57,17 @@ abstract final class Env {
   static String get supabasePublishableKey =>
       _value(_supabasePublishableKeyKey);
 
-  static const _mapsKeyAndroid = 'GOOGLE_MAPS_API_KEY_ANDROID';
-  static const _mapsKeyIos = 'GOOGLE_MAPS_API_KEY_IOS';
+  static const _mapboxTokenKey = 'MAPBOX_ACCESS_TOKEN';
+  static const _publicTokenPrefix = 'pk.';
 
-  /// Whether this platform has a Google Maps key (optional). The native side
-  /// reads the same entry from the env file: `android/app/build.gradle.kts`
-  /// and `ios/Runner/AppDelegate.swift`.
-  static bool get hasGoogleMapsKey =>
-      dotenv.isInitialized &&
-      switch (defaultTargetPlatform) {
-        TargetPlatform.android => _value(_mapsKeyAndroid).isNotEmpty,
-        TargetPlatform.iOS => _value(_mapsKeyIos).isNotEmpty,
-        _ => false,
-      };
+  /// The public Mapbox token for the trip map. Optional: `null` when unset,
+  /// and the map then shows a placeholder. [load] rejects any other kind of
+  /// token, because env files ship inside the app.
+  static String? get mapboxAccessToken {
+    if (!dotenv.isInitialized) return null;
+    final token = _value(_mapboxTokenKey);
+    return token.startsWith(_publicTokenPrefix) ? token : null;
+  }
 
   static String _value(String key) => dotenv.env[key]?.trim() ?? '';
 }

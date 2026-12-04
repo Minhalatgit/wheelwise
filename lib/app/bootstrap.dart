@@ -2,6 +2,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart'
+    show MapboxOptions;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection.dart';
@@ -17,6 +19,8 @@ import 'trip_recording_task.dart';
 Future<void> bootstrap(Flavor flavor) async {
   WidgetsFlutterBinding.ensureInitialized();
   await Env.load(flavor);
+  final mapboxToken = Env.mapboxAccessToken;
+  if (mapboxToken != null) MapboxOptions.setAccessToken(mapboxToken);
   // Lets the trip recording service talk to the app.
   FlutterForegroundTask.initCommunicationPort();
 

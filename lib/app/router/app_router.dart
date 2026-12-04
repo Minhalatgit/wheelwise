@@ -487,7 +487,7 @@ abstract final class AppRouter {
       path: AppRoutes.liveTrip,
       name: AppRouteNames.liveTrip,
       builder: (context, state) =>
-          LiveTripPage(isMapAvailable: Env.hasGoogleMapsKey),
+          LiveTripPage(isMapAvailable: Env.mapboxAccessToken != null),
     ),
     GoRoute(
       path: AppRoutes.tripSettings,
@@ -505,7 +505,7 @@ abstract final class AppRouter {
       builder: (context, state) => BlocProvider(
         create: (_) => getIt<TripDetailBloc>()
           ..add(TripDetailRequested(state.pathParameters[AppRouteParams.id]!)),
-        child: TripDetailPage(isMapAvailable: Env.hasGoogleMapsKey),
+        child: TripDetailPage(isMapAvailable: Env.mapboxAccessToken != null),
       ),
     ),
   ];
