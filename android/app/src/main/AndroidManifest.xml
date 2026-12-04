@@ -39,10 +39,6 @@
             android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
             android:foregroundServiceType="location"
             android:exported="false" />
-        <!-- Optional; empty when no key is configured (build.gradle.kts). -->
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="${googleMapsApiKey}" />
         <!-- Lets FirebaseMessaging.register() deliver a Firebase Installation
              ID, which push uses in place of the deprecated FCM token. -->
         <meta-data

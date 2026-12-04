@@ -2091,7 +2091,7 @@
   },
   "tripMapUnavailable": "The map isn't available yet. Your route is still being recorded.",
   "@tripMapUnavailable": {
-    "description": "Live map placeholder without a Maps key."
+    "description": "Live map placeholder without a map access token."
   },
   "tripMapUnavailableSaved": "The map isn't available yet.",
   "@tripMapUnavailableSaved": {

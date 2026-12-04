@@ -20,7 +20,7 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 |---|---|---|
 | 8 | **Google OAuth client IDs** | Code is in place; setup steps under "Google and Apple sign-in" below. Unblocks Google sign-in. |
 | 8a | **Apple Developer account** | Code is in place; setup steps under "Google and Apple sign-in" below. Unblocks Sign in with Apple. |
-| 8b | **Google Maps API keys** | Google Cloud project with billing; keys per platform and flavor. Until then trip maps don't display. |
+| 8b | **Mapbox access token** | Mapbox account and a public (`pk.`) token. Without a payment method Mapbox only gives a limited trial (100 monthly active users for mobile maps). Until a token is set, trip maps don't display. |
 | 9 | **Support email domain** | "Email us" (`mailto:` via `url_launcher`), and the SMTP sender address (item 4). |
 | 10 | **Terms and Privacy Policy URLs** | Sign-up links, store listings (both stores require a privacy policy URL). |
 
@@ -28,7 +28,7 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 
 | # | Item | Notes | Status |
 |---|---|---|---|
-| 23 | Google Maps keys (item 8b) | Enable "Maps SDK for Android" and "Maps SDK for iOS". Create keys restricted by package name and signing SHA-1 (Android) and by bundle ID (iOS), then set `GOOGLE_MAPS_API_KEY_ANDROID` and `GOOGLE_MAPS_API_KEY_IOS` in `.env.dev` / `.env.prod` and rebuild. Check the map on both platforms; it has only been seen as a placeholder. | ☐ |
+| 23 | Mapbox token (item 8b) | Create a Mapbox account, then set `MAPBOX_ACCESS_TOKEN` in `.env.dev` / `.env.prod` to a public `pk.` token (public scopes only; **no URL restrictions**, which don't work with the mobile SDK) and rebuild. No secret download token is needed. Use separate tokens for dev and prod once the account can create more than one. Before launch add a payment method (trial limits and the single trial token are not for production; check [pricing](https://www.mapbox.com/pricing)). Remove old `GOOGLE_MAPS_*` lines from the env files and delete those Google keys if any were created. Check the map on a real device; it has only been seen as a placeholder. Keep the Mapbox logo and attribution button visible (it also holds the telemetry opt-out). | ☐ |
 | 24 | Trip migration on hosted Supabase | `20261204100000_trip_saved_and_monthly_summary.sql` needs the `pg_cron` extension. After `supabase db push`, check that the `wheelwise-monthly-summary` job exists (`select * from cron.job;`). | ☐ |
 | 25 | Store declarations for location | Play Console: declare the location foreground service (usually with a demo video). App Store review notes: explain the `location` background mode. The app asks for "While using" location only. | ☐ |
 | 26 | Test trips on real devices | Locked screen, background, swiped away, force-quit, permission refusals, distance against the odometer, battery use. Full list in `docs/decisions/trips.md`. | ☐ |
@@ -47,7 +47,7 @@ Everything that must be done before Wheelwise goes to real users. Feature branch
 |---|---|---|---|
 | 14 | Android release signing | Upload keystore, kept out of the repo; Play App Signing on. | ☐ |
 | 15 | iOS signing | Apple Developer account, distribution certificate and profiles for the prod bundle ID. | ☐ |
-| 16 | Privacy declarations | App Store privacy labels and Play Data safety (email, name, phone, city, photos, location in phase 2). | ☐ |
+| 16 | Privacy declarations | App Store privacy labels and Play Data safety (email, name, phone, city, photos, location in phase 2). Include what the Mapbox Maps SDK collects (its telemetry), and name Mapbox in the Privacy Policy. | ☐ |
 | 17 | Permission texts | Review camera / photo library and location usage texts in `Info.plist` and Android. | ☐ |
 | 18 | Phase 3 push | APNs key and Firebase service account in Supabase secrets (PLAN.md section 8). | ☐ |
 | 19 | Final check | Prod flavor on real iOS and Android devices, light and dark, sign-up → verify → reset password with real emails. | ☐ |

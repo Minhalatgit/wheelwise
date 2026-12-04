@@ -18,7 +18,13 @@ fun envValue(flavor: String, key: String): String {
         .orEmpty()
 }
 
-fun googleMapsApiKey(flavor: String) = envValue(flavor, "GOOGLE_MAPS_API_KEY_ANDROID")
+// Env files ship inside the app, so a secret Mapbox token must stop the build.
+fun requirePublicMapboxToken(flavor: String) {
+    val token = envValue(flavor, "MAPBOX_ACCESS_TOKEN")
+    require(token.isEmpty() || token.startsWith("pk.")) {
+        "MAPBOX_ACCESS_TOKEN in .env.$flavor must be a public (pk.) token."
+    }
+}
 
 // The string resources Firebase initializes itself from, also when a push
 // starts a closed app. Replaces google-services.json and its Gradle plugin.
@@ -59,7 +65,6 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["googleMapsApiKey"] = ""
     }
 
     buildFeatures {
@@ -71,14 +76,14 @@ android {
         create("dev") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
-            manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey("dev")
+            requirePublicMapboxToken("dev")
             firebaseValues("dev")
             resValue("string", "app_name", "Wheelwise Dev")
         }
         create("prod") {
             dimension = "environment"
             resValue("string", "app_name", "Wheelwise")
-            manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey("prod")
+            requirePublicMapboxToken("prod")
             firebaseValues("prod")
         }
     }

@@ -1,14 +1,37 @@
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'dart:developer';
+
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/l10n_extension.dart';
 import '../../domain/entities/geo_point.dart';
 
-/// A route on a Google map.
+/// Creates the native map view.
+typedef MapViewBuilder = Widget Function({
+  required Key key,
+  required String styleUri,
+  required ViewportState viewport,
+  required void Function(MapboxMap) onMapCreated,
+});
+
+Widget _mapboxView({
+  required Key key,
+  required String styleUri,
+  required ViewportState viewport,
+  required void Function(MapboxMap) onMapCreated,
+}) => MapWidget(
+  key: key,
+  styleUri: styleUri,
+  viewport: viewport,
+  onMapCreated: onMapCreated,
+);
+
+/// A route on a Mapbox map.
 ///
-/// Without an API key ([isAvailable] false) the map view is never created —
-/// on iOS creating one without a key crashes — and a placeholder shows.
+/// Without an access token ([isAvailable] false) the map view is never
+/// created and a placeholder shows. The token itself is set at startup.
 class TripMap extends StatefulWidget {
   const TripMap({
     super.key,
@@ -17,6 +40,7 @@ class TripMap extends StatefulWidget {
     required this.unavailableMessage,
     required this.emptyMessage,
     this.followsEnd = false,
+    this.mapViewBuilder = _mapboxView,
   });
 
   final List<GeoPoint> route;
@@ -29,81 +53,160 @@ class TripMap extends StatefulWidget {
   /// Keeps the latest point in view (live trip) instead of the whole route.
   final bool followsEnd;
 
+  /// Replaced in widget tests, which have no native map.
+  final MapViewBuilder mapViewBuilder;
+
   @override
   State<TripMap> createState() => _TripMapState();
 }
 
 class _TripMapState extends State<TripMap> {
-  GoogleMapController? _controller;
+  static const _zoom = 15.0;
+  static const _maxFitZoom = 17.0;
+  static const _lineWidth = 5.0;
+  static const _markerRadius = 7.0;
+  static const _markerStrokeWidth = 2.0;
+  static const _followDuration = Duration(milliseconds: 500);
 
-  static LatLng _latLng(GeoPoint p) => LatLng(p.latitude, p.longitude);
+  MapboxMap? _map;
+  PolylineAnnotationManager? _lines;
+  CircleAnnotationManager? _markers;
+  Future<void> _drawing = Future<void>.value();
+
+  // Kept across rebuilds: a new viewport would move the camera again and undo
+  // the user's panning.
+  ViewportState? _viewport;
+  Brightness? _brightness;
+
+  static Point _point(GeoPoint p) =>
+      Point(coordinates: Position(p.longitude, p.latitude));
 
   @override
   void didUpdateWidget(TripMap oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (listEquals(widget.route, oldWidget.route)) return;
+    _redraw();
     final end = widget.route.lastOrNull;
     if (widget.followsEnd && end != null && end != oldWidget.route.lastOrNull) {
-      _controller?.animateCamera(CameraUpdate.newLatLng(_latLng(end)));
+      _map?.easeTo(
+        CameraOptions(center: _point(end)),
+        MapAnimationOptions(duration: _followDuration.inMilliseconds),
+      );
     }
   }
 
-  void _onCreated(GoogleMapController controller) {
-    _controller = controller;
-    if (widget.followsEnd || widget.route.length < 2) return;
-    var south = widget.route.first.latitude;
-    var north = south;
-    var west = widget.route.first.longitude;
-    var east = west;
-    for (final p in widget.route) {
-      if (p.latitude < south) south = p.latitude;
-      if (p.latitude > north) north = p.latitude;
-      if (p.longitude < west) west = p.longitude;
-      if (p.longitude > east) east = p.longitude;
+  ViewportState _initialViewport() {
+    final route = widget.route;
+    if (widget.followsEnd || route.length < 2) {
+      final target = widget.followsEnd ? route.last : route.first;
+      return CameraViewportState(center: _point(target), zoom: _zoom);
     }
-    controller.moveCamera(
-      CameraUpdate.newLatLngBounds(
-        LatLngBounds(
-          southwest: LatLng(south, west),
-          northeast: LatLng(north, east),
-        ),
-        context.spacing.xl,
+    return OverviewViewportState(
+      geometry: LineString(
+        coordinates: [for (final p in route) _point(p).coordinates],
       ),
+      geometryPadding: EdgeInsets.all(context.spacing.xl),
+      maxZoom: _maxFitZoom,
+      animationDuration: Duration.zero,
     );
+  }
+
+  void _forgetMap() {
+    _map = null;
+    _lines = null;
+    _markers = null;
+  }
+
+  Future<void> _onCreated(MapboxMap map) async {
+    _forgetMap();
+    _map = map;
+    try {
+      await map.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
+      // Lines first, so that markers are drawn above the route.
+      final lines = await map.annotations.createPolylineAnnotationManager();
+      await lines.setLineJoin(LineJoin.ROUND);
+      await lines.setLineCap(LineCap.ROUND);
+      final markers = await map.annotations.createCircleAnnotationManager();
+      // The map may have been replaced (theme change) or removed meanwhile.
+      if (!mounted || _map != map) return;
+      _lines = lines;
+      _markers = markers;
+      _redraw();
+    } on Exception catch (e, s) {
+      log('Could not set up the trip map', error: e, stackTrace: s);
+    }
+  }
+
+  /// Draws one at a time, so that quick route updates can't interleave.
+  void _redraw() => _drawing = _drawing.then((_) => _draw());
+
+  Future<void> _draw() async {
+    final lines = _lines;
+    final markers = _markers;
+    if (!mounted || lines == null || markers == null) return;
+    final colors = Theme.of(context).colorScheme;
+    final points = widget.route.map(_point).toList();
+
+    CircleAnnotationOptions marker(Point point, Color color) =>
+        CircleAnnotationOptions(
+          geometry: point,
+          circleColor: color.toARGB32(),
+          circleRadius: _markerRadius,
+          circleStrokeColor: colors.surface.toARGB32(),
+          circleStrokeWidth: _markerStrokeWidth,
+        );
+
+    try {
+      await lines.deleteAll();
+      await markers.deleteAll();
+      if (points.isEmpty) return;
+      if (points.length > 1) {
+        await lines.create(
+          PolylineAnnotationOptions(
+            geometry: LineString(
+              coordinates: [for (final p in points) p.coordinates],
+            ),
+            lineColor: colors.secondary.toARGB32(),
+            lineWidth: _lineWidth,
+          ),
+        );
+      }
+      await markers.createMulti([
+        marker(points.first, colors.primary),
+        if (points.length > 1) marker(points.last, colors.error),
+      ]);
+    } on Exception catch (e, s) {
+      log('Could not draw the trip route', error: e, stackTrace: s);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.isAvailable) {
-      return _Placeholder(widget.unavailableMessage, Icons.map_outlined);
-    }
-    if (widget.route.isEmpty) {
-      return _Placeholder(widget.emptyMessage, Icons.gps_not_fixed_rounded);
+    if (!widget.isAvailable || widget.route.isEmpty) {
+      _forgetMap();
+      _viewport = null;
+      return widget.isAvailable
+          ? _Placeholder(widget.emptyMessage, Icons.gps_not_fixed_rounded)
+          : _Placeholder(widget.unavailableMessage, Icons.map_outlined);
     }
 
-    final points = widget.route.map(_latLng).toList();
+    final brightness = Theme.of(context).brightness;
+    if (_viewport == null || brightness != _brightness) {
+      // A new map view follows; the old one's managers are gone with it.
+      _forgetMap();
+      _brightness = brightness;
+      _viewport = _initialViewport();
+    }
     return Semantics(
       label: context.l10n.tripMapLabel,
-      child: GoogleMap(
-        initialCameraPosition: CameraPosition(
-          target: widget.followsEnd ? points.last : points.first,
-          zoom: 15,
-        ),
+      child: widget.mapViewBuilder(
+        // The style is only read when the view is created.
+        key: ValueKey(brightness),
+        styleUri: brightness == Brightness.dark
+            ? MapboxStyles.DARK
+            : MapboxStyles.LIGHT,
+        viewport: _viewport!,
         onMapCreated: _onCreated,
-        zoomControlsEnabled: false,
-        myLocationButtonEnabled: false,
-        polylines: {
-          Polyline(
-            polylineId: const PolylineId('route'),
-            points: points,
-            color: Theme.of(context).colorScheme.secondary,
-            width: 5,
-          ),
-        },
-        markers: {
-          Marker(markerId: const MarkerId('start'), position: points.first),
-          if (points.length > 1)
-            Marker(markerId: const MarkerId('end'), position: points.last),
-        },
       ),
     );
   }
