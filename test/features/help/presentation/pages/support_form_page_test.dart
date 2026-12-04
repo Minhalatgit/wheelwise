@@ -1,3 +1,8 @@
+import 'package:wheelwise/core/links/domain/entities/app_link.dart';
+import 'package:wheelwise/core/links/presentation/bloc/link_bloc.dart';
+
+import '../../../../helpers/mocks/link_mocks.dart';
+
 import 'dart:convert';
 
 import 'package:bloc_test/bloc_test.dart';
@@ -35,7 +40,11 @@ void main() {
 
   setUpAll(() => registerFallbackValue(const SupportFormAttachmentRemoved()));
 
+  late MockLinkBloc links;
+
   setUp(() {
+    links = MockLinkBloc();
+    when(() => links.state).thenReturn(const LinkIdle());
     bloc = MockSupportFormBloc();
     when(() => bloc.state).thenReturn(const SupportFormReady());
   });
@@ -67,11 +76,14 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(
-        theme: theme ?? AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
+      BlocProvider<LinkBloc>.value(
+        value: links,
+        child: MaterialApp.router(
+          theme: theme ?? AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
       ),
     );
     if (settle) {
@@ -139,13 +151,13 @@ void main() {
     }
   });
 
-  testWidgets('Email us shows a coming-soon snackbar', (tester) async {
+  testWidgets('Email us opens an email to support', (tester) async {
     await pumpPage(tester);
 
     await tester.tap(find.text('Email us'));
     await tester.pump();
 
-    expect(find.text('Coming soon'), findsOneWidget);
+    verify(() => links.add(const LinkOpened(AppLink.supportEmail))).called(1);
   });
 
   testWidgets('an empty form shows inline errors and sends nothing', (

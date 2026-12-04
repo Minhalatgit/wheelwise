@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/links/domain/entities/app_link.dart';
+import '../../../../core/links/presentation/bloc/link_bloc.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/l10n_extension.dart';
@@ -59,8 +61,7 @@ class _SignInPageState extends State<SignInPage> {
     SocialProvider.apple => context.l10n.authProviderApple,
   };
 
-  void _showComingSoon() =>
-      context.showAppSnackBar(context.l10n.commonComingSoon);
+  void _open(AppLink link) => context.read<LinkBloc>().add(LinkOpened(link));
 
   @override
   Widget build(BuildContext context) {
@@ -150,8 +151,8 @@ class _SignInPageState extends State<SignInPage> {
                         onSelected: (provider) => context
                             .read<SignInBloc>()
                             .add(SignInProviderRequested(provider)),
-                        onTermsTap: _showComingSoon,
-                        onPrivacyTap: _showComingSoon,
+                        onTermsTap: () => _open(AppLink.terms),
+                        onPrivacyTap: () => _open(AppLink.privacyPolicy),
                       ),
                     ),
                     SizedBox(height: spacing.lg),

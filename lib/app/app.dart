@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection.dart';
+import '../core/links/presentation/bloc/link_bloc.dart';
+import '../core/links/presentation/widgets/link_feedback.dart';
 import '../core/widgets/dismiss_keyboard.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/oil_change/presentation/bloc/oil_reminder_bloc.dart';
@@ -49,16 +51,20 @@ class App extends StatelessWidget {
           create: (_) => getIt<TripRecordingBloc>(),
         ),
         BlocProvider<PushBloc>(create: (_) => getIt<PushBloc>()),
+        BlocProvider<LinkBloc>(create: (_) => getIt<LinkBloc>()),
       ],
       child: OilReminderSync(
         child: TripRecordingSync(
           child: PushSync(
             messengerKey: _messengerKey,
             onOpen: (type) => openPushDestination(router, type),
-            child: AppView(
-              flavor: flavor,
-              router: router,
+            child: LinkFeedback(
               messengerKey: _messengerKey,
+              child: AppView(
+                flavor: flavor,
+                router: router,
+                messengerKey: _messengerKey,
+              ),
             ),
           ),
         ),

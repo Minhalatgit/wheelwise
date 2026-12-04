@@ -83,6 +83,10 @@
   "@commonComingSoon": {
     "description": "Snackbar for actions that are not available yet."
   },
+  "commonLinkFailed": "Couldn't open that. Check that you have a browser or email app.",
+  "@commonLinkFailed": {
+    "description": "Snackbar when no app on the device can open a web page or email link."
+  },
   "commonComingSoonScreen": "This screen is coming soon.",
   "@commonComingSoonScreen": {
     "description": "Body of a placeholder screen that has not been built yet."
