@@ -9,6 +9,8 @@ import 'package:wheelwise/features/auth/presentation/pages/verify_email_page.dar
 import '../../../../helpers/mocks/auth_mocks.dart';
 import 'page_harness.dart';
 
+import 'package:wheelwise/features/auth/presentation/widgets/otp_code_field.dart';
+
 void main() {
   late MockVerifyEmailBloc bloc;
 
@@ -57,7 +59,7 @@ void main() {
   testWidgets('submits as soon as six digits are entered', (tester) async {
     await pump(tester);
 
-    await tester.enterText(find.byType(TextFormField), '123456');
+    await tester.enterText(find.byType(OtpCodeField), '123456');
     await tester.pump();
 
     verify(
@@ -67,7 +69,7 @@ void main() {
 
   testWidgets('shows an inline error for an incomplete code', (tester) async {
     await pump(tester);
-    await tester.enterText(find.byType(TextFormField), '123');
+    await tester.enterText(find.byType(OtpCodeField), '123');
 
     await tester.tap(find.text('Verify'));
     await tester.pump();

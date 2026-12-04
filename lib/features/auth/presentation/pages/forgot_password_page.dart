@@ -85,6 +85,7 @@ class ForgotPasswordPage extends StatelessWidget {
           ),
           body: SafeArea(
             child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.all(context.spacing.lg),
               child: switch (state.step) {
                 ForgotPasswordStep.email => _EmailStep(

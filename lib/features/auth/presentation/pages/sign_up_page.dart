@@ -86,6 +86,7 @@ class _SignUpPageState extends State<SignUpPage> {
         appBar: AppBar(),
         body: SafeArea(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.all(spacing.lg),
             child: Form(
               key: _formKey,
@@ -153,7 +154,8 @@ class _SignUpPageState extends State<SignUpPage> {
                         onPrivacyTap: _showComingSoon,
                       ),
                     ),
-                    SizedBox(height: spacing.lg),
+                    // The links' tap area already leaves room below them.
+                    SizedBox(height: spacing.sm),
                     BlocSelector<SignUpBloc, SignUpState, bool>(
                       selector: (state) => state is SignUpSubmitInProgress,
                       builder: (context, busy) => SubmitButton(
@@ -204,37 +206,81 @@ class _TermsCheckbox extends StatelessWidget {
   final VoidCallback onTermsTap;
   final VoidCallback onPrivacyTap;
 
+  /// Height and minimum width of everything tappable here.
+  static const double _tapTarget = kMinInteractiveDimension;
+
+  /// Width of a compact, shrink-wrapped [Checkbox].
+  static const double _checkboxSize = 32;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spacing = context.spacing;
     final theme = Theme.of(context);
     final error = errorText;
+    final textInset = _checkboxSize + spacing.xs;
+    // The text sits at the top of the tap area, close to the label above.
+    final linkStyle = TextButton.styleFrom(
+      minimumSize: const Size.square(_tapTarget),
+      padding: EdgeInsets.only(top: spacing.xs),
+      alignment: AlignmentDirectional.topStart,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CheckboxListTile(
-          value: value,
-          onChanged: (checked) => onChanged(checked ?? false),
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.authAcceptTermsLabel),
-        ),
-        Wrap(
-          spacing: context.spacing.sm,
-          children: [
-            TextButton(onPressed: onTermsTap, child: Text(l10n.authTermsLink)),
-            TextButton(
-              onPressed: onPrivacyTap,
-              child: Text(l10n.authPrivacyLink),
+        // The whole row toggles the box and is read as one control.
+        MergeSemantics(
+          child: InkWell(
+            onTap: () => onChanged(!value),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: _tapTarget),
+              child: Row(
+                spacing: spacing.xs,
+                children: [
+                  Checkbox(
+                    value: value,
+                    onChanged: (checked) => onChanged(checked ?? false),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  Expanded(
+                    child: Text(
+                      l10n.authAcceptTermsLabel,
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: textInset),
+          child: Wrap(
+            spacing: spacing.md,
+            children: [
+              TextButton(
+                style: linkStyle,
+                onPressed: onTermsTap,
+                child: Text(l10n.authTermsLink),
+              ),
+              TextButton(
+                style: linkStyle,
+                onPressed: onPrivacyTap,
+                child: Text(l10n.authPrivacyLink),
+              ),
+            ],
+          ),
         ),
         if (error != null)
-          Text(
-            error,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.error,
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: textInset),
+            child: Text(
+              error,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
             ),
           ),
       ],

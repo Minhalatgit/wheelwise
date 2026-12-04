@@ -15,6 +15,7 @@ import 'package:wheelwise/l10n/gen/app_localizations.dart';
 import '../../../../helpers/mocks/fuel_mocks.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../fuel_test_data.dart';
+import '../../../../helpers/keyboard.dart';
 
 void main() {
   late MockFuelFormBloc bloc;
@@ -270,4 +271,23 @@ void main() {
       expect(find.text(message), findsOneWidget);
     });
   }
+
+  testWidgets('keyboard "Next" walks the fields, "Done" closes it', (
+    tester,
+  ) async {
+    await pumpState(tester, creating());
+    Finder input(String name) => find.byKey(Key('fuelForm.$name'));
+
+    for (final (from, to) in [
+      ('odometer', 'litres'),
+      ('litres', 'price'),
+      ('price', 'station'),
+    ]) {
+      await pressKeyboardAction(tester, input(from), TextInputAction.next);
+      expect(hasFocus(tester, input(to)), isTrue, reason: '$from -> $to');
+    }
+    await pressKeyboardAction(tester, input('station'), TextInputAction.done);
+
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }

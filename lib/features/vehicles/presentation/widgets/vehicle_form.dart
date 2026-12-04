@@ -38,6 +38,7 @@ class VehicleForm extends StatefulWidget {
 }
 
 class _VehicleFormState extends State<VehicleForm> {
+  final _oilIntervalFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _make;
   late final TextEditingController _model;
@@ -76,6 +77,7 @@ class _VehicleFormState extends State<VehicleForm> {
 
   @override
   void dispose() {
+    _oilIntervalFocus.dispose();
     _make.dispose();
     _model.dispose();
     _year.dispose();
@@ -218,6 +220,8 @@ class _VehicleFormState extends State<VehicleForm> {
             SizedBox(height: spacing.md),
             TextFormField(
               controller: _odometer,
+              // Past the fuel type chips, which "Next" would stop on.
+              onEditingComplete: _oilIntervalFocus.requestFocus,
               keyboardType: TextInputType.number,
               inputFormatters: digitsOnly,
               textInputAction: TextInputAction.next,
@@ -252,6 +256,8 @@ class _VehicleFormState extends State<VehicleForm> {
             SizedBox(height: spacing.lg),
             TextFormField(
               controller: _oilInterval,
+              focusNode: _oilIntervalFocus,
+              textInputAction: TextInputAction.done,
               keyboardType: TextInputType.number,
               inputFormatters: digitsOnly,
               decoration: InputDecoration(

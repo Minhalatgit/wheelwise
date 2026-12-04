@@ -69,6 +69,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
         appBar: AppBar(),
         body: SafeArea(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.all(spacing.lg),
             child: Form(
               key: _formKey,

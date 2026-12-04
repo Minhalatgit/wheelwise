@@ -129,6 +129,7 @@ Every package below is approved. Each is added to `pubspec.yaml` by the ticket f
 | P2 Trips | `geocoding` | Start / end place names, e.g. "Clifton → DHA Phase 6" |
 | P3 Push | `firebase_core` | Required by FCM; per-flavor Firebase config files (needs the bundle ID) |
 | P3 Push | `firebase_messaging` | Device FCM token (saved to `device_tokens`) and receiving push notifications |
+| UI polish | `pinput` | Boxed 6-digit code input on verify email and forgot password (approved 2026-12-05) |
 | Later | `url_launcher` | Terms / Privacy links and "Email us", once the URLs and domain exist (snackbars until then) |
 
 **Dropped:** `permission_handler` (`geolocator` and `flutter_local_notifications` request their own permissions) and `sqflite` (a trip's points fit in a small file).

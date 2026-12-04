@@ -20,6 +20,7 @@ import 'package:wheelwise/features/profile/presentation/widgets/profile_avatar.d
 import 'package:wheelwise/l10n/gen/app_localizations.dart';
 
 import '../../../../helpers/mocks/profile_mocks.dart';
+import '../../../../helpers/keyboard.dart';
 
 void main() {
   late MockEditProfileBloc bloc;
@@ -343,5 +344,17 @@ void main() {
     await pumpPage(tester);
 
     expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('keyboard "Next" skips the read-only email', (tester) async {
+    await pumpPage(tester);
+
+    for (final (from, to) in [('Full name', 'Phone'), ('Phone', 'City')]) {
+      await pressKeyboardAction(tester, field(from), TextInputAction.next);
+      expect(hasFocus(tester, field(to)), isTrue, reason: '$from -> $to');
+    }
+    await pressKeyboardAction(tester, field('City'), TextInputAction.done);
+
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 }

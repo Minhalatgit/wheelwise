@@ -53,14 +53,17 @@ class _PasswordFieldState extends State<PasswordField> {
       ],
       decoration: InputDecoration(
         labelText: widget.label ?? l10n.authPasswordLabel,
-        suffixIcon: IconButton(
-          tooltip: _obscured ? l10n.authPasswordShow : l10n.authPasswordHide,
-          icon: Icon(
-            _obscured
-                ? Icons.visibility_outlined
-                : Icons.visibility_off_outlined,
+        // Skipped by "Next", which must land on the next field.
+        suffixIcon: ExcludeFocusTraversal(
+          child: IconButton(
+            tooltip: _obscured ? l10n.authPasswordShow : l10n.authPasswordHide,
+            icon: Icon(
+              _obscured
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
+            onPressed: () => setState(() => _obscured = !_obscured),
           ),
-          onPressed: () => setState(() => _obscured = !_obscured),
         ),
       ),
       onFieldSubmitted: widget.onFieldSubmitted,

@@ -10,6 +10,10 @@ import 'package:wheelwise/features/auth/presentation/pages/forgot_password_page.
 import '../../../../helpers/mocks/auth_mocks.dart';
 import 'page_harness.dart';
 
+import 'package:wheelwise/features/auth/presentation/widgets/otp_code_field.dart';
+
+import '../../../../helpers/keyboard.dart';
+
 void main() {
   late MockForgotPasswordBloc bloc;
 
@@ -115,7 +119,7 @@ void main() {
   testWidgets('step 2 submits six digits', (tester) async {
     await pump(tester, state: codeStep);
 
-    await tester.enterText(find.byType(TextFormField), '654321');
+    await tester.enterText(find.byType(OtpCodeField), '654321');
     await tester.pump();
 
     verify(() => bloc.add(const ForgotPasswordCodeSubmitted('654321')))
@@ -243,5 +247,17 @@ void main() {
       find.text('Password updated. Sign in with your new password.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('keyboard "Next" skips the show password button', (tester) async {
+    await pump(tester, state: newPasswordStep);
+
+    await pressKeyboardAction(
+      tester,
+      field('New password'),
+      TextInputAction.next,
+    );
+
+    expect(hasFocus(tester, field('Confirm new password')), isTrue);
   });
 }

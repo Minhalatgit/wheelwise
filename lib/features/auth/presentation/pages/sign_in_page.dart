@@ -100,6 +100,7 @@ class _SignInPageState extends State<SignInPage> {
       child: Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.all(spacing.lg),
             child: Form(
               key: _formKey,
