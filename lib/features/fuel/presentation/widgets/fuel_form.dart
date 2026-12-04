@@ -37,6 +37,7 @@ class FuelForm extends StatefulWidget {
 }
 
 class _FuelFormState extends State<FuelForm> {
+  final _stationFocus = FocusNode();
   static final _firstDate = DateTime(1950);
 
   /// Digits with at most two decimals, as the database stores them.
@@ -75,6 +76,7 @@ class _FuelFormState extends State<FuelForm> {
 
   @override
   void dispose() {
+    _stationFocus.dispose();
     _date.dispose();
     _odometer.dispose();
     _litres.dispose();
@@ -204,6 +206,8 @@ class _FuelFormState extends State<FuelForm> {
                 inputFormatters: _decimal,
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(labelText: l10n.fuelFormPriceLabel),
+                // Past the "full tank" box, which "Next" would stop on.
+                onEditingComplete: _stationFocus.requestFocus,
                 onChanged: (_) => setState(() {}),
                 validator: (value) =>
                     FuelEntryDetails.isValidPrice(
@@ -247,6 +251,8 @@ class _FuelFormState extends State<FuelForm> {
               TextFormField(
                 key: const Key('fuelForm.station'),
                 controller: _station,
+                focusNode: _stationFocus,
+                textInputAction: TextInputAction.done,
                 maxLength: FuelEntryDetails.stationMaxLength,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(

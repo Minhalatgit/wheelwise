@@ -51,6 +51,7 @@ class ExpenseForm extends StatefulWidget {
 }
 
 class _ExpenseFormState extends State<ExpenseForm> {
+  final _odometerFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _amount;
   late final TextEditingController _date;
@@ -85,6 +86,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
   @override
   void dispose() {
+    _odometerFocus.dispose();
     _amount.dispose();
     _date.dispose();
     _odometer.dispose();
@@ -160,6 +162,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
                   ),
                 ],
                 textInputAction: TextInputAction.next,
+                // Past the category and date, which aren't typed.
+                onEditingComplete: _odometerFocus.requestFocus,
                 style: theme.textTheme.headlineMedium,
                 decoration: InputDecoration(
                   labelText: l10n.expenseFormAmountLabel,
@@ -209,6 +213,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
               SizedBox(height: spacing.md),
               TextFormField(
                 controller: _odometer,
+                focusNode: _odometerFocus,
                 keyboardType: TextInputType.number,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -225,6 +230,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
               SizedBox(height: spacing.md),
               TextFormField(
                 controller: _note,
+                textInputAction: TextInputAction.done,
                 maxLength: ExpenseDetails.maxNoteLength,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(

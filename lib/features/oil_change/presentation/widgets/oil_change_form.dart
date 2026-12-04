@@ -155,6 +155,7 @@ class _OilChangeFormState extends State<OilChangeForm> {
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                 ],
+                textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
                   labelText: l10n.oilChangeFormCostLabel,
                   helperText: l10n.oilChangeFormCostHelper,

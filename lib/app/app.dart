@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/di/injection.dart';
+import '../core/widgets/dismiss_keyboard.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/oil_change/presentation/bloc/oil_reminder_bloc.dart';
 import '../features/oil_change/presentation/widgets/oil_reminder_sync.dart';
@@ -93,6 +94,7 @@ class AppView extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
+      builder: (context, child) => DismissKeyboard(child: child!),
       scaffoldMessengerKey: messengerKey,
     );
   }

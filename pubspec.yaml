@@ -31,6 +31,7 @@ dependencies:
   mapbox_maps_flutter: ^3.36.1
   material_ui: ^1.1.0
   path_provider: ^2.1.6
+  pinput: ^7.0.0
   shared_preferences: ^2.5.6
   sign_in_with_apple: ^8.2.0
   supabase_flutter: ^2.18.3

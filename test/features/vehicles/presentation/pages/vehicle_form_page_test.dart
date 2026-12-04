@@ -18,6 +18,7 @@ import 'package:wheelwise/l10n/gen/app_localizations.dart';
 
 import '../../../../helpers/mocks/vehicles_mocks.dart';
 import '../../vehicle_test_data.dart';
+import '../../../../helpers/keyboard.dart';
 
 void main() {
   late MockVehicleFormBloc bloc;
@@ -411,5 +412,29 @@ void main() {
 
     expect(find.text(previousPageText), findsOneWidget);
     expect(find.text('Vehicle deleted'), findsOneWidget);
+  });
+
+  testWidgets('keyboard "Next" walks the fields, "Done" closes it', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    for (final (from, to) in [
+      ('Make', 'Model'),
+      ('Model', 'Year'),
+      ('Year', 'Registration no.'),
+      ('Registration no.', 'Current odometer'),
+      ('Current odometer', 'Oil change interval'),
+    ]) {
+      await pressKeyboardAction(tester, field(from), TextInputAction.next);
+      expect(hasFocus(tester, field(to)), isTrue, reason: '$from -> $to');
+    }
+    await pressKeyboardAction(
+      tester,
+      field('Oil change interval'),
+      TextInputAction.done,
+    );
+
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 }

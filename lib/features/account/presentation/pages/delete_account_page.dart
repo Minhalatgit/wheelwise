@@ -139,6 +139,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                     autocorrect: false,
                     enableSuggestions: false,
                     textCapitalization: TextCapitalization.characters,
+                    textInputAction: TextInputAction.done,
                     decoration: InputDecoration(
                       labelText: l10n.accountDeleteConfirmLabel(word),
                       hintText: word,

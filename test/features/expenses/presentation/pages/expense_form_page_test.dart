@@ -19,6 +19,7 @@ import '../../../../helpers/mocks/expenses_mocks.dart';
 import '../../../vehicles/vehicle_test_data.dart';
 import '../../expense_test_data.dart';
 import 'expense_page_harness.dart';
+import '../../../../helpers/keyboard.dart';
 
 void main() {
   late MockExpenseFormBloc bloc;
@@ -251,5 +252,26 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => bloc.add(const ExpenseFormStarted())).called(1);
+  });
+
+  testWidgets('keyboard "Next" walks the fields, "Done" closes it', (
+    tester,
+  ) async {
+    await pumpPage(tester, ExpenseFormReady(adding));
+
+    for (final (from, to) in [
+      ('Amount', 'Odometer (optional)'),
+      ('Odometer (optional)', 'Note (optional)'),
+    ]) {
+      await pressKeyboardAction(tester, field(from), TextInputAction.next);
+      expect(hasFocus(tester, field(to)), isTrue, reason: '$from -> $to');
+    }
+    await pressKeyboardAction(
+      tester,
+      field('Note (optional)'),
+      TextInputAction.done,
+    );
+
+    expect(tester.testTextInput.isVisible, isFalse);
   });
 }

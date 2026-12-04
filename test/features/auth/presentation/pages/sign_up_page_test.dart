@@ -9,6 +9,7 @@ import 'package:wheelwise/features/auth/presentation/pages/sign_up_page.dart';
 
 import '../../../../helpers/mocks/auth_mocks.dart';
 import 'page_harness.dart';
+import '../../../../helpers/keyboard.dart';
 
 void main() {
   late MockSignUpBloc bloc;
@@ -197,5 +198,63 @@ void main() {
     await tapText(tester, 'Sign in');
 
     expect(find.text(routeStub(AppRouteNames.signIn)), findsOneWidget);
+  });
+
+  testWidgets('keyboard "Next" walks the fields, "Done" closes it', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    for (final (from, to) in [
+      ('Full name', 'Email'),
+      ('Email', 'Phone (optional)'),
+      ('Phone (optional)', 'Password'),
+    ]) {
+      await pressKeyboardAction(tester, field(from), TextInputAction.next);
+      expect(hasFocus(tester, field(to)), isTrue, reason: '$from -> $to');
+    }
+    await pressKeyboardAction(tester, field('Password'), TextInputAction.done);
+
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  for (final (name, theme) in themes) {
+    testWidgets('keeps the terms compact with 48px tap targets ($name)', (
+      tester,
+    ) async {
+      await pump(tester, theme: theme);
+      final label = find.text('I agree to the Terms and Privacy Policy');
+      final row = find
+          .ancestor(of: label, matching: find.byType(InkWell))
+          .first;
+      final terms = find.widgetWithText(TextButton, 'Terms');
+      final privacy = find.widgetWithText(TextButton, 'Privacy Policy');
+      await tester.ensureVisible(terms);
+
+      for (final target in [row, terms, privacy]) {
+        final size = tester.getSize(target);
+        expect(size.height, greaterThanOrEqualTo(48));
+        expect(size.width, greaterThanOrEqualTo(48));
+      }
+      // Between the label and the link text below it.
+      final gap =
+          tester.getTopLeft(find.text('Terms')).dy -
+          tester.getBottomLeft(label).dy;
+      expect(gap, inInclusiveRange(0, 20));
+      expect(
+        tester.getTopLeft(find.text('Terms')).dx,
+        tester.getTopLeft(label).dx,
+      );
+    });
+  }
+
+  testWidgets('the terms checkbox itself toggles too', (tester) async {
+    await pump(tester);
+    await tester.ensureVisible(find.byType(Checkbox));
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
   });
 }

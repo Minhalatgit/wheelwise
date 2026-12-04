@@ -17,6 +17,7 @@ import 'package:wheelwise/l10n/gen/app_localizations.dart';
 import '../../../../helpers/mocks/oil_change_mocks.dart';
 import '../../../vehicles/vehicle_test_data.dart';
 import '../../oil_change_test_data.dart';
+import '../../../../helpers/keyboard.dart';
 
 final themes = [('light', AppTheme.light), ('dark', AppTheme.dark)];
 
@@ -188,6 +189,25 @@ void main() {
         expect(event.cost, 7800);
       });
     }
+
+    testWidgets('keyboard "Next" walks the fields, "Done" closes it', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(OilChangeLogReady(corolla));
+      await pumpPage(tester, page());
+      Finder input(String name) => find.byKey(Key('oilChangeForm.$name'));
+
+      for (final (from, to) in [
+        ('odometer', 'description'),
+        ('description', 'cost'),
+      ]) {
+        await pressKeyboardAction(tester, input(from), TextInputAction.next);
+        expect(hasFocus(tester, input(to)), isTrue, reason: '$from -> $to');
+      }
+      await pressKeyboardAction(tester, input('cost'), TextInputAction.done);
+
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
 
     testWidgets('shows a snackbar when saving fails', (tester) async {
       whenListen(

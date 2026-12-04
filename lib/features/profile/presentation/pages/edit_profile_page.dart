@@ -73,6 +73,7 @@ class _EditProfileForm extends StatefulWidget {
 }
 
 class _EditProfileFormState extends State<_EditProfileForm> {
+  final _phoneFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _fullName;
   late final TextEditingController _phone;
@@ -91,6 +92,7 @@ class _EditProfileFormState extends State<_EditProfileForm> {
 
   @override
   void dispose() {
+    _phoneFocus.dispose();
     _fullName.dispose();
     _phone.dispose();
     _city.dispose();
@@ -151,6 +153,8 @@ class _EditProfileFormState extends State<_EditProfileForm> {
             SizedBox(height: spacing.lg),
             TextFormField(
               controller: _fullName,
+              // Past the read-only email.
+              onEditingComplete: _phoneFocus.requestFocus,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.name],
@@ -176,6 +180,7 @@ class _EditProfileFormState extends State<_EditProfileForm> {
             SizedBox(height: spacing.md),
             TextFormField(
               controller: _phone,
+              focusNode: _phoneFocus,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.telephoneNumber],
