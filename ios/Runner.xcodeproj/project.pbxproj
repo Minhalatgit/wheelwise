@@ -375,7 +375,7 @@
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "Wheelwise Dev";
-				GOOGLE_REVERSED_CLIENT_ID = "google-sign-in-unconfigured";
+				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.1043878202857-5h4qovcmntk9a8p7l9ub71g3soifht20";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -644,7 +644,7 @@
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "Wheelwise Dev";
-				GOOGLE_REVERSED_CLIENT_ID = "google-sign-in-unconfigured";
+				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.1043878202857-5h4qovcmntk9a8p7l9ub71g3soifht20";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -929,7 +929,7 @@
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "Wheelwise Dev";
-				GOOGLE_REVERSED_CLIENT_ID = "google-sign-in-unconfigured";
+				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.1043878202857-5h4qovcmntk9a8p7l9ub71g3soifht20";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
