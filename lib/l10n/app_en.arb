@@ -267,9 +267,19 @@
       }
     }
   },
-  "authSocialTermsNotice": "By continuing with Google or Apple, you agree to the Terms and Privacy Policy.",
+  "authSocialTermsNotice": "By continuing with Google or Apple, you agree to the {terms} and {privacy}.",
   "@authSocialTermsNotice": {
-    "description": "Notice under the Google and Apple buttons."
+    "description": "Notice under the Google and Apple buttons. The placeholders are replaced by the tappable, bold link texts authTermsLink and authPrivacyLink.",
+    "placeholders": {
+      "terms": {
+        "type": "String",
+        "example": "Terms"
+      },
+      "privacy": {
+        "type": "String",
+        "example": "Privacy Policy"
+      }
+    }
   },
   "authNoAccountPrompt": "New to Wheelwise?",
   "@authNoAccountPrompt": {
@@ -311,9 +321,19 @@
   "@authPhoneInvalid": {
     "description": "Inline error when the phone number contains invalid characters."
   },
-  "authAcceptTermsLabel": "I agree to the Terms and Privacy Policy",
+  "authAcceptTermsLabel": "I agree to the {terms} and {privacy}",
   "@authAcceptTermsLabel": {
-    "description": "Label of the checkbox the user must tick to create an account."
+    "description": "Label of the checkbox the user must tick to create an account. The placeholders are replaced by the tappable, bold link texts authTermsLink and authPrivacyLink.",
+    "placeholders": {
+      "terms": {
+        "type": "String",
+        "example": "Terms"
+      },
+      "privacy": {
+        "type": "String",
+        "example": "Privacy Policy"
+      }
+    }
   },
   "authAcceptTermsRequired": "Please agree to the Terms and Privacy Policy to continue",
   "@authAcceptTermsRequired": {

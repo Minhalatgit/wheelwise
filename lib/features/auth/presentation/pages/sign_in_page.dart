@@ -13,7 +13,6 @@ import '../../../../core/widgets/submit_button.dart';
 import '../../domain/entities/social_provider.dart';
 import '../bloc/sign_in_bloc.dart';
 import '../widgets/auth_failure_message.dart';
-import '../widgets/auth_header.dart';
 import '../widgets/email_field.dart';
 import '../widgets/password_field.dart';
 import '../widgets/social_sign_in_buttons.dart';
@@ -111,12 +110,7 @@ class _SignInPageState extends State<SignInPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(height: spacing.lg),
-                    const Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: AppLogo(),
-                    ),
-                    SizedBox(height: spacing.lg),
-                    AuthHeader(
+                    _SignInHeader(
                       title: l10n.appTitle,
                       message: l10n.authSignInSubtitle,
                     ),
@@ -180,6 +174,45 @@ class _SignInPageState extends State<SignInPage> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Logo on the left, title and subtitle on the right.
+class _SignInHeader extends StatelessWidget {
+  const _SignInHeader({required this.title, required this.message});
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final spacing = context.spacing;
+    return Padding(
+      padding: EdgeInsets.only(bottom: spacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const AppLogo(size: 64),
+          SizedBox(width: spacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.headlineMedium),
+                SizedBox(height: spacing.xs),
+                Text(
+                  message,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

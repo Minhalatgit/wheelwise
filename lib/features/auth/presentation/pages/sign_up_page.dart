@@ -15,6 +15,7 @@ import '../widgets/auth_failure_message.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/email_field.dart';
 import '../widgets/password_field.dart';
+import '../widgets/terms_linked_text.dart';
 
 /// Create account. On success the user enters the emailed code on the
 /// verify email screen.
@@ -155,7 +156,6 @@ class _SignUpPageState extends State<SignUpPage> {
                         onPrivacyTap: () => _open(AppLink.privacyPolicy),
                       ),
                     ),
-                    // The links' tap area already leaves room below them.
                     SizedBox(height: spacing.sm),
                     BlocSelector<SignUpBloc, SignUpState, bool>(
                       selector: (state) => state is SignUpSubmitInProgress,
@@ -207,7 +207,7 @@ class _TermsCheckbox extends StatelessWidget {
   final VoidCallback onTermsTap;
   final VoidCallback onPrivacyTap;
 
-  /// Height and minimum width of everything tappable here.
+  /// Height of the tappable row.
   static const double _tapTarget = kMinInteractiveDimension;
 
   /// Width of a compact, shrink-wrapped [Checkbox].
@@ -220,17 +220,13 @@ class _TermsCheckbox extends StatelessWidget {
     final theme = Theme.of(context);
     final error = errorText;
     final textInset = _checkboxSize + spacing.xs;
-    // The text sits at the top of the tap area, close to the label above.
-    final linkStyle = TextButton.styleFrom(
-      minimumSize: const Size.square(_tapTarget),
-      padding: EdgeInsets.only(top: spacing.xs),
-      alignment: AlignmentDirectional.topStart,
-    );
+    final style = theme.textTheme.bodyMedium;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // The whole row toggles the box and is read as one control.
+        // Tapping the plain text toggles the box; the bold links open their
+        // pages. Read as one control labelled with the whole sentence.
         MergeSemantics(
           child: InkWell(
             onTap: () => onChanged(!value),
@@ -246,32 +242,16 @@ class _TermsCheckbox extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                   ),
                   Expanded(
-                    child: Text(
-                      l10n.authAcceptTermsLabel,
-                      style: theme.textTheme.bodyLarge,
+                    child: TermsLinkedText(
+                      sentence: l10n.authAcceptTermsLabel,
+                      onTermsTap: onTermsTap,
+                      onPrivacyTap: onPrivacyTap,
+                      style: style,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsetsDirectional.only(start: textInset),
-          child: Wrap(
-            spacing: spacing.md,
-            children: [
-              TextButton(
-                style: linkStyle,
-                onPressed: onTermsTap,
-                child: Text(l10n.authTermsLink),
-              ),
-              TextButton(
-                style: linkStyle,
-                onPressed: onPrivacyTap,
-                child: Text(l10n.authPrivacyLink),
-              ),
-            ],
           ),
         ),
         if (error != null)

@@ -761,7 +761,17 @@ void _initLinks(Map<AppLink, Uri> links) {
   getIt
     ..registerLazySingleton<LinkLauncherDataSource>(
       () => LinkLauncherDataSourceImpl(
-        (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
+        // Web pages open in an in-app browser (SFSafariViewController /
+        // Custom Tabs) so the user stays in the app; mailto: goes to Mail.
+        (uri) async {
+          if (uri.scheme != 'https' && uri.scheme != 'http') {
+            return launchUrl(uri, mode: LaunchMode.externalApplication);
+          }
+          // For the in-app browser `false` only means the user closed it
+          // before the page finished loading; real failures throw.
+          await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+          return true;
+        },
       ),
     )
     ..registerLazySingleton<LinkRepository>(

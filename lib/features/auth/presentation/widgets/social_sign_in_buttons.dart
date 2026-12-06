@@ -5,6 +5,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/l10n_extension.dart';
 import '../../domain/entities/social_provider.dart';
+import 'terms_notice.dart';
 
 /// "Continue with Google", Sign in with Apple (iOS only) and the terms notice
 /// that applies to both.
@@ -66,24 +67,7 @@ class SocialSignInButtons extends StatelessWidget {
             ),
         ],
         SizedBox(height: spacing.sm),
-        Text(
-          l10n.authSocialTermsNotice,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: spacing.sm,
-          children: [
-            TextButton(onPressed: onTermsTap, child: Text(l10n.authTermsLink)),
-            TextButton(
-              onPressed: onPrivacyTap,
-              child: Text(l10n.authPrivacyLink),
-            ),
-          ],
-        ),
+        TermsNotice(onTermsTap: onTermsTap, onPrivacyTap: onPrivacyTap),
       ],
     );
   }

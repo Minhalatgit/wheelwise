@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wheelwise/core/links/domain/entities/app_link.dart';
 import 'package:wheelwise/core/links/presentation/bloc/link_bloc.dart';
@@ -61,6 +62,44 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  const agreement = 'I agree to the Terms and Privacy Policy';
+
+  Finder agreementText() => find.byWidgetPredicate(
+    (w) => w is RichText && w.text.toPlainText() == agreement,
+  );
+
+  /// Taps a bold link a little left of its middle: the exact middle can sit
+  /// on a glyph boundary that Flutter's text hit test skips.
+  Future<void> tapLink(WidgetTester tester, String label) async {
+    await tester.ensureVisible(agreementText());
+    await tester.pumpAndSettle();
+    final paragraph = tester.renderObject<RenderParagraph>(agreementText());
+    final start = paragraph.text.toPlainText().indexOf(label);
+    final box = paragraph
+        .getBoxesForSelection(
+          TextSelection(baseOffset: start, extentOffset: start + label.length),
+        )
+        .last;
+    await tester.tapAt(
+      paragraph.localToGlobal(box.toRect().center - const Offset(3, 0)),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// Taps the plain "I agree to the" part of the sentence.
+  Future<void> tapPlainText(WidgetTester tester) async {
+    await tester.ensureVisible(agreementText());
+    await tester.pumpAndSettle();
+    final paragraph = tester.renderObject<RenderParagraph>(agreementText());
+    final box = paragraph
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 'I agree'.length),
+        )
+        .first;
+    await tester.tapAt(paragraph.localToGlobal(box.toRect().center));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> fill(
     WidgetTester tester, {
     String phone = '',
@@ -88,10 +127,7 @@ void main() {
       expect(field('Email'), findsOneWidget);
       expect(field('Phone (optional)'), findsOneWidget);
       expect(field('Password'), findsOneWidget);
-      expect(
-        find.text('I agree to the Terms and Privacy Policy'),
-        findsOneWidget,
-      );
+      expect(agreementText(), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -127,7 +163,7 @@ void main() {
   testWidgets('submits the form once the terms box is ticked', (tester) async {
     await pump(tester);
     await fill(tester, phone: '0300 1234567');
-    await tapText(tester, 'I agree to the Terms and Privacy Policy');
+    await tapPlainText(tester);
 
     await tapCreate(tester);
 
@@ -149,11 +185,55 @@ void main() {
   ) async {
     await pump(tester);
 
-    await tapText(tester, 'Terms');
+    await tapLink(tester, 'Terms');
     verify(() => links.add(const LinkOpened(AppLink.terms))).called(1);
+    verifyNever(() => links.add(const LinkOpened(AppLink.privacyPolicy)));
 
-    await tapText(tester, 'Privacy Policy');
+    await tapLink(tester, 'Privacy Policy');
     verify(() => links.add(const LinkOpened(AppLink.privacyPolicy))).called(1);
+    verifyNever(() => links.add(const LinkOpened(AppLink.terms)));
+    // Opening a link leaves the box alone.
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+  });
+
+  testWidgets('the agreement has bold links and plain text around them', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    final bold = <String>[];
+    tester.widget<RichText>(agreementText()).text.visitChildren((span) {
+      if (span is TextSpan && span.style?.fontWeight == FontWeight.w700) {
+        bold.add(span.text!);
+      }
+      return true;
+    });
+    expect(bold, ['Terms', 'Privacy Policy']);
+  });
+
+  testWidgets('tapping the plain text toggles the box', (tester) async {
+    await pump(tester);
+
+    await tapPlainText(tester);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+
+    await tapPlainText(tester);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+  });
+
+  testWidgets('the checkbox is labelled with the whole sentence', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester);
+
+    final row = tester.getSemantics(
+      find.ancestor(of: agreementText(), matching: find.byType(InkWell)).first,
+    );
+    // The merged label joins the text pieces and links with line breaks.
+    final label = row.getSemanticsData().label.replaceAll(RegExp(r'\s+'), ' ');
+    expect(label, agreement);
+    handle.dispose();
   });
 
   testWidgets('opens verify email after the account is created', (
@@ -232,32 +312,22 @@ void main() {
   });
 
   for (final (name, theme) in themes) {
-    testWidgets('keeps the terms compact with 48px tap targets ($name)', (
+    testWidgets('shows the unchecked error without overflow ($name)', (
       tester,
     ) async {
       await pump(tester, theme: theme);
-      final label = find.text('I agree to the Terms and Privacy Policy');
-      final row = find
-          .ancestor(of: label, matching: find.byType(InkWell))
-          .first;
-      final terms = find.widgetWithText(TextButton, 'Terms');
-      final privacy = find.widgetWithText(TextButton, 'Privacy Policy');
-      await tester.ensureVisible(terms);
 
-      for (final target in [row, terms, privacy]) {
-        final size = tester.getSize(target);
-        expect(size.height, greaterThanOrEqualTo(48));
-        expect(size.width, greaterThanOrEqualTo(48));
-      }
-      // Between the label and the link text below it.
-      final gap =
-          tester.getTopLeft(find.text('Terms')).dy -
-          tester.getBottomLeft(label).dy;
-      expect(gap, inInclusiveRange(0, 20));
+      await tapCreate(tester);
+
       expect(
-        tester.getTopLeft(find.text('Terms')).dx,
-        tester.getTopLeft(label).dx,
+        find.text('Please agree to the Terms and Privacy Policy to continue'),
+        findsOneWidget,
       );
+      final row = find
+          .ancestor(of: agreementText(), matching: find.byType(InkWell))
+          .first;
+      expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+      expect(tester.takeException(), isNull);
     });
   }
 

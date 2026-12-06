@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wheelwise/core/links/domain/entities/app_link.dart';
 import 'package:wheelwise/core/links/presentation/bloc/link_bloc.dart';
@@ -14,6 +15,7 @@ import 'package:wheelwise/core/error/failures.dart';
 import 'package:wheelwise/features/auth/domain/entities/social_provider.dart';
 import 'package:wheelwise/features/auth/presentation/bloc/sign_in_bloc.dart';
 import 'package:wheelwise/features/auth/presentation/pages/sign_in_page.dart';
+import 'package:wheelwise/features/auth/presentation/widgets/terms_notice.dart';
 
 import '../../../../helpers/mocks/auth_mocks.dart';
 import 'page_harness.dart';
@@ -274,7 +276,30 @@ void main() {
     testWidgets('$label opens its page', (tester) async {
       await pump(tester);
 
-      await tapText(tester, label);
+      await tester.ensureVisible(find.textContaining('By continuing'));
+      await tester.pumpAndSettle();
+      // Tap near the middle of the link's last box: a link can wrap over two
+      // lines in the narrow test window.
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byType(TermsNotice),
+          matching: find.byType(RichText),
+        ),
+      );
+      final start = paragraph.text.toPlainText().indexOf(label);
+      final box = paragraph
+          .getBoxesForSelection(
+            TextSelection(
+              baseOffset: start,
+              extentOffset: start + label.length,
+            ),
+          )
+          .last;
+      // Offset from the exact middle, which can sit on a glyph boundary that
+      // Flutter's text hit test skips.
+      await tester.tapAt(
+        paragraph.localToGlobal(box.toRect().center - const Offset(3, 0)),
+      );
 
       verify(() => links.add(LinkOpened(link))).called(1);
     });
