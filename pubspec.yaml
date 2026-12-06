@@ -51,6 +51,7 @@ flutter:
 
   # Each flavor bundles only its own env file.
   assets:
+    - assets/images/
     - path: .env.dev
       flavors:
         - dev

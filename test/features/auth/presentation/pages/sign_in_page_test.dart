@@ -63,6 +63,7 @@ void main() {
       await pump(tester, theme: theme);
 
       expect(find.text('Wheelwise'), findsOneWidget);
+      expect(find.bySemanticsLabel('Wheelwise logo'), findsOneWidget);
       expect(field('Email'), findsOneWidget);
       expect(field('Password'), findsOneWidget);
       expect(find.text('Forgot password?'), findsOneWidget);

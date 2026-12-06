@@ -8,6 +8,7 @@ import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/l10n_extension.dart';
 import '../../../../core/utils/snackbar.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/widgets/submit_button.dart';
 import '../../domain/entities/social_provider.dart';
 import '../bloc/sign_in_bloc.dart';
@@ -109,7 +110,12 @@ class _SignInPageState extends State<SignInPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: spacing.xl),
+                    SizedBox(height: spacing.lg),
+                    const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AppLogo(),
+                    ),
+                    SizedBox(height: spacing.lg),
                     AuthHeader(
                       title: l10n.appTitle,
                       message: l10n.authSignInSubtitle,
