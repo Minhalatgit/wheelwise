@@ -18,7 +18,7 @@ import 'expense_page_harness.dart';
 
 void main() {
   late MockExpensesBloc bloc;
-  final loaded = ExpensesLoadSuccess(corolla, summary);
+  final loaded = ExpensesLoadSuccess(corolla, [corolla], summary);
 
   setUp(() => bloc = MockExpensesBloc());
 
@@ -76,7 +76,7 @@ void main() {
     testWidgets('shows an empty month ($name)', (tester) async {
       await pumpPage(
         tester,
-        ExpensesLoadSuccess(corolla, emptySummary),
+        ExpensesLoadSuccess(corolla, [corolla], emptySummary),
         theme: theme,
       );
 
@@ -126,7 +126,10 @@ void main() {
   });
 
   testWidgets('the empty month action opens the form', (tester) async {
-    await pumpPage(tester, ExpensesLoadSuccess(corolla, emptySummary));
+    await pumpPage(
+      tester,
+      ExpensesLoadSuccess(corolla, [corolla], emptySummary),
+    );
 
     await tester.tap(find.widgetWithText(FilledButton, 'Add expense'));
     await tester.pumpAndSettle();
@@ -158,7 +161,12 @@ void main() {
     whenListen(
       bloc,
       Stream<ExpensesState>.value(
-        ExpensesRefreshFailure(corolla, summary, const NetworkFailure()),
+        ExpensesRefreshFailure(
+          corolla,
+          [corolla],
+          summary,
+          const NetworkFailure(),
+        ),
       ),
       initialState: loaded,
     );

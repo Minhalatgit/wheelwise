@@ -34,25 +34,36 @@ final class FuelLogNoVehicle extends FuelLogState {
 
 /// A state with a month's fuel on screen.
 sealed class FuelLogLoaded extends FuelLogState {
-  FuelLogLoaded({required this.vehicle, required this.summary})
-    : super(summary.month);
+  FuelLogLoaded({
+    required this.vehicle,
+    required this.vehicles,
+    required this.summary,
+  }) : super(summary.month);
 
-  /// The default vehicle.
+  /// The vehicle shown: the default one unless the user picked another.
   final Vehicle vehicle;
+
+  /// All the user's vehicles, for the picker.
+  final List<Vehicle> vehicles;
   final FuelMonthSummary summary;
 
   @override
-  List<Object?> get props => [month, vehicle, summary];
+  List<Object?> get props => [month, vehicle, vehicles, summary];
 }
 
 final class FuelLogLoadSuccess extends FuelLogLoaded {
-  FuelLogLoadSuccess({required super.vehicle, required super.summary});
+  FuelLogLoadSuccess({
+    required super.vehicle,
+    required super.vehicles,
+    required super.summary,
+  });
 }
 
 /// Refreshing failed; the old data stays and a snackbar shows [failure].
 final class FuelLogRefreshFailure extends FuelLogLoaded {
   FuelLogRefreshFailure({
     required super.vehicle,
+    required super.vehicles,
     required super.summary,
     required this.failure,
   });
@@ -60,5 +71,5 @@ final class FuelLogRefreshFailure extends FuelLogLoaded {
   final Failure failure;
 
   @override
-  List<Object?> get props => [month, vehicle, summary, failure];
+  List<Object?> get props => [month, vehicle, vehicles, summary, failure];
 }

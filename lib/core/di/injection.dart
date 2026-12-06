@@ -179,6 +179,7 @@ import '../../features/vehicles/domain/usecases/get_vehicle_catalog.dart';
 import '../../features/vehicles/domain/usecases/set_default_vehicle.dart';
 import '../../features/vehicles/domain/usecases/update_vehicle.dart';
 import '../../features/vehicles/domain/usecases/watch_default_vehicle.dart';
+import '../../features/vehicles/domain/usecases/watch_vehicle_selection.dart';
 import '../../features/vehicles/domain/usecases/watch_vehicles.dart';
 import '../../features/vehicles/presentation/bloc/vehicle_catalog_bloc.dart';
 import '../../features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
@@ -375,10 +376,12 @@ void _initVehicles() {
     ..registerLazySingleton<VehicleRepository>(
       () => VehicleRepositoryImpl(getIt()),
     )
-    // Use cases. WatchDefaultVehicle is for Home, fuel, expenses and oil
-    // change.
+    // Use cases. WatchDefaultVehicle is for Home and trips;
+    // WatchVehicleSelection for fuel, expenses and oil change, which let the
+    // user pick a vehicle.
     ..registerLazySingleton(() => WatchVehicles(getIt()))
     ..registerLazySingleton(() => WatchDefaultVehicle(getIt()))
+    ..registerLazySingleton(() => WatchVehicleSelection(getIt()))
     ..registerLazySingleton(() => GetVehicle(getIt()))
     ..registerLazySingleton(() => AddVehicle(getIt()))
     ..registerLazySingleton(() => UpdateVehicle(getIt()))
@@ -421,13 +424,13 @@ void _initFuel() {
     // Blocs
     ..registerFactory(
       () => FuelLogBloc(
-        watchDefaultVehicle: getIt(),
+        watchVehicleSelection: getIt(),
         getFuelMonthSummary: getIt(),
       ),
     )
     ..registerFactory(
       () => FuelFormBloc(
-        watchDefaultVehicle: getIt(),
+        watchVehicleSelection: getIt(),
         getVehicle: getIt(),
         getFuelEntry: getIt(),
         addFuelEntry: getIt(),
@@ -456,12 +459,14 @@ void _initExpenses() {
     ..registerLazySingleton(() => DeleteExpense(getIt()))
     // Blocs
     ..registerFactory(
-      () =>
-          ExpensesBloc(watchDefaultVehicle: getIt(), getExpenseMonth: getIt()),
+      () => ExpensesBloc(
+        watchVehicleSelection: getIt(),
+        getExpenseMonth: getIt(),
+      ),
     )
     ..registerFactory(
       () => ExpenseFormBloc(
-        watchDefaultVehicle: getIt(),
+        watchVehicleSelection: getIt(),
         getVehicle: getIt(),
         getExpense: getIt(),
         addExpense: getIt(),
@@ -512,7 +517,7 @@ void _initOilChange() {
     // Blocs. OilReminderBloc is app-wide, provided at the app root.
     ..registerFactory(
       () => OilChangeBloc(
-        watchDefaultVehicle: getIt(),
+        watchVehicleSelection: getIt(),
         getOverview: getIt(),
         deleteOilChange: getIt(),
         updateSettings: getIt(),
@@ -521,7 +526,7 @@ void _initOilChange() {
     )
     ..registerFactory(
       () => OilChangeLogBloc(
-        watchDefaultVehicle: getIt(),
+        watchVehicleSelection: getIt(),
         getVehicle: getIt(),
         logOilChange: getIt(),
         syncReminders: getIt(),

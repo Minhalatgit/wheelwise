@@ -30,29 +30,33 @@ final class OilChangeLogNoVehicle extends OilChangeLogState {
 
 /// The form is on screen.
 sealed class OilChangeLogLoaded extends OilChangeLogState {
-  const OilChangeLogLoaded(this.vehicle);
+  const OilChangeLogLoaded(this.vehicle, [this.vehicles = const []]);
 
   final Vehicle vehicle;
+
+  /// All the user's vehicles, for the picker.
+  final List<Vehicle> vehicles;
 
   /// Whether Save may start (not while busy or once done).
   bool get acceptsSubmit =>
       this is OilChangeLogReady || this is OilChangeLogSubmitFailure;
 
   @override
-  List<Object?> get props => [vehicle];
+  List<Object?> get props => [vehicle, vehicles];
 }
 
 final class OilChangeLogReady extends OilChangeLogLoaded {
-  const OilChangeLogReady(super.vehicle);
+  const OilChangeLogReady(super.vehicle, [super.vehicles]);
 }
 
 final class OilChangeLogSubmitInProgress extends OilChangeLogLoaded {
-  const OilChangeLogSubmitInProgress(super.vehicle);
+  const OilChangeLogSubmitInProgress(super.vehicle, [super.vehicles]);
 }
 
 final class OilChangeLogSubmitSuccess extends OilChangeLogLoaded {
   const OilChangeLogSubmitSuccess(
-    super.vehicle, {
+    super.vehicle,
+    super.vehicles, {
     this.permissionDenied = false,
   });
 
@@ -60,14 +64,14 @@ final class OilChangeLogSubmitSuccess extends OilChangeLogLoaded {
   final bool permissionDenied;
 
   @override
-  List<Object?> get props => [vehicle, permissionDenied];
+  List<Object?> get props => [vehicle, vehicles, permissionDenied];
 }
 
 final class OilChangeLogSubmitFailure extends OilChangeLogLoaded {
-  const OilChangeLogSubmitFailure(super.vehicle, this.failure);
+  const OilChangeLogSubmitFailure(super.vehicle, super.vehicles, this.failure);
 
   final Failure failure;
 
   @override
-  List<Object?> get props => [vehicle, failure];
+  List<Object?> get props => [vehicle, vehicles, failure];
 }

@@ -106,12 +106,18 @@ class FuelFormPage extends StatelessWidget {
               actionLabel: l10n.vehicleAddAction,
               onAction: () => _addVehicle(context),
             ),
-            FuelFormLoaded(:final vehicle, :final entry) => FuelForm(
-              vehicle: vehicle,
-              initial: entry,
-              onSubmit: (details) =>
-                  context.read<FuelFormBloc>().add(FuelFormSubmitted(details)),
-            ),
+            FuelFormLoaded(:final vehicle, :final vehicles, :final entry) =>
+              FuelForm(
+                vehicle: vehicle,
+                vehicles: vehicles,
+                initial: entry,
+                onVehicleSelected: (vehicle) => context
+                    .read<FuelFormBloc>()
+                    .add(FuelFormVehicleSelected(vehicle)),
+                onSubmit: (details) => context.read<FuelFormBloc>().add(
+                  FuelFormSubmitted(details),
+                ),
+              ),
           },
         ),
       ),

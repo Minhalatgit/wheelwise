@@ -739,6 +739,10 @@
   "@vehicleGarageEmpty": {
     "description": "Garage tab message when the user has no vehicles yet."
   },
+  "vehiclePickerTitle": "Choose a vehicle",
+  "@vehiclePickerTitle": {
+    "description": "Title of the sheet that lists the user's vehicles, opened from the vehicle chip on the fuel, expense and oil change screens."
+  },
   "vehicleAddAction": "Add vehicle",
   "@vehicleAddAction": {
     "description": "Button that opens the Add vehicle form (Garage empty state, Garage list)."

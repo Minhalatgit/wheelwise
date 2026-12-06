@@ -2,6 +2,7 @@ import 'package:wheelwise/features/vehicles/domain/entities/fuel_type.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle_catalog.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle_details.dart';
+import 'package:wheelwise/features/vehicles/domain/entities/vehicle_selection.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle_type.dart';
 
 /// Shared sample data for the vehicles tests.
@@ -90,3 +91,10 @@ const testCatalog = VehicleCatalog({
     'Suzuki': ['GS 150'],
   },
 });
+
+/// A selection of [vehicle] among [vehicles] (just [vehicle] by default).
+VehicleSelection selectionOf(Vehicle? vehicle, {List<Vehicle>? vehicles}) =>
+    VehicleSelection(
+      selected: vehicle,
+      vehicles: vehicles ?? (vehicle == null ? const [] : [vehicle]),
+    );

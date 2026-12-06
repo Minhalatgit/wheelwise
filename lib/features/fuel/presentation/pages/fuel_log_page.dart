@@ -11,13 +11,13 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/month_switcher.dart';
+import '../../../vehicles/presentation/widgets/vehicle_picker_chip.dart';
 import '../../domain/entities/fuel_entry.dart';
 import '../bloc/fuel_log_bloc.dart';
 import '../widgets/fuel_entry_tile.dart';
 import '../widgets/fuel_stats_card.dart';
-import '../widgets/fuel_vehicle_chip.dart';
 
-/// The default vehicle's fuel, one month at a time.
+/// A vehicle's fuel (the default vehicle at first), one month at a time.
 class FuelLogPage extends StatelessWidget {
   const FuelLogPage({super.key, this.currentMonth});
 
@@ -25,8 +25,16 @@ class FuelLogPage extends StatelessWidget {
   final DateTime? currentMonth;
 
   Future<void> _openForm(BuildContext context, {FuelEntry? entry}) async {
+    // A new entry opens for the vehicle shown here.
+    final state = context.read<FuelLogBloc>().state;
     final saved = entry == null
-        ? await context.pushNamed<bool>(AppRouteNames.fuelNew)
+        ? await context.pushNamed<bool>(
+            AppRouteNames.fuelNew,
+            queryParameters: {
+              if (state is FuelLogLoaded)
+                AppRouteParams.vehicle: state.vehicle.id,
+            },
+          )
         : await context.pushNamed<bool>(
             AppRouteNames.fuelEdit,
             pathParameters: {AppRouteParams.id: entry.id},
@@ -94,27 +102,34 @@ class FuelLogPage extends StatelessWidget {
         actionLabel: l10n.vehicleAddAction,
         onAction: () => context.pushNamed<bool>(AppRouteNames.vehicleNew),
       ),
-      FuelLogLoaded(:final vehicle, :final summary) => _Content(
-        header: FuelVehicleChip(vehicle: vehicle),
-        children: summary.entries.isEmpty
-            ? [
-                EmptyView(
-                  message: l10n.fuelLogEmpty,
-                  icon: Icons.local_gas_station_outlined,
-                  actionLabel: l10n.fuelAddAction,
-                  onAction: () => _openForm(context),
-                ),
-              ]
-            : [
-                FuelStatsCard(summary: summary),
-                for (final entry in summary.entries)
-                  FuelEntryTile(
-                    key: ValueKey(entry.id),
-                    entry: entry,
-                    onTap: () => _openForm(context, entry: entry),
+      FuelLogLoaded(:final vehicle, :final vehicles, :final summary) =>
+        _Content(
+          header: VehiclePickerChip(
+            vehicle: vehicle,
+            vehicles: vehicles,
+            onSelected: (vehicle) => context.read<FuelLogBloc>().add(
+              FuelLogVehicleSelected(vehicle.id),
+            ),
+          ),
+          children: summary.entries.isEmpty
+              ? [
+                  EmptyView(
+                    message: l10n.fuelLogEmpty,
+                    icon: Icons.local_gas_station_outlined,
+                    actionLabel: l10n.fuelAddAction,
+                    onAction: () => _openForm(context),
                   ),
-              ],
-      ),
+                ]
+              : [
+                  FuelStatsCard(summary: summary),
+                  for (final entry in summary.entries)
+                    FuelEntryTile(
+                      key: ValueKey(entry.id),
+                      entry: entry,
+                      onTap: () => _openForm(context, entry: entry),
+                    ),
+                ],
+        ),
     };
   }
 }

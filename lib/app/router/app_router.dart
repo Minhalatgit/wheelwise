@@ -132,6 +132,10 @@ abstract final class AppRouteParams {
   /// Query parameter: the email on verify email (required) and forgot
   /// password (optional pre-fill).
   static const String email = 'email';
+
+  /// Query parameter on the add forms (fuel, expense, oil change): the id of
+  /// the vehicle the form opens for; without it, the default vehicle.
+  static const String vehicle = 'vehicle';
 }
 
 /// Builds the app's router.
@@ -370,7 +374,12 @@ abstract final class AppRouter {
       path: AppRoutes.fuelNew,
       name: AppRouteNames.fuelNew,
       builder: (context, state) => BlocProvider(
-        create: (_) => getIt<FuelFormBloc>()..add(const FuelFormStarted()),
+        create: (_) => getIt<FuelFormBloc>()
+          ..add(
+            FuelFormStarted(
+              vehicleId: state.uri.queryParameters[AppRouteParams.vehicle],
+            ),
+          ),
         child: const FuelFormPage(),
       ),
     ),
@@ -401,8 +410,12 @@ abstract final class AppRouter {
       path: AppRoutes.expenseNew,
       name: AppRouteNames.expenseNew,
       builder: (context, state) => BlocProvider(
-        create: (_) =>
-            getIt<ExpenseFormBloc>()..add(const ExpenseFormStarted()),
+        create: (_) => getIt<ExpenseFormBloc>()
+          ..add(
+            ExpenseFormStarted(
+              vehicleId: state.uri.queryParameters[AppRouteParams.vehicle],
+            ),
+          ),
         child: const ExpenseFormPage(),
       ),
     ),
@@ -435,8 +448,12 @@ abstract final class AppRouter {
       path: AppRoutes.oilChangeLog,
       name: AppRouteNames.oilChangeLog,
       builder: (context, state) => BlocProvider(
-        create: (_) =>
-            getIt<OilChangeLogBloc>()..add(const OilChangeLogStarted()),
+        create: (_) => getIt<OilChangeLogBloc>()
+          ..add(
+            OilChangeLogStarted(
+              vehicleId: state.uri.queryParameters[AppRouteParams.vehicle],
+            ),
+          ),
         child: const OilChangeLogPage(),
       ),
     ),

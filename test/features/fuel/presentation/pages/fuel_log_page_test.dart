@@ -27,6 +27,7 @@ void main() {
 
   FuelLogLoadSuccess loaded() => FuelLogLoadSuccess(
     vehicle: testVehicle,
+    vehicles: [testVehicle],
     summary: fuelSummary(
       entries: [
         fuelEntry(),
@@ -68,6 +69,7 @@ void main() {
         tester,
         FuelLogLoadSuccess(
           vehicle: testVehicle,
+          vehicles: [testVehicle],
           summary: fuelSummary(entries: []),
         ),
         theme: theme,
@@ -84,6 +86,7 @@ void main() {
       tester,
       FuelLogLoadSuccess(
         vehicle: testVehicle,
+        vehicles: [testVehicle],
         summary: fuelSummary(average: null),
       ),
     );
@@ -131,6 +134,7 @@ void main() {
       Stream<FuelLogState>.value(
         FuelLogRefreshFailure(
           vehicle: testVehicle,
+          vehicles: [testVehicle],
           summary: fuelSummary(),
           failure: const NetworkFailure(),
         ),
@@ -191,7 +195,7 @@ void main() {
     }
 
     for (final (target, location) in [
-      ('Add fuel', '/fuel/new'),
+      ('Add fuel', '/fuel/new?vehicle=v1'),
       ('Shell Clifton', '/fuel/f1/edit'),
     ]) {
       testWidgets('$location, then refreshes after a save', (tester) async {

@@ -1,11 +1,11 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:wheelwise/features/vehicles/domain/usecases/watch_vehicle_selection.dart';
 import 'package:wheelwise/core/error/failures.dart';
 import 'package:wheelwise/core/media/domain/entities/image_source_type.dart';
 import 'package:wheelwise/core/media/domain/usecases/pick_image.dart';
 import 'package:wheelwise/core/result/result.dart';
-import 'package:wheelwise/core/usecase/usecase.dart';
 import 'package:wheelwise/features/expenses/domain/entities/expense_category.dart';
 import 'package:wheelwise/features/expenses/domain/usecases/add_expense.dart';
 import 'package:wheelwise/features/expenses/domain/usecases/delete_expense.dart';
@@ -22,7 +22,7 @@ import '../../../vehicles/vehicle_test_data.dart';
 import '../../expense_test_data.dart';
 
 void main() {
-  late MockWatchDefaultVehicle watch;
+  late MockWatchVehicleSelection watch;
   late MockGetVehicle getVehicle;
   late MockGetExpense getExpense;
   late MockAddExpense add;
@@ -30,7 +30,7 @@ void main() {
   late MockDeleteExpense delete;
   late MockPickImage pick;
 
-  final adding = ExpenseFormData(vehicle: corolla);
+  final adding = ExpenseFormData(vehicle: corolla, vehicles: [corolla]);
   final editing = ExpenseFormData(vehicle: corolla, expense: service);
   final submitted = ExpenseFormSubmitted(
     category: ExpenseCategory.parking,
@@ -39,7 +39,7 @@ void main() {
   );
 
   setUpAll(() {
-    registerFallbackValue(const NoParams());
+    registerFallbackValue(const WatchVehicleSelectionParams());
     registerFallbackValue(const GetVehicleParams(''));
     registerFallbackValue(const GetExpenseParams(''));
     registerFallbackValue(AddExpenseParams(details: details));
@@ -51,14 +51,15 @@ void main() {
   });
 
   setUp(() {
-    watch = MockWatchDefaultVehicle();
+    watch = MockWatchVehicleSelection();
     getVehicle = MockGetVehicle();
     getExpense = MockGetExpense();
     add = MockAddExpense();
     update = MockUpdateExpense();
     delete = MockDeleteExpense();
     pick = MockPickImage();
-    when(() => watch(any())).thenAnswer((_) => Stream.value(Success(corolla)));
+    when(() => watch(any()))
+        .thenAnswer((_) => Stream.value(Success(selectionOf(corolla))));
     when(() => getVehicle(any())).thenAnswer((_) async => Success(corolla));
     when(() => getExpense(any())).thenAnswer((_) async => Success(service));
     when(() => add(any())).thenAnswer((_) async => Success(carWash));
@@ -68,7 +69,7 @@ void main() {
   });
 
   ExpenseFormBloc build() => ExpenseFormBloc(
-    watchDefaultVehicle: watch,
+    watchVehicleSelection: watch,
     getVehicle: getVehicle,
     getExpense: getExpense,
     addExpense: add,
@@ -89,10 +90,38 @@ void main() {
     );
 
     blocTest<ExpenseFormBloc, ExpenseFormState>(
+      'can open for another vehicle, and Retry keeps it',
+      setUp: () =>
+          when(() => watch(WatchVehicleSelectionParams(vehicleId: honda.id)))
+              .thenAnswer(
+                (_) => Stream.value(
+                  Success(selectionOf(honda, vehicles: [corolla, honda])),
+                ),
+              ),
+      build: build,
+      act: (bloc) async {
+        bloc.add(ExpenseFormStarted(vehicleId: honda.id));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const ExpenseFormStarted());
+      },
+      expect: () {
+        final onHonda = ExpenseFormReady(
+          ExpenseFormData(vehicle: honda, vehicles: [corolla, honda]),
+        );
+        return [
+          const ExpenseFormLoadInProgress(),
+          onHonda,
+          const ExpenseFormLoadInProgress(),
+          onHonda,
+        ];
+      },
+    );
+
+    blocTest<ExpenseFormBloc, ExpenseFormState>(
       'reports no vehicle',
       setUp: () =>
           when(() => watch(any()))
-              .thenAnswer((_) => Stream.value(const Success(null))),
+              .thenAnswer((_) => Stream.value(Success(selectionOf(null)))),
       build: build,
       act: (bloc) => bloc.add(const ExpenseFormStarted()),
       skip: 1,
@@ -219,6 +248,58 @@ void main() {
       expect(data, editing);
       expect(data.showsStoredReceipt, isTrue);
     });
+  });
+
+  group('vehicle selected', () {
+    final both = ExpenseFormData(vehicle: corolla, vehicles: [corolla, honda]);
+
+    blocTest<ExpenseFormBloc, ExpenseFormState>(
+      'switches a new expense to the picked vehicle, keeping the photo',
+      build: build,
+      seed: () => ExpenseFormReady(both.withPhoto(photo)),
+      act: (bloc) => bloc.add(ExpenseFormVehicleSelected(honda)),
+      expect: () => [
+        ExpenseFormReady(both.withPhoto(photo).withVehicle(honda)),
+      ],
+    );
+
+    blocTest<ExpenseFormBloc, ExpenseFormState>(
+      'ignores a vehicle that is not in the list',
+      build: build,
+      seed: () => ExpenseFormReady(adding),
+      act: (bloc) => bloc.add(ExpenseFormVehicleSelected(honda)),
+      expect: () => const <ExpenseFormState>[],
+    );
+
+    blocTest<ExpenseFormBloc, ExpenseFormState>(
+      'keeps the vehicle of an edited expense',
+      build: build,
+      seed: () => ExpenseFormReady(
+        ExpenseFormData(
+          vehicle: corolla,
+          vehicles: [corolla, honda],
+          expense: service,
+        ),
+      ),
+      act: (bloc) => bloc.add(ExpenseFormVehicleSelected(honda)),
+      expect: () => const <ExpenseFormState>[],
+    );
+
+    blocTest<ExpenseFormBloc, ExpenseFormState>(
+      'saves the expense for the picked vehicle',
+      build: build,
+      seed: () => ExpenseFormReady(both),
+      act: (bloc) async {
+        bloc.add(ExpenseFormVehicleSelected(honda));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(submitted);
+      },
+      verify: (_) {
+        final params =
+            verify(() => add(captureAny())).captured.single as AddExpenseParams;
+        expect(params.details.vehicleId, honda.id);
+      },
+    );
   });
 
   group('submitted', () {

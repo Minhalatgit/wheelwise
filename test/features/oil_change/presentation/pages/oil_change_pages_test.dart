@@ -78,7 +78,7 @@ void main() {
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        show(OilChangeLoadSuccess(corolla, overview));
+        show(OilChangeLoadSuccess(corolla, [corolla], overview));
 
         await pumpPage(tester, page(), theme: theme);
 
@@ -91,7 +91,7 @@ void main() {
     }
 
     testWidgets('explains an empty history', (tester) async {
-      show(OilChangeLoadSuccess(corolla, emptyOverview));
+      show(OilChangeLoadSuccess(corolla, [corolla], emptyOverview));
       await pumpPage(tester, page());
 
       expect(find.text('No oil changes logged yet.'), findsOneWidget);
@@ -113,7 +113,7 @@ void main() {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      show(OilChangeLoadSuccess(corolla, overview));
+      show(OilChangeLoadSuccess(corolla, [corolla], overview));
       await pumpPage(tester, page());
 
       await tester.tap(find.byKey(const Key('oilChange.timeReminder')));
@@ -131,7 +131,7 @@ void main() {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      show(OilChangeLoadSuccess(corolla, overview));
+      show(OilChangeLoadSuccess(corolla, [corolla], overview));
       await pumpPage(tester, page());
 
       await tester.tap(find.text('Log an oil change'));
@@ -145,8 +145,8 @@ void main() {
     testWidgets('shows a snackbar when permission is refused', (tester) async {
       whenListen(
         bloc,
-        Stream.value(OilChangePermissionDenied(corolla, overview)),
-        initialState: OilChangeLoadSuccess(corolla, overview),
+        Stream.value(OilChangePermissionDenied(corolla, [corolla], overview)),
+        initialState: OilChangeLoadSuccess(corolla, [corolla], overview),
       );
       await pumpPage(tester, page());
 
@@ -213,7 +213,7 @@ void main() {
       whenListen(
         bloc,
         Stream<OilChangeLogState>.value(
-          OilChangeLogSubmitFailure(corolla, const NetworkFailure()),
+          OilChangeLogSubmitFailure(corolla, [corolla], const NetworkFailure()),
         ),
         initialState: OilChangeLogReady(corolla),
       );

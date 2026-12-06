@@ -7,7 +7,7 @@ import '../../../../core/utils/l10n_extension.dart';
 import '../../../../core/utils/thousands_separator.dart';
 import '../../../../core/widgets/submit_button.dart';
 import '../../../vehicles/domain/entities/vehicle.dart';
-import '../../../vehicles/presentation/widgets/vehicle_labels.dart';
+import '../../../vehicles/presentation/widgets/vehicle_picker_chip.dart';
 import '../../domain/entities/oil_change_details.dart';
 import '../bloc/oil_change_log_bloc.dart';
 
@@ -16,11 +16,15 @@ class OilChangeForm extends StatefulWidget {
   const OilChangeForm({
     super.key,
     required this.vehicle,
+    this.vehicles = const [],
+    this.onVehicleSelected,
     required this.onSubmit,
     this.today,
   });
 
   final Vehicle vehicle;
+  final List<Vehicle> vehicles;
+  final ValueChanged<Vehicle>? onVehicleSelected;
   final ValueChanged<OilChangeLogSubmitted> onSubmit;
 
   /// The default and latest date. Tests pass a fixed value.
@@ -47,6 +51,15 @@ class _OilChangeFormState extends State<OilChangeForm> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _showDate();
+  }
+
+  @override
+  void didUpdateWidget(OilChangeForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Another vehicle: its odometer reading replaces the prefilled one.
+    if (oldWidget.vehicle.id != widget.vehicle.id) {
+      _odometer.text = GroupedNumber.formatInt(widget.vehicle.odometerKm);
+    }
   }
 
   @override
@@ -100,9 +113,10 @@ class _OilChangeFormState extends State<OilChangeForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                widget.vehicle.displayName(l10n),
-                style: Theme.of(context).textTheme.titleMedium,
+              VehiclePickerChip(
+                vehicle: widget.vehicle,
+                vehicles: widget.vehicles,
+                onSelected: widget.onVehicleSelected,
               ),
               SizedBox(height: spacing.md),
               TextFormField(

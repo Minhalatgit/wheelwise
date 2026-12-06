@@ -6,9 +6,10 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/media/domain/entities/image_source_type.dart';
 import '../../../../core/media/domain/usecases/pick_image.dart';
 import '../../../../core/result/result.dart';
-import '../../../../core/usecase/usecase.dart';
 import '../../../vehicles/domain/usecases/get_vehicle.dart';
-import '../../../vehicles/domain/usecases/watch_default_vehicle.dart';
+import '../../../vehicles/domain/entities/vehicle.dart';
+import '../../../vehicles/domain/entities/vehicle_selection.dart';
+import '../../../vehicles/domain/usecases/watch_vehicle_selection.dart';
 import '../../domain/entities/expense_category.dart';
 import '../../domain/entities/expense_details.dart';
 import '../../domain/usecases/add_expense.dart';
@@ -24,7 +25,7 @@ part 'expense_form_state.dart';
 /// holds the receipt photo and loads, saves and deletes the expense.
 class ExpenseFormBloc extends Bloc<ExpenseFormEvent, ExpenseFormState> {
   ExpenseFormBloc({
-    required this._watchDefaultVehicle,
+    required this._watchVehicleSelection,
     required this._getVehicle,
     required this._getExpense,
     required this._addExpense,
@@ -33,19 +34,23 @@ class ExpenseFormBloc extends Bloc<ExpenseFormEvent, ExpenseFormState> {
     required this._pickImage,
   }) : super(const ExpenseFormInitial()) {
     on<ExpenseFormStarted>(_onStarted, transformer: restartable());
+    on<ExpenseFormVehicleSelected>(_onVehicleSelected);
     on<ExpenseFormPhotoPicked>(_onPhotoPicked, transformer: droppable());
     on<ExpenseFormPhotoRemoved>(_onPhotoRemoved);
     on<ExpenseFormSubmitted>(_onSubmitted, transformer: droppable());
     on<ExpenseFormDeleted>(_onDeleted, transformer: droppable());
   }
 
-  final WatchDefaultVehicle _watchDefaultVehicle;
+  final WatchVehicleSelection _watchVehicleSelection;
   final GetVehicle _getVehicle;
   final GetExpense _getExpense;
   final AddExpense _addExpense;
   final UpdateExpense _updateExpense;
   final DeleteExpense _deleteExpense;
   final PickImage _pickImage;
+
+  /// The vehicle id the new-expense form was opened for.
+  String? _openedFor;
 
   Future<void> _onStarted(
     ExpenseFormStarted event,
@@ -57,11 +62,16 @@ class ExpenseFormBloc extends Bloc<ExpenseFormEvent, ExpenseFormState> {
         ExpenseFormLoadFailure(failure: failure, expenseId: id);
 
     if (id == null) {
-      final result = await _watchDefaultVehicle(const NoParams()).first;
+      // Retry keeps the vehicle the form was opened for.
+      final vehicleId = _openedFor = event.vehicleId ?? _openedFor;
+      final result = await _watchVehicleSelection(
+        WatchVehicleSelectionParams(vehicleId: vehicleId),
+      ).first;
       emit(switch (result) {
-        Success(:final data?) => ExpenseFormReady(
-          ExpenseFormData(vehicle: data),
-        ),
+        Success(data: VehicleSelection(:final selected?, :final vehicles)) =>
+          ExpenseFormReady(
+            ExpenseFormData(vehicle: selected, vehicles: vehicles),
+          ),
         Success() => const ExpenseFormNoVehicle(),
         Err(:final failure) => failed(failure),
       });
@@ -80,6 +90,18 @@ class ExpenseFormBloc extends Bloc<ExpenseFormEvent, ExpenseFormState> {
           Err(:final failure) => failed(failure),
         });
     }
+  }
+
+  /// Switches a new expense to another vehicle; the field values stay.
+  void _onVehicleSelected(
+    ExpenseFormVehicleSelected event,
+    Emitter<ExpenseFormState> emit,
+  ) {
+    final current = state;
+    if (current is! ExpenseFormLoaded || !current.acceptsActions) return;
+    final data = current.data;
+    if (data.expense != null || !data.vehicles.contains(event.vehicle)) return;
+    emit(ExpenseFormReady(data.withVehicle(event.vehicle)));
   }
 
   Future<void> _onPhotoPicked(

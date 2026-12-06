@@ -4,7 +4,7 @@ import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../../../core/utils/l10n_extension.dart';
 import '../../../vehicles/domain/entities/vehicle.dart';
-import '../../../vehicles/presentation/widgets/vehicle_labels.dart';
+import '../../../vehicles/presentation/widgets/vehicle_picker_chip.dart';
 import '../../domain/entities/oil_change.dart';
 import '../../domain/entities/oil_change_overview.dart';
 
@@ -13,6 +13,8 @@ class OilChangeView extends StatelessWidget {
   const OilChangeView({
     super.key,
     required this.vehicle,
+    this.vehicles = const [],
+    this.onVehicleSelected,
     required this.overview,
     required this.onKmReminderChanged,
     required this.onTimeReminderChanged,
@@ -21,6 +23,8 @@ class OilChangeView extends StatelessWidget {
   });
 
   final Vehicle vehicle;
+  final List<Vehicle> vehicles;
+  final ValueChanged<Vehicle>? onVehicleSelected;
   final OilChangeOverview overview;
   final ValueChanged<bool> onKmReminderChanged;
   final ValueChanged<bool> onTimeReminderChanged;
@@ -38,7 +42,11 @@ class OilChangeView extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.all(spacing.md),
       children: [
-        Text(vehicle.displayName(l10n), style: theme.textTheme.titleMedium),
+        VehiclePickerChip(
+          vehicle: vehicle,
+          vehicles: vehicles,
+          onSelected: onVehicleSelected,
+        ),
         SizedBox(height: spacing.sm),
         _StatusCard(vehicle: vehicle, overview: overview),
         SizedBox(height: spacing.md),

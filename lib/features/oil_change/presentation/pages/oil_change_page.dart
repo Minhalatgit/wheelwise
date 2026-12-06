@@ -14,12 +14,20 @@ import '../../domain/entities/oil_change.dart';
 import '../bloc/oil_change_bloc.dart';
 import '../widgets/oil_change_view.dart';
 
-/// The default vehicle's oil change status, reminders and history.
+/// A vehicle's oil change status, reminders and history (the default vehicle
+/// at first).
 class OilChangePage extends StatelessWidget {
   const OilChangePage({super.key});
 
   Future<void> _openLog(BuildContext context) async {
-    final saved = await context.pushNamed<bool>(AppRouteNames.oilChangeLog);
+    // The form opens for the vehicle shown here.
+    final state = context.read<OilChangeBloc>().state;
+    final saved = await context.pushNamed<bool>(
+      AppRouteNames.oilChangeLog,
+      queryParameters: {
+        if (state is OilChangeLoaded) AppRouteParams.vehicle: state.vehicle.id,
+      },
+    );
     if (saved == true && context.mounted) {
       context.read<OilChangeBloc>().add(const OilChangeRefreshed());
     }
@@ -73,13 +81,17 @@ class OilChangePage extends StatelessWidget {
               onRetry: () =>
                   context.read<OilChangeBloc>().add(const OilChangeRequested()),
             ),
-            OilChangeLoaded(:final vehicle, :final overview) =>
+            OilChangeLoaded(:final vehicle, :final vehicles, :final overview) =>
               RefreshIndicator.adaptive(
                 onRefresh: () async => context.read<OilChangeBloc>().add(
                   const OilChangeRefreshed(),
                 ),
                 child: OilChangeView(
                   vehicle: vehicle,
+                  vehicles: vehicles,
+                  onVehicleSelected: (vehicle) => context
+                      .read<OilChangeBloc>()
+                      .add(OilChangeVehicleSelected(vehicle.id)),
                   overview: overview,
                   onKmReminderChanged: (value) => context
                       .read<OilChangeBloc>()

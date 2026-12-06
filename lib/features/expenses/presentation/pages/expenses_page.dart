@@ -12,18 +12,27 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/month_switcher.dart';
+import '../../../vehicles/domain/entities/vehicle.dart';
+import '../../../vehicles/presentation/widgets/vehicle_picker_chip.dart';
 import '../../domain/entities/expense.dart';
 import '../bloc/expenses_bloc.dart';
 import '../widgets/expense_month_view.dart';
-import '../widgets/expense_vehicle_label.dart';
 
-/// The default vehicle's expenses, one month at a time.
+/// A vehicle's expenses (the default vehicle at first), one month at a time.
 class ExpensesPage extends StatelessWidget {
   const ExpensesPage({super.key});
 
   Future<void> _openForm(BuildContext context, [Expense? expense]) async {
+    // A new expense opens for the vehicle shown here.
+    final state = context.read<ExpensesBloc>().state;
     final saved = expense == null
-        ? await context.pushNamed<bool>(AppRouteNames.expenseNew)
+        ? await context.pushNamed<bool>(
+            AppRouteNames.expenseNew,
+            queryParameters: {
+              if (state is ExpensesLoaded)
+                AppRouteParams.vehicle: state.vehicle.id,
+            },
+          )
         : await context.pushNamed<bool>(
             AppRouteNames.expenseEdit,
             pathParameters: {AppRouteParams.id: expense.id},
@@ -45,11 +54,17 @@ class ExpensesPage extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final vehicle = switch (state) {
-          ExpensesLoaded(:final vehicle) => vehicle,
-          ExpensesLoadInProgress(:final vehicle) ||
-          ExpensesLoadFailure(:final vehicle) => vehicle,
-          ExpensesInitial() || ExpensesNoVehicle() => null,
+        final (vehicle, vehicles) = switch (state) {
+          ExpensesLoaded(:final vehicle, :final vehicles) => (
+            vehicle,
+            vehicles,
+          ),
+          ExpensesLoadInProgress(:final vehicle, :final vehicles) ||
+          ExpensesLoadFailure(
+            :final vehicle,
+            :final vehicles,
+          ) => (vehicle, vehicles),
+          ExpensesInitial() || ExpensesNoVehicle() => (null, const <Vehicle>[]),
         };
 
         return Scaffold(
@@ -75,7 +90,13 @@ class ExpensesPage extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if (vehicle != null)
-                          ExpenseVehicleLabel(vehicle: vehicle),
+                          VehiclePickerChip(
+                            vehicle: vehicle,
+                            vehicles: vehicles,
+                            onSelected: (vehicle) => context
+                                .read<ExpensesBloc>()
+                                .add(ExpensesVehicleSelected(vehicle.id)),
+                          ),
                         IntrinsicWidth(
                           child: MonthSwitcher(
                             month: state.month,

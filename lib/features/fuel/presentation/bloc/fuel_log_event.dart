@@ -18,6 +18,16 @@ final class FuelLogRefreshed extends FuelLogEvent {
   const FuelLogRefreshed();
 }
 
+/// The user picked another vehicle to look at.
+final class FuelLogVehicleSelected extends FuelLogEvent {
+  const FuelLogVehicleSelected(this.vehicleId);
+
+  final String vehicleId;
+
+  @override
+  List<Object?> get props => [vehicleId];
+}
+
 /// The user moved to another month.
 final class FuelLogMonthChanged extends FuelLogEvent {
   const FuelLogMonthChanged(this.month);

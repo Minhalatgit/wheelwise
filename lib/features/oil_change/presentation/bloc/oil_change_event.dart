@@ -7,9 +7,25 @@ sealed class OilChangeEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// First load, and Retry: (re)subscribes to the default vehicle.
-final class OilChangeRequested extends OilChangeEvent {
+/// Events that (re)subscribe to the vehicle. They share one handler, so the
+/// newest one wins.
+sealed class OilChangeSubscriptionEvent extends OilChangeEvent {
+  const OilChangeSubscriptionEvent();
+}
+
+/// First load, and Retry: (re)subscribes to the shown vehicle.
+final class OilChangeRequested extends OilChangeSubscriptionEvent {
   const OilChangeRequested();
+}
+
+/// The user picked another vehicle to look at.
+final class OilChangeVehicleSelected extends OilChangeSubscriptionEvent {
+  const OilChangeVehicleSelected(this.vehicleId);
+
+  final String vehicleId;
+
+  @override
+  List<Object?> get props => [vehicleId];
 }
 
 /// Events that load the screen; the newest one wins.
@@ -25,7 +41,7 @@ final class OilChangeRefreshed extends OilChangeReloadEvent {
 final class _OilChangeVehicleReceived extends OilChangeReloadEvent {
   const _OilChangeVehicleReceived(this.result);
 
-  final Result<Vehicle?> result;
+  final Result<VehicleSelection> result;
 
   // Never equal: a repeated failure must still be handled.
   @override

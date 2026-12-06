@@ -65,8 +65,12 @@ class OilChangeLogPage extends StatelessWidget {
               const OilChangeLogStarted(),
             ),
           ),
-          OilChangeLogLoaded(:final vehicle) => OilChangeForm(
+          OilChangeLogLoaded(:final vehicle, :final vehicles) => OilChangeForm(
             vehicle: vehicle,
+            vehicles: vehicles,
+            onVehicleSelected: (vehicle) => context
+                .read<OilChangeLogBloc>()
+                .add(OilChangeLogVehicleSelected(vehicle)),
             onSubmit: (event) => context.read<OilChangeLogBloc>().add(event),
           ),
         },

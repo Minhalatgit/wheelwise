@@ -11,9 +11,9 @@ import '../../../../core/widgets/empty_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/image_source_sheet.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../../vehicles/presentation/widgets/vehicle_picker_chip.dart';
 import '../bloc/expense_form_bloc.dart';
 import '../widgets/expense_form.dart';
-import '../widgets/expense_vehicle_label.dart';
 import '../widgets/receipt_field.dart';
 
 /// Add expense and Edit expense (with Delete). Pops with `true` after a save
@@ -114,7 +114,15 @@ class ExpenseFormPage extends StatelessWidget {
             // their values while saving and after a failure.
             ExpenseFormLoaded(:final data) => ExpenseForm(
               initial: data.expense,
-              header: ExpenseVehicleLabel(vehicle: data.vehicle),
+              header: VehiclePickerChip(
+                vehicle: data.vehicle,
+                vehicles: data.vehicles,
+                onSelected: state.acceptsActions
+                    ? (vehicle) => context.read<ExpenseFormBloc>().add(
+                        ExpenseFormVehicleSelected(vehicle),
+                      )
+                    : null,
+              ),
               isBusy: state is ExpenseFormSubmitInProgress,
               receipt: ReceiptField(
                 newReceipt: data.newReceipt,

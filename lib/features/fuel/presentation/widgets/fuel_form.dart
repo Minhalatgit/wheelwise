@@ -7,10 +7,10 @@ import '../../../../core/utils/l10n_extension.dart';
 import '../../../../core/utils/thousands_separator.dart';
 import '../../../../core/widgets/submit_button.dart';
 import '../../../vehicles/domain/entities/vehicle.dart';
+import '../../../vehicles/presentation/widgets/vehicle_picker_chip.dart';
 import '../../domain/entities/fuel_entry.dart';
 import '../../domain/entities/fuel_entry_details.dart';
 import '../bloc/fuel_form_bloc.dart';
-import 'fuel_vehicle_chip.dart';
 
 /// The fuel form's fields and Save button. Values live in this widget
 /// (temporary UI state); Save hands them to [onSubmit] once valid.
@@ -18,12 +18,18 @@ class FuelForm extends StatefulWidget {
   const FuelForm({
     super.key,
     required this.vehicle,
+    this.vehicles = const [],
+    this.onVehicleSelected,
     required this.initial,
     required this.onSubmit,
     this.today,
   });
 
   final Vehicle vehicle;
+
+  /// The vehicles the picker offers; empty when the vehicle is fixed.
+  final List<Vehicle> vehicles;
+  final ValueChanged<Vehicle>? onVehicleSelected;
 
   /// The entry being edited, or `null` when adding one.
   final FuelEntry? initial;
@@ -140,7 +146,11 @@ class _FuelFormState extends State<FuelForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FuelVehicleChip(vehicle: widget.vehicle),
+              VehiclePickerChip(
+                vehicle: widget.vehicle,
+                vehicles: widget.vehicles,
+                onSelected: widget.onVehicleSelected,
+              ),
               SizedBox(height: spacing.md),
               TextFormField(
                 key: const Key('fuelForm.date'),

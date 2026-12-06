@@ -9,12 +9,25 @@ sealed class ExpenseFormEvent extends Equatable {
 
 /// Opens the form: [expenseId] is `null` when adding.
 final class ExpenseFormStarted extends ExpenseFormEvent {
-  const ExpenseFormStarted({this.expenseId});
+  const ExpenseFormStarted({this.expenseId, this.vehicleId});
 
   final String? expenseId;
 
+  /// The vehicle a new expense opens for; `null` is the default vehicle.
+  final String? vehicleId;
+
   @override
-  List<Object?> get props => [expenseId];
+  List<Object?> get props => [expenseId, vehicleId];
+}
+
+/// The user picked another vehicle for the new expense.
+final class ExpenseFormVehicleSelected extends ExpenseFormEvent {
+  const ExpenseFormVehicleSelected(this.vehicle);
+
+  final Vehicle vehicle;
+
+  @override
+  List<Object?> get props => [vehicle];
 }
 
 final class ExpenseFormPhotoPicked extends ExpenseFormEvent {

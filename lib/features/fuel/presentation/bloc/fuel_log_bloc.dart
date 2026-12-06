@@ -4,20 +4,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../../../core/result/result.dart';
-import '../../../../core/usecase/usecase.dart';
 import '../../../vehicles/domain/entities/vehicle.dart';
-import '../../../vehicles/domain/usecases/watch_default_vehicle.dart';
+import '../../../vehicles/domain/entities/vehicle_selection.dart';
+import '../../../vehicles/domain/usecases/watch_vehicle_selection.dart';
 import '../../domain/entities/fuel_month_summary.dart';
 import '../../domain/usecases/get_fuel_month_summary.dart';
 
 part 'fuel_log_event.dart';
 part 'fuel_log_state.dart';
 
-/// The Fuel log of the default vehicle, one month at a time. It reloads when
-/// the default vehicle changes (including its odometer).
+/// The Fuel log of one vehicle, one month at a time: the default vehicle until
+/// the user picks another, for as long as the screen is open. It reloads when
+/// the vehicle changes (including its odometer).
 class FuelLogBloc extends Bloc<FuelLogEvent, FuelLogState> {
   FuelLogBloc({
-    required this._watchDefaultVehicle,
+    required this._watchVehicleSelection,
     required this._getFuelMonthSummary,
     DateTime Function() clock = DateTime.now,
   }) : super(FuelLogInitial(_monthOf(clock()))) {
@@ -26,18 +27,24 @@ class FuelLogBloc extends Bloc<FuelLogEvent, FuelLogState> {
     on<FuelLogEvent>(_onEvent, transformer: restartable());
   }
 
-  final WatchDefaultVehicle _watchDefaultVehicle;
+  final WatchVehicleSelection _watchVehicleSelection;
   final GetFuelMonthSummary _getFuelMonthSummary;
 
   /// The month asked for; set before the first await, so a later refresh
   /// uses it even if the state hasn't caught up.
   late DateTime _month = state.month;
 
+  /// The vehicle picked by the user; `null` follows the default vehicle.
+  String? _vehicleId;
+
   static DateTime _monthOf(DateTime date) => DateTime(date.year, date.month);
 
   Future<void> _onEvent(FuelLogEvent event, Emitter<FuelLogState> emit) {
     if (event case FuelLogMonthChanged(:final month)) {
       _month = _monthOf(month);
+    }
+    if (event case FuelLogVehicleSelected(:final vehicleId)) {
+      _vehicleId = vehicleId;
     }
     final month = _month;
     // A refresh keeps what is on screen, unless it belongs to another month.
@@ -48,28 +55,32 @@ class FuelLogBloc extends Bloc<FuelLogEvent, FuelLogState> {
     if (!keepsContent) emit(FuelLogLoadInProgress(month));
 
     return emit.forEach(
-      _watchDefaultVehicle(const NoParams()).asyncMap(_load(month)),
+      _watchVehicleSelection(WatchVehicleSelectionParams(vehicleId: _vehicleId))
+          .asyncMap(_load(month)),
       onData: (next) => next(state),
     );
   }
 
   /// Loads [month] for each default vehicle value, as a function of the
   /// state at the time the result is emitted.
-  Future<FuelLogState Function(FuelLogState)> Function(Result<Vehicle?>) _load(
-    DateTime month,
-  ) => (result) async {
+  Future<FuelLogState Function(FuelLogState)> Function(Result<VehicleSelection>)
+  _load(DateTime month) => (result) async {
     switch (result) {
       case Err(:final failure):
         return (current) => _failed(current, month, failure);
-      case Success(data: null):
+      case Success(data: VehicleSelection(selected: null)):
         return (_) => FuelLogNoVehicle(month);
-      case Success(data: final Vehicle vehicle):
+      case Success(
+        data: VehicleSelection(:final Vehicle selected, :final vehicles),
+      ):
+        final vehicle = selected;
         final summary = await _getFuelMonthSummary(
           GetFuelMonthSummaryParams(vehicleId: vehicle.id, month: month),
         );
         return (current) => switch (summary) {
           Success(:final data) => FuelLogLoadSuccess(
             vehicle: vehicle,
+            vehicles: vehicles,
             summary: data,
           ),
           // Never keep another vehicle's entries on screen.
@@ -88,6 +99,7 @@ class FuelLogBloc extends Bloc<FuelLogEvent, FuelLogState> {
   ) => current is FuelLogLoaded && current.month == month
       ? FuelLogRefreshFailure(
           vehicle: current.vehicle,
+          vehicles: current.vehicles,
           summary: current.summary,
           failure: failure,
         )

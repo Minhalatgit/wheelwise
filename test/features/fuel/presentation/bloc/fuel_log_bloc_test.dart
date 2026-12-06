@@ -3,19 +3,21 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:wheelwise/features/vehicles/domain/usecases/watch_vehicle_selection.dart';
 import 'package:wheelwise/core/error/failures.dart';
 import 'package:wheelwise/core/result/result.dart';
-import 'package:wheelwise/core/usecase/usecase.dart';
 import 'package:wheelwise/features/fuel/domain/usecases/get_fuel_month_summary.dart';
 import 'package:wheelwise/features/fuel/presentation/bloc/fuel_log_bloc.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle.dart';
+import 'package:wheelwise/features/vehicles/domain/entities/vehicle_selection.dart';
 
 import '../../../../helpers/mocks/fuel_mocks.dart';
 import '../../../../helpers/mocks/vehicles_mocks.dart';
+import '../../../vehicles/vehicle_test_data.dart' show honda, selectionOf;
 import '../../fuel_test_data.dart';
 
 void main() {
-  late MockWatchDefaultVehicle watch;
+  late MockWatchVehicleSelection watch;
   late MockGetFuelMonthSummary getSummary;
 
   final november = DateTime(2026, 11);
@@ -28,30 +30,33 @@ void main() {
     month: november,
   );
 
-  void vehicleIs(Result<Vehicle?> result) =>
+  void vehicleIs(Result<VehicleSelection> result) =>
       when(() => watch(any())).thenAnswer((_) => Stream.value(result));
 
   setUpAll(() {
-    registerFallbackValue(const NoParams());
+    registerFallbackValue(const WatchVehicleSelectionParams());
     registerFallbackValue(decemberParams);
   });
 
   setUp(() {
-    watch = MockWatchDefaultVehicle();
+    watch = MockWatchVehicleSelection();
     getSummary = MockGetFuelMonthSummary();
-    vehicleIs(Success(testVehicle));
+    vehicleIs(Success(selectionOf(testVehicle)));
     when(() => getSummary(decemberParams))
         .thenAnswer((_) async => Success(fuelSummary()));
   });
 
   FuelLogBloc build() => FuelLogBloc(
-    watchDefaultVehicle: watch,
+    watchVehicleSelection: watch,
     getFuelMonthSummary: getSummary,
     clock: () => today,
   );
 
-  FuelLogLoadSuccess loaded() =>
-      FuelLogLoadSuccess(vehicle: testVehicle, summary: fuelSummary());
+  FuelLogLoadSuccess loaded() => FuelLogLoadSuccess(
+    vehicle: testVehicle,
+    vehicles: [testVehicle],
+    summary: fuelSummary(),
+  );
 
   test('starts on the current month', () {
     expect(build().state, FuelLogInitial(december));
@@ -67,7 +72,7 @@ void main() {
 
   blocTest<FuelLogBloc, FuelLogState>(
     'reports that there is no vehicle',
-    setUp: () => vehicleIs(const Success(null)),
+    setUp: () => vehicleIs(Success(selectionOf(null))),
     build: build,
     act: (bloc) => bloc.add(const FuelLogRequested()),
     expect: () => [FuelLogLoadInProgress(december), FuelLogNoVehicle(december)],
@@ -109,6 +114,7 @@ void main() {
     expect: () => [
       FuelLogRefreshFailure(
         vehicle: testVehicle,
+        vehicles: [testVehicle],
         summary: fuelSummary(),
         failure: const NetworkFailure(),
       ),
@@ -126,6 +132,7 @@ void main() {
     expect: () => [
       FuelLogLoadSuccess(
         vehicle: testVehicle,
+        vehicles: [testVehicle],
         summary: fuelSummary(average: 13),
       ),
     ],
@@ -147,13 +154,14 @@ void main() {
       FuelLogLoadInProgress(november),
       FuelLogLoadSuccess(
         vehicle: testVehicle,
+        vehicles: [testVehicle],
         summary: fuelSummary(month: november),
       ),
     ],
     verify: (_) => verify(() => getSummary(novemberParams)).called(2),
   );
 
-  late StreamController<Result<Vehicle?>> vehicleStream;
+  late StreamController<Result<VehicleSelection>> vehicleStream;
 
   blocTest<FuelLogBloc, FuelLogState>(
     "drops the old vehicle's entries when the new one fails to load",
@@ -179,8 +187,8 @@ void main() {
         ),
       ).thenAnswer((_) async => const Err(ServerFailure()));
       vehicleStream
-        ..add(Success(testVehicle))
-        ..add(Success(other));
+        ..add(Success(selectionOf(testVehicle)))
+        ..add(Success(selectionOf(other)));
     },
     tearDown: () => vehicleStream.close(),
     build: build,
@@ -189,6 +197,47 @@ void main() {
       FuelLogLoadInProgress(december),
       loaded(),
       FuelLogLoadFailure(december, const ServerFailure()),
+    ],
+  );
+
+  blocTest<FuelLogBloc, FuelLogState>(
+    'follows the vehicle the user picks instead of the default',
+    setUp: () {
+      final other = honda;
+      final both = selectionOf(testVehicle, vehicles: [testVehicle, other]);
+      when(() => watch(const WatchVehicleSelectionParams()))
+          .thenAnswer((_) => Stream.value(Success(both)));
+      when(() => watch(WatchVehicleSelectionParams(vehicleId: other.id)))
+          .thenAnswer(
+            (_) => Stream.value(
+              Success(selectionOf(other, vehicles: [testVehicle, other])),
+            ),
+          );
+      when(
+        () => getSummary(
+          GetFuelMonthSummaryParams(vehicleId: other.id, month: december),
+        ),
+      ).thenAnswer((_) async => Success(fuelSummary()));
+    },
+    build: build,
+    act: (bloc) async {
+      bloc.add(const FuelLogRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(FuelLogVehicleSelected(honda.id));
+    },
+    expect: () => [
+      FuelLogLoadInProgress(december),
+      FuelLogLoadSuccess(
+        vehicle: testVehicle,
+        vehicles: [testVehicle, honda],
+        summary: fuelSummary(),
+      ),
+      FuelLogLoadInProgress(december),
+      FuelLogLoadSuccess(
+        vehicle: honda,
+        vehicles: [testVehicle, honda],
+        summary: fuelSummary(),
+      ),
     ],
   );
 }

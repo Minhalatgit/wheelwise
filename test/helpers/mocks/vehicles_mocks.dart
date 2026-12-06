@@ -11,6 +11,7 @@ import 'package:wheelwise/features/vehicles/domain/usecases/get_vehicle_catalog.
 import 'package:wheelwise/features/vehicles/domain/usecases/set_default_vehicle.dart';
 import 'package:wheelwise/features/vehicles/domain/usecases/update_vehicle.dart';
 import 'package:wheelwise/features/vehicles/domain/usecases/watch_default_vehicle.dart';
+import 'package:wheelwise/features/vehicles/domain/usecases/watch_vehicle_selection.dart';
 import 'package:wheelwise/features/vehicles/domain/usecases/watch_vehicles.dart';
 import 'package:wheelwise/features/vehicles/presentation/bloc/vehicle_catalog_bloc.dart';
 import 'package:wheelwise/features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
@@ -24,6 +25,8 @@ class MockVehicleRepository extends Mock implements VehicleRepository {}
 class MockWatchVehicles extends Mock implements WatchVehicles {}
 
 class MockWatchDefaultVehicle extends Mock implements WatchDefaultVehicle {}
+
+class MockWatchVehicleSelection extends Mock implements WatchVehicleSelection {}
 
 class MockGetVehicle extends Mock implements GetVehicle {}
 

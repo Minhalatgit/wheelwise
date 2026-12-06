@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:wheelwise/core/error/failures.dart';
 import 'package:wheelwise/core/result/result.dart';
-import 'package:wheelwise/core/usecase/usecase.dart';
+import 'package:wheelwise/features/vehicles/domain/usecases/watch_vehicle_selection.dart';
 import 'package:wheelwise/features/oil_change/domain/entities/oil_change_overview.dart';
 import 'package:wheelwise/features/oil_change/domain/usecases/delete_oil_change.dart';
 import 'package:wheelwise/features/oil_change/domain/usecases/get_oil_change_overview.dart';
@@ -17,7 +17,7 @@ import '../../../vehicles/vehicle_test_data.dart';
 import '../../oil_change_test_data.dart';
 
 void main() {
-  late MockWatchDefaultVehicle watch;
+  late MockWatchVehicleSelection watch;
   late MockGetOilChangeOverview getOverview;
   late MockDeleteOilChange delete;
   late MockUpdateOilReminderSettings update;
@@ -29,7 +29,7 @@ void main() {
   final timed = OilChangeOverview(history: overview.history, settings: timeOn);
 
   setUpAll(() {
-    registerFallbackValue(const NoParams());
+    registerFallbackValue(const WatchVehicleSelectionParams());
     registerFallbackValue(const GetOilChangeOverviewParams('v1'));
     registerFallbackValue(const DeleteOilChangeParams('o1'));
     registerFallbackValue(
@@ -43,12 +43,13 @@ void main() {
   });
 
   setUp(() {
-    watch = MockWatchDefaultVehicle();
+    watch = MockWatchVehicleSelection();
     getOverview = MockGetOilChangeOverview();
     delete = MockDeleteOilChange();
     update = MockUpdateOilReminderSettings();
     sync = MockSyncOilReminders();
-    when(() => watch(any())).thenAnswer((_) => Stream.value(Success(corolla)));
+    when(() => watch(any()))
+        .thenAnswer((_) => Stream.value(Success(selectionOf(corolla))));
     when(() => getOverview(any())).thenAnswer((_) async => Success(overview));
     when(() => delete(any())).thenAnswer((_) async => const Success(null));
     when(() => update(any())).thenAnswer((_) async => const Success(true));
@@ -56,14 +57,14 @@ void main() {
   });
 
   OilChangeBloc build() => OilChangeBloc(
-    watchDefaultVehicle: watch,
+    watchVehicleSelection: watch,
     getOverview: getOverview,
     deleteOilChange: delete,
     updateSettings: update,
     syncReminders: sync,
   );
 
-  final loaded = OilChangeLoadSuccess(corolla, overview);
+  final loaded = OilChangeLoadSuccess(corolla, [corolla], overview);
 
   blocTest<OilChangeBloc, OilChangeState>(
     'loads the default vehicle',
@@ -73,10 +74,34 @@ void main() {
   );
 
   blocTest<OilChangeBloc, OilChangeState>(
+    'follows the vehicle the user picks instead of the default',
+    setUp: () {
+      final both = [corolla, honda];
+      when(() => watch(WatchVehicleSelectionParams(vehicleId: honda.id)))
+          .thenAnswer(
+            (_) => Stream.value(Success(selectionOf(honda, vehicles: both))),
+          );
+      when(() => getOverview(GetOilChangeOverviewParams(honda.id)))
+          .thenAnswer((_) async => Success(overview));
+    },
+    build: build,
+    act: (bloc) async {
+      bloc.add(const OilChangeRequested());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(OilChangeVehicleSelected(honda.id));
+    },
+    skip: 2,
+    expect: () => [
+      const OilChangeLoadInProgress(),
+      OilChangeLoadSuccess(honda, [corolla, honda], overview),
+    ],
+  );
+
+  blocTest<OilChangeBloc, OilChangeState>(
     'shows no vehicle',
     setUp: () =>
         when(() => watch(any()))
-            .thenAnswer((_) => Stream.value(const Success(null))),
+            .thenAnswer((_) => Stream.value(Success(selectionOf(null)))),
     build: build,
     act: (bloc) => bloc.add(const OilChangeRequested()),
     expect: () => [const OilChangeLoadInProgress(), const OilChangeNoVehicle()],
@@ -107,7 +132,12 @@ void main() {
     },
     skip: 2,
     expect: () => [
-      OilChangeActionFailure(corolla, overview, const NetworkFailure()),
+      OilChangeActionFailure(
+        corolla,
+        [corolla],
+        overview,
+        const NetworkFailure(),
+      ),
     ],
   );
 
@@ -116,7 +146,10 @@ void main() {
     build: build,
     seed: () => loaded,
     act: (bloc) => bloc.add(const OilChangeDeleted('o2')),
-    expect: () => [OilChangeDeleteSuccess(corolla, overview), loaded],
+    expect: () => [
+      OilChangeDeleteSuccess(corolla, [corolla], overview),
+      loaded,
+    ],
     verify: (_) {
       verify(() => delete(const DeleteOilChangeParams('o2'))).called(1);
       verify(() => sync(SyncOilRemindersParams([corolla]))).called(1);
@@ -132,7 +165,12 @@ void main() {
     seed: () => loaded,
     act: (bloc) => bloc.add(const OilChangeDeleted('o2')),
     expect: () => [
-      OilChangeActionFailure(corolla, overview, const ServerFailure()),
+      OilChangeActionFailure(
+        corolla,
+        [corolla],
+        overview,
+        const ServerFailure(),
+      ),
     ],
   );
 
@@ -141,7 +179,9 @@ void main() {
     build: build,
     seed: () => loaded,
     act: (bloc) => bloc.add(const OilChangeKmReminderToggled(false)),
-    expect: () => [OilChangeLoadSuccess(corolla, updated)],
+    expect: () => [
+      OilChangeLoadSuccess(corolla, [corolla], updated),
+    ],
     verify: (_) => verify(
       () => update(
         UpdateOilReminderSettingsParams(
@@ -161,8 +201,8 @@ void main() {
     seed: () => loaded,
     act: (bloc) => bloc.add(const OilChangeTimeReminderToggled(true)),
     expect: () => [
-      OilChangeLoadSuccess(corolla, timed),
-      OilChangePermissionDenied(corolla, timed),
+      OilChangeLoadSuccess(corolla, [corolla], timed),
+      OilChangePermissionDenied(corolla, [corolla], timed),
     ],
   );
 
@@ -175,8 +215,13 @@ void main() {
     seed: () => loaded,
     act: (bloc) => bloc.add(const OilChangeKmReminderToggled(false)),
     expect: () => [
-      OilChangeLoadSuccess(corolla, updated),
-      OilChangeActionFailure(corolla, overview, const NetworkFailure()),
+      OilChangeLoadSuccess(corolla, [corolla], updated),
+      OilChangeActionFailure(
+        corolla,
+        [corolla],
+        overview,
+        const NetworkFailure(),
+      ),
     ],
   );
 }
