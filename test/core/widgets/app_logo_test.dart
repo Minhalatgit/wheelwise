@@ -19,15 +19,17 @@ void main() {
     return (image.image as AssetImage).assetName;
   }
 
-  testWidgets('uses the light artwork in the light theme', (tester) async {
-    await pump(tester, AppTheme.light);
-    expect(assetName(tester), AppLogo.lightAsset);
-  });
-
-  testWidgets('uses the dark artwork in the dark theme', (tester) async {
-    await pump(tester, AppTheme.dark);
-    expect(assetName(tester), AppLogo.darkAsset);
-  });
+  for (final (name, theme) in [
+    ('light', AppTheme.light),
+    ('dark', AppTheme.dark),
+  ]) {
+    testWidgets('uses the same artwork as the app icon ($name)', (
+      tester,
+    ) async {
+      await pump(tester, theme);
+      expect(assetName(tester), AppLogo.asset);
+    });
+  }
 
   testWidgets('has a semantic label and the requested size', (tester) async {
     await pump(tester, AppTheme.light);
