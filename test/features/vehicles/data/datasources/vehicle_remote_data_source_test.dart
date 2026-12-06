@@ -19,7 +19,11 @@ import '../../../../helpers/supabase_test_user.dart';
 void main() {
   final skip = LocalSupabase.skipReason;
 
+  // Each vehicle needs its own plate (unique per user) unless a test says so.
+  var plates = 0;
+
   VehicleDetailsModel details({
+    String? registrationNo,
     String make = 'Toyota',
     String model = 'Corolla',
     VehicleType type = VehicleType.car,
@@ -32,7 +36,7 @@ void main() {
     make: make,
     model: model,
     year: 2020,
-    registrationNo: 'ABC-123',
+    registrationNo: registrationNo ?? 'PLATE-${++plates}',
     fuelType: fuelType,
     odometerKm: odometerKm,
     oilIntervalKm: oilIntervalKm,
@@ -56,6 +60,7 @@ void main() {
 
       final added = await source.addVehicle(
         details(
+          registrationNo: 'ABC-123',
           type: VehicleType.bike,
           make: 'Honda',
           model: 'CG 125',
@@ -106,6 +111,85 @@ void main() {
 
       expect(second.isDefault, isTrue);
       expect(await defaults(source), {first.id: false, second.id: true});
+    });
+
+    group('registration number', () {
+      Future<void> expectDuplicate(Future<Object?> call) =>
+          expectLater(call, throwsA(isA<DuplicateRegistrationException>()));
+
+      test('rejects the same plate for the same user', () async {
+        final (_, source) = await signedIn();
+        await source.addVehicle(details(registrationNo: 'LEA-1234'));
+
+        await expectDuplicate(
+          source.addVehicle(details(registrationNo: 'LEA-1234')),
+        );
+      });
+
+      test('rejects a differently formatted copy of the plate', () async {
+        final (_, source) = await signedIn();
+        await source.addVehicle(details(registrationNo: 'LEA-1234'));
+
+        await expectDuplicate(
+          source.addVehicle(details(registrationNo: 'lea 1234')),
+        );
+        await expectDuplicate(
+          source.addVehicle(details(registrationNo: 'LEA1234')),
+        );
+      });
+
+      test('rejects editing a vehicle to another one\'s plate', () async {
+        final (_, source) = await signedIn();
+        await source.addVehicle(details(registrationNo: 'LEA-1234'));
+        final second = await source.addVehicle(
+          details(registrationNo: 'KHI-9'),
+        );
+
+        await expectDuplicate(
+          source.updateVehicle(second.id, details(registrationNo: 'lea1234')),
+        );
+      });
+
+      test('saving without changing the plate works', () async {
+        final (_, source) = await signedIn();
+        final added = await source.addVehicle(
+          details(registrationNo: 'LEA-1234'),
+        );
+
+        final updated = await source.updateVehicle(
+          added.id,
+          details(registrationNo: 'LEA-1234', odometerKm: 20000),
+        );
+
+        expect(updated.registrationNo, 'LEA-1234');
+        expect(updated.odometerKm, 20000);
+      });
+
+      test('another user may use the same plate', () async {
+        final (_, mine) = await signedIn();
+        final (_, theirs) = await signedIn();
+        await mine.addVehicle(details(registrationNo: 'LEA-1234'));
+
+        final added = await theirs.addVehicle(
+          details(registrationNo: 'LEA-1234'),
+        );
+
+        expect(added.registrationNo, 'LEA-1234');
+      });
+
+      test('deleting a vehicle frees its plate', () async {
+        final (_, source) = await signedIn();
+        final first = await source.addVehicle(
+          details(registrationNo: 'LEA-1234'),
+        );
+        await source.deleteVehicle(first.id);
+
+        final again = await source.addVehicle(
+          details(registrationNo: 'LEA-1234'),
+        );
+
+        expect(again.registrationNo, 'LEA-1234');
+      });
     });
 
     test('updates a vehicle', () async {

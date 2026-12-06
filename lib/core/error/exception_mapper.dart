@@ -10,6 +10,10 @@ extension AppExceptionToFailure on AppException {
     RateLimitException(:final message) => RateLimitFailure(message),
     NotFoundException(:final message) => NotFoundFailure(message),
     PermissionException(:final message) => PermissionFailure(message),
+    DuplicateRegistrationException(:final message) => ValidationFailure(
+      ValidationReason.duplicateRegistration,
+      message: message,
+    ),
     CacheException(:final message) => CacheFailure(message),
   };
 }

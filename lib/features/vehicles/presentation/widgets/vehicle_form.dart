@@ -58,6 +58,10 @@ class _VehicleFormState extends State<VehicleForm> {
   late final TextEditingController _oilInterval;
   int? _year;
 
+  /// Set when the save was refused because the plate is already used;
+  /// cleared when the user edits the registration number.
+  String? _registrationError;
+
   /// What the dropdowns show: `null` (nothing chosen), [_other], or a name
   /// from the catalog. [_make] / [_model] always hold the value to save.
   String? _makeChoice;
@@ -198,206 +202,219 @@ class _VehicleFormState extends State<VehicleForm> {
     ];
     final years = [for (var y = _maxYear; y >= VehicleDetails.minYear; y--) y];
 
-    return SafeArea(
-      child: Form(
-        key: _formKey,
-        child: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.all(spacing.md),
-          children: [
-            Text(l10n.vehicleFormTypeLabel, style: sectionStyle),
-            SizedBox(height: spacing.sm),
-            SegmentedButton<VehicleType>(
-              segments: [
-                ButtonSegment(
-                  value: VehicleType.car,
-                  icon: const Icon(Icons.directions_car_rounded),
-                  label: Text(l10n.vehicleTypeCar),
-                ),
-                ButtonSegment(
-                  value: VehicleType.bike,
-                  icon: const Icon(Icons.two_wheeler_rounded),
-                  label: Text(l10n.vehicleTypeBike),
-                ),
-              ],
-              selected: {_type},
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) =>
-                  _onTypeChanged(selection.single),
-            ),
-            SizedBox(height: spacing.lg),
-            _CatalogDropdown(
-              key: ValueKey('make-${_type.name}'),
-              label: l10n.vehicleFormMakeLabel,
-              hint: l10n.vehicleFormMakeChoose,
-              otherLabel: l10n.vehicleFormOther,
-              options: _makes,
-              selected: _makeChoice,
-              onSelected: _onMakeChosen,
-              validator: (_) =>
-                  _makeChoice == null ? l10n.vehicleFormMakeRequired : null,
-            ),
-            if (_makeChoice == _other) ...[
-              SizedBox(height: spacing.md),
-              TextFormField(
-                controller: _make,
-                maxLength: VehicleDetails.makeMaxLength,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.vehicleFormMakeOtherLabel,
-                  hintText: l10n.vehicleFormMakeHint,
-                  counterText: '',
-                ),
-                validator: (v) => _required(v, l10n.vehicleFormMakeRequired),
-              ),
-            ],
-            SizedBox(height: spacing.md),
-            _CatalogDropdown(
-              key: ValueKey('model-${_type.name}-$_makeChoice'),
-              label: l10n.vehicleFormModelLabel,
-              hint: l10n.vehicleFormModelChoose,
-              otherLabel: l10n.vehicleFormOther,
-              options: _models,
-              selected: _modelChoice,
-              enabled: _makeChoice != null,
-              onSelected: _onModelChosen,
-              validator: (_) =>
-                  _modelChoice == null ? l10n.vehicleFormModelRequired : null,
-            ),
-            if (_modelChoice == _other) ...[
-              SizedBox(height: spacing.md),
-              TextFormField(
-                controller: _model,
-                maxLength: VehicleDetails.modelMaxLength,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.vehicleFormModelOtherLabel,
-                  hintText: l10n.vehicleFormModelHint,
-                  counterText: '',
-                ),
-                validator: (v) => _required(v, l10n.vehicleFormModelRequired),
-              ),
-            ],
-            SizedBox(height: spacing.md),
-            DropdownButtonFormField<int>(
-              key: const Key('vehicleForm.year'),
-              initialValue: _year,
-              isExpanded: true,
-              menuMaxHeight: 320,
-              decoration: InputDecoration(labelText: l10n.vehicleFormYearLabel),
-              items: [
-                for (final year in years)
-                  DropdownMenuItem(value: year, child: Text('$year')),
-              ],
-              onChanged: (year) => _year = year,
-              validator: (year) => year == null
-                  ? l10n.vehicleFormYearInvalid(
-                      VehicleDetails.minYear,
-                      _maxYear,
-                    )
-                  : null,
-            ),
-            SizedBox(height: spacing.md),
-            TextFormField(
-              controller: _registration,
-              maxLength: VehicleDetails.registrationMaxLength,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l10n.vehicleFormRegistrationLabel,
-                hintText: l10n.vehicleFormRegistrationHint,
-                counterText: '',
-              ),
-              validator: (v) =>
-                  _required(v, l10n.vehicleFormRegistrationRequired),
-            ),
-            SizedBox(height: spacing.md),
-            TextFormField(
-              controller: _odometer,
-              // Past the fuel type chips, which "Next" would stop on.
-              onEditingComplete: _oilIntervalFocus.requestFocus,
-              keyboardType: TextInputType.number,
-              inputFormatters: groupedKm,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l10n.vehicleFormOdometerLabel,
-                suffixText: l10n.vehicleFormKmSuffix,
-              ),
-              // Editing may lower the odometer, so typos can be fixed
-              // (approved 2026-12-03).
-              validator: (v) => _intInRange(
-                v,
-                0,
-                VehicleDetails.maxOdometerKm,
-                l10n.vehicleFormOdometerInvalid(VehicleDetails.maxOdometerKm),
-              ),
-            ),
-            SizedBox(height: spacing.lg),
-            Text(l10n.vehicleFormFuelTypeLabel, style: sectionStyle),
-            SizedBox(height: spacing.sm),
-            Wrap(
-              spacing: spacing.sm,
-              runSpacing: spacing.sm,
-              children: [
-                for (final fuel in FuelType.values)
-                  ChoiceChip(
-                    label: Text(fuel.label(l10n)),
-                    selected: _fuelType == fuel,
-                    onSelected: (_) => setState(() => _fuelType = fuel),
+    return BlocListener<VehicleFormBloc, VehicleFormState>(
+      listenWhen: (_, state) => state.isDuplicateRegistration,
+      listener: (_, _) =>
+          setState(() => _registrationError = l10n.errorDuplicateRegistration),
+      child: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.all(spacing.md),
+            children: [
+              Text(l10n.vehicleFormTypeLabel, style: sectionStyle),
+              SizedBox(height: spacing.sm),
+              SegmentedButton<VehicleType>(
+                segments: [
+                  ButtonSegment(
+                    value: VehicleType.car,
+                    icon: const Icon(Icons.directions_car_rounded),
+                    label: Text(l10n.vehicleTypeCar),
                   ),
-              ],
-            ),
-            SizedBox(height: spacing.lg),
-            TextFormField(
-              controller: _oilInterval,
-              focusNode: _oilIntervalFocus,
-              textInputAction: TextInputAction.done,
-              keyboardType: TextInputType.number,
-              inputFormatters: groupedKm,
-              decoration: InputDecoration(
-                labelText: l10n.vehicleFormOilIntervalLabel,
-                helperText: l10n.vehicleFormOilIntervalHelper,
-                suffixText: l10n.vehicleFormKmSuffix,
+                  ButtonSegment(
+                    value: VehicleType.bike,
+                    icon: const Icon(Icons.two_wheeler_rounded),
+                    label: Text(l10n.vehicleTypeBike),
+                  ),
+                ],
+                selected: {_type},
+                showSelectedIcon: false,
+                onSelectionChanged: (selection) =>
+                    _onTypeChanged(selection.single),
               ),
-              onChanged: (_) => _oilIntervalEdited = true,
-              validator: (v) => _intInRange(
-                v,
-                VehicleDetails.minOilIntervalKm,
-                VehicleDetails.maxOilIntervalKm,
-                l10n.vehicleFormOilIntervalInvalid(
+              SizedBox(height: spacing.lg),
+              _CatalogDropdown(
+                key: ValueKey('make-${_type.name}'),
+                label: l10n.vehicleFormMakeLabel,
+                hint: l10n.vehicleFormMakeChoose,
+                otherLabel: l10n.vehicleFormOther,
+                options: _makes,
+                selected: _makeChoice,
+                onSelected: _onMakeChosen,
+                validator: (_) =>
+                    _makeChoice == null ? l10n.vehicleFormMakeRequired : null,
+              ),
+              if (_makeChoice == _other) ...[
+                SizedBox(height: spacing.md),
+                TextFormField(
+                  controller: _make,
+                  maxLength: VehicleDetails.makeMaxLength,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
+                    labelText: l10n.vehicleFormMakeOtherLabel,
+                    hintText: l10n.vehicleFormMakeHint,
+                    counterText: '',
+                  ),
+                  validator: (v) => _required(v, l10n.vehicleFormMakeRequired),
+                ),
+              ],
+              SizedBox(height: spacing.md),
+              _CatalogDropdown(
+                key: ValueKey('model-${_type.name}-$_makeChoice'),
+                label: l10n.vehicleFormModelLabel,
+                hint: l10n.vehicleFormModelChoose,
+                otherLabel: l10n.vehicleFormOther,
+                options: _models,
+                selected: _modelChoice,
+                enabled: _makeChoice != null,
+                onSelected: _onModelChosen,
+                validator: (_) =>
+                    _modelChoice == null ? l10n.vehicleFormModelRequired : null,
+              ),
+              if (_modelChoice == _other) ...[
+                SizedBox(height: spacing.md),
+                TextFormField(
+                  controller: _model,
+                  maxLength: VehicleDetails.modelMaxLength,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(
+                    labelText: l10n.vehicleFormModelOtherLabel,
+                    hintText: l10n.vehicleFormModelHint,
+                    counterText: '',
+                  ),
+                  validator: (v) => _required(v, l10n.vehicleFormModelRequired),
+                ),
+              ],
+              SizedBox(height: spacing.md),
+              DropdownButtonFormField<int>(
+                key: const Key('vehicleForm.year'),
+                initialValue: _year,
+                isExpanded: true,
+                menuMaxHeight: 320,
+                decoration: InputDecoration(
+                  labelText: l10n.vehicleFormYearLabel,
+                ),
+                items: [
+                  for (final year in years)
+                    DropdownMenuItem(value: year, child: Text('$year')),
+                ],
+                onChanged: (year) => _year = year,
+                validator: (year) => year == null
+                    ? l10n.vehicleFormYearInvalid(
+                        VehicleDetails.minYear,
+                        _maxYear,
+                      )
+                    : null,
+              ),
+              SizedBox(height: spacing.md),
+              TextFormField(
+                controller: _registration,
+                maxLength: VehicleDetails.registrationMaxLength,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) {
+                  if (_registrationError != null) {
+                    setState(() => _registrationError = null);
+                  }
+                },
+                decoration: InputDecoration(
+                  labelText: l10n.vehicleFormRegistrationLabel,
+                  hintText: l10n.vehicleFormRegistrationHint,
+                  counterText: '',
+                  errorText: _registrationError,
+                ),
+                validator: (v) =>
+                    _required(v, l10n.vehicleFormRegistrationRequired),
+              ),
+              SizedBox(height: spacing.md),
+              TextFormField(
+                controller: _odometer,
+                // Past the fuel type chips, which "Next" would stop on.
+                onEditingComplete: _oilIntervalFocus.requestFocus,
+                keyboardType: TextInputType.number,
+                inputFormatters: groupedKm,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l10n.vehicleFormOdometerLabel,
+                  suffixText: l10n.vehicleFormKmSuffix,
+                ),
+                // Editing may lower the odometer, so typos can be fixed
+                // (approved 2026-12-03).
+                validator: (v) => _intInRange(
+                  v,
+                  0,
+                  VehicleDetails.maxOdometerKm,
+                  l10n.vehicleFormOdometerInvalid(VehicleDetails.maxOdometerKm),
+                ),
+              ),
+              SizedBox(height: spacing.lg),
+              Text(l10n.vehicleFormFuelTypeLabel, style: sectionStyle),
+              SizedBox(height: spacing.sm),
+              Wrap(
+                spacing: spacing.sm,
+                runSpacing: spacing.sm,
+                children: [
+                  for (final fuel in FuelType.values)
+                    ChoiceChip(
+                      label: Text(fuel.label(l10n)),
+                      selected: _fuelType == fuel,
+                      onSelected: (_) => setState(() => _fuelType = fuel),
+                    ),
+                ],
+              ),
+              SizedBox(height: spacing.lg),
+              TextFormField(
+                controller: _oilInterval,
+                focusNode: _oilIntervalFocus,
+                textInputAction: TextInputAction.done,
+                keyboardType: TextInputType.number,
+                inputFormatters: groupedKm,
+                decoration: InputDecoration(
+                  labelText: l10n.vehicleFormOilIntervalLabel,
+                  helperText: l10n.vehicleFormOilIntervalHelper,
+                  suffixText: l10n.vehicleFormKmSuffix,
+                ),
+                onChanged: (_) => _oilIntervalEdited = true,
+                validator: (v) => _intInRange(
+                  v,
                   VehicleDetails.minOilIntervalKm,
                   VehicleDetails.maxOilIntervalKm,
+                  l10n.vehicleFormOilIntervalInvalid(
+                    VehicleDetails.minOilIntervalKm,
+                    VehicleDetails.maxOilIntervalKm,
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: spacing.md),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.vehicleFormDefaultLabel),
-              subtitle: Text(
-                _alreadyDefault
-                    ? l10n.vehicleFormAlreadyDefault
-                    : l10n.vehicleFormDefaultSubtitle,
+              SizedBox(height: spacing.md),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.vehicleFormDefaultLabel),
+                subtitle: Text(
+                  _alreadyDefault
+                      ? l10n.vehicleFormAlreadyDefault
+                      : l10n.vehicleFormDefaultSubtitle,
+                ),
+                value: _makeDefault,
+                // The default can't be switched off here; choosing another
+                // vehicle changes it.
+                onChanged: _alreadyDefault
+                    ? null
+                    : (value) => setState(() => _makeDefault = value),
               ),
-              value: _makeDefault,
-              // The default can't be switched off here; choosing another
-              // vehicle changes it.
-              onChanged: _alreadyDefault
-                  ? null
-                  : (value) => setState(() => _makeDefault = value),
-            ),
-            SizedBox(height: spacing.lg),
-            BlocSelector<VehicleFormBloc, VehicleFormState, bool>(
-              selector: (state) => state is VehicleFormSubmitInProgress,
-              builder: (context, busy) => SubmitButton(
-                label: l10n.commonSave,
-                isLoading: busy,
-                onPressed: busy ? null : _submit,
+              SizedBox(height: spacing.lg),
+              BlocSelector<VehicleFormBloc, VehicleFormState, bool>(
+                selector: (state) => state is VehicleFormSubmitInProgress,
+                builder: (context, busy) => SubmitButton(
+                  label: l10n.commonSave,
+                  isLoading: busy,
+                  onPressed: busy ? null : _submit,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

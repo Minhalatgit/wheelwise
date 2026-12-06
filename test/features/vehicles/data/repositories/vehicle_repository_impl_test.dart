@@ -37,6 +37,13 @@ void main() {
     (const PermissionException('x'), const PermissionFailure('x')),
     (const NotFoundException('x'), const NotFoundFailure('x')),
     (const RateLimitException('x'), const RateLimitFailure('x')),
+    (
+      const DuplicateRegistrationException('x'),
+      const ValidationFailure(
+        ValidationReason.duplicateRegistration,
+        message: 'x',
+      ),
+    ),
   ];
 
   setUpAll(

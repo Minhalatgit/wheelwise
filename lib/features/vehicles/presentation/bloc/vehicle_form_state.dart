@@ -5,6 +5,18 @@ sealed class VehicleFormState extends Equatable {
 
   @override
   List<Object?> get props => [];
+
+  /// Saving failed because the registration number is already used by
+  /// another of the user's vehicles; shown on the field, not as a snackbar.
+  bool get isDuplicateRegistration => switch (this) {
+    VehicleFormSubmitFailure(
+      failure: ValidationFailure(
+        reason: ValidationReason.duplicateRegistration,
+      ),
+    ) =>
+      true,
+    _ => false,
+  };
 }
 
 final class VehicleFormInitial extends VehicleFormState {

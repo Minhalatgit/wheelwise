@@ -16,9 +16,13 @@ abstract interface class VehicleRemoteDataSource {
   /// Throws [NotFoundException] if there is no such vehicle for this user.
   Future<VehicleModel> getVehicle(String id);
 
+  /// Throws [DuplicateRegistrationException] if the user already has a
+  /// vehicle with this registration number (case and punctuation ignored).
   Future<VehicleModel> addVehicle(VehicleDetailsModel details);
 
-  /// Throws [NotFoundException] if there is no such vehicle for this user.
+  /// Throws [DuplicateRegistrationException] if the user already has a
+  /// vehicle with this registration number (case and punctuation ignored),
+  /// and [NotFoundException] if there is no such vehicle for this user.
   Future<VehicleModel> updateVehicle(String id, VehicleDetailsModel details);
 
   /// Throws [NotFoundException] if nothing was deleted.
@@ -34,6 +38,9 @@ final class VehicleRemoteDataSourceImpl implements VehicleRemoteDataSource {
   final SupabaseClient _client;
 
   static const _table = 'vehicles';
+
+  /// Postgres unique violation (`vehicles_unique_registration_per_user`).
+  static const _uniqueViolationCode = '23505';
   static const _columns =
       'id, type, make, model, year, registration_no, fuel_type, odometer_km, '
       'oil_interval_km, is_default, created_at';
@@ -136,25 +143,40 @@ final class VehicleRemoteDataSourceImpl implements VehicleRemoteDataSource {
   @override
   Future<VehicleModel> addVehicle(VehicleDetailsModel details) =>
       guardSupabase(() async {
-        final row = await _client
-            .from(_table)
-            .insert(details.toJson())
-            .select(_columns)
-            .single();
-        return VehicleModel.fromJson(row);
+        try {
+          final row = await _client
+              .from(_table)
+              .insert(details.toJson())
+              .select(_columns)
+              .single();
+          return VehicleModel.fromJson(row);
+        } on PostgrestException catch (e) {
+          throw _duplicateOrSame(e);
+        }
       });
 
   @override
   Future<VehicleModel> updateVehicle(String id, VehicleDetailsModel details) =>
       guardSupabase(() async {
-        final row = await _client
-            .from(_table)
-            .update(details.toJson())
-            .eq('id', id)
-            .select(_columns)
-            .single();
-        return VehicleModel.fromJson(row);
+        try {
+          final row = await _client
+              .from(_table)
+              .update(details.toJson())
+              .eq('id', id)
+              .select(_columns)
+              .single();
+          return VehicleModel.fromJson(row);
+        } on PostgrestException catch (e) {
+          throw _duplicateOrSame(e);
+        }
       });
+
+  /// A unique violation becomes [DuplicateRegistrationException]; any other
+  /// error is returned for [guardSupabase] to map as usual.
+  Object _duplicateOrSame(PostgrestException e) =>
+      e.code == _uniqueViolationCode
+      ? DuplicateRegistrationException(e.message)
+      : e;
 
   @override
   Future<void> deleteVehicle(String id) => guardSupabase(() async {

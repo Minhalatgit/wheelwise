@@ -63,6 +63,9 @@ class VehicleFormPage extends StatelessWidget {
           case VehicleFormDeleteSuccess():
             context.showAppSnackBar(l10n.vehicleDeleted);
             context.pop(true);
+          case VehicleFormSubmitFailure() when state.isDuplicateRegistration:
+            // The form shows this under the registration field.
+            break;
           case VehicleFormSubmitFailure(:final failure):
             context.showAppSnackBar(failure.localizedMessage(l10n));
           default:

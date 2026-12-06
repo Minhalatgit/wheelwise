@@ -46,6 +46,12 @@ final class PermissionException extends AppException {
   const PermissionException([super.message]);
 }
 
+/// A vehicle with the same registration number (ignoring case and
+/// punctuation) already exists for this user.
+final class DuplicateRegistrationException extends AppException {
+  const DuplicateRegistrationException([super.message]);
+}
+
 /// Reading from or writing to local storage failed.
 final class CacheException extends AppException {
   const CacheException([super.message]);

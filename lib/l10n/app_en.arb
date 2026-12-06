@@ -1829,6 +1829,10 @@
   "@errorTripTooShort": {
     "description": "Ending a trip that barely moved."
   },
+  "errorDuplicateRegistration": "You already have a vehicle with this registration number",
+  "@errorDuplicateRegistration": {
+    "description": "Saving a vehicle whose registration number matches another of the user's vehicles. Shown under the registration field."
+  },
   "navTrips": "Trips",
   "@navTrips": {
     "description": "Bottom navigation: trips tab."

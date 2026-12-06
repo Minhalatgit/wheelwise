@@ -62,6 +62,9 @@ enum ValidationReason {
 
   /// The recording covers too little distance to be saved as a trip.
   tripTooShort,
+
+  /// The user already has a vehicle with this registration number.
+  duplicateRegistration,
 }
 
 /// Input failed a business rule checked in a use case.

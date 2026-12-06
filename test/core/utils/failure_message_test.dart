@@ -37,6 +37,14 @@ void main() {
     );
   });
 
+  test('duplicateRegistration has its own message', () {
+    expect(
+      const ValidationFailure(ValidationReason.duplicateRegistration)
+          .localizedMessage(l10n),
+      'You already have a vehicle with this registration number',
+    );
+  });
+
   test('ValidationFailure equality includes reason and limit', () {
     expect(
       const ValidationFailure(ValidationReason.invalidInput),

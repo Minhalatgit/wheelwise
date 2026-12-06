@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -567,6 +569,37 @@ void main() {
     expect(find.text(previousPageText), findsOneWidget);
     expect(find.text('Changes saved'), findsOneWidget);
   });
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light),
+    ('dark', AppTheme.dark),
+  ]) {
+    testWidgets('a duplicate plate is an error on the field, not a snackbar '
+        '($name)', (tester) async {
+      const message =
+          'You already have a vehicle with this registration number';
+      const failure = VehicleFormSubmitFailure(
+        failure: ValidationFailure(ValidationReason.duplicateRegistration),
+      );
+      final states = StreamController<VehicleFormState>();
+      addTearDown(states.close);
+      whenListen(bloc, states.stream, initialState: const VehicleFormReady());
+      await pumpPage(tester, theme: theme);
+      await fillValidForm(tester);
+
+      states.add(failure);
+      await tester.pump();
+
+      expect(find.text(message), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(fieldText(tester, 'Registration no.'), 'KHI-4567');
+
+      await tester.enterText(field('Registration no.'), 'KHI-4568');
+      await tester.pump();
+
+      expect(find.text(message), findsNothing);
+    });
+  }
 
   testWidgets('a failed save shows a snackbar and keeps the values', (
     tester,

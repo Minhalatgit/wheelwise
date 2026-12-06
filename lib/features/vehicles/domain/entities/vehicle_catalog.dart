@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'vehicle_type.dart';
 
 /// The makes and models offered when adding a vehicle, per [VehicleType].
-/// Lists are alphabetical. Vehicles not in the catalog are entered as free
+/// Lists are ordered most popular first. Vehicles not in the catalog are entered as free
 /// text ("Other").
 final class VehicleCatalog extends Equatable {
   const VehicleCatalog(this._modelsByMake);

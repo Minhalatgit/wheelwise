@@ -12,6 +12,10 @@ void main() {
       const NotFoundException('d'): const NotFoundFailure('d'),
       const RateLimitException('r'): const RateLimitFailure('r'),
       const PermissionException('e'): const PermissionFailure('e'),
+      const DuplicateRegistrationException('g'): const ValidationFailure(
+        ValidationReason.duplicateRegistration,
+        message: 'g',
+      ),
       const CacheException('f'): const CacheFailure('f'),
     };
 

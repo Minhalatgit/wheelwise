@@ -18,6 +18,7 @@ extension FailureMessage on Failure {
       ),
       ValidationReason.noVehicle => l10n.errorNoVehicle,
       ValidationReason.tripTooShort => l10n.errorTripTooShort,
+      ValidationReason.duplicateRegistration => l10n.errorDuplicateRegistration,
     },
     CacheFailure() => l10n.errorCache,
     UnexpectedFailure() => l10n.errorUnexpected,

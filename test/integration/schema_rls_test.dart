@@ -17,12 +17,15 @@ import '../helpers/supabase_test_user.dart';
 void main() {
   final skip = LocalSupabase.skipReason;
 
+  // Each vehicle needs its own plate (unique per user).
+  var plates = 0;
+
   Map<String, Object?> vehicle({bool? isDefault}) => {
     'type': 'car',
     'make': 'Toyota',
     'model': 'Corolla',
     'year': 2020,
-    'registration_no': 'ABC-123',
+    'registration_no': 'ABC-${++plates}',
     'fuel_type': 'petrol',
     'odometer_km': 10000,
     'oil_interval_km': 3000,

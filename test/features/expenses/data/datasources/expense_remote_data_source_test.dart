@@ -26,6 +26,9 @@ void main() {
     return client;
   }
 
+  // Each vehicle needs its own plate (unique per user).
+  var plates = 0;
+
   Future<String> addVehicle(SupabaseClient client) async {
     final row = await client
         .from('vehicles')
@@ -34,7 +37,7 @@ void main() {
           'make': 'Honda',
           'model': 'City',
           'year': 2021,
-          'registration_no': 'ABC-123',
+          'registration_no': 'ABC-${++plates}',
           'fuel_type': 'petrol',
           'odometer_km': 1000,
           'oil_interval_km': 3000,

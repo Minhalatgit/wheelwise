@@ -138,6 +138,25 @@ void main() {
     );
 
     blocTest<VehicleFormBloc, VehicleFormState>(
+      'a duplicate registration number fails the save with its reason',
+      setUp: () => when(() => addVehicle(any())).thenAnswer(
+        (_) async => const Err(
+          ValidationFailure(ValidationReason.duplicateRegistration),
+        ),
+      ),
+      build: buildBloc,
+      seed: () => const VehicleFormReady(),
+      act: (bloc) => bloc.add(const VehicleFormSubmitted(hondaDetails)),
+      expect: () => const [
+        VehicleFormSubmitInProgress(),
+        VehicleFormSubmitFailure(
+          failure: ValidationFailure(ValidationReason.duplicateRegistration),
+        ),
+      ],
+      verify: (bloc) => expect(bloc.state.isDuplicateRegistration, isTrue),
+    );
+
+    blocTest<VehicleFormBloc, VehicleFormState>(
       'can try again after a failure',
       setUp: () =>
           when(() => addVehicle(any())).thenAnswer((_) async => Success(honda)),
