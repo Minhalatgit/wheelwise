@@ -83,14 +83,15 @@ class NotificationsPage extends StatelessWidget {
                 const NotificationsRequested(),
               ),
             ),
-            NotificationsLoaded(:final notifications) => RefreshIndicator(
-              onRefresh: () async => context.read<NotificationsBloc>().add(
-                const NotificationsRefreshed(),
+            NotificationsLoaded(:final notifications) =>
+              RefreshIndicator.adaptive(
+                onRefresh: () async => context.read<NotificationsBloc>().add(
+                  const NotificationsRefreshed(),
+                ),
+                child: notifications.isEmpty
+                    ? _empty(context)
+                    : _list(context, notifications),
               ),
-              child: notifications.isEmpty
-                  ? _empty(context)
-                  : _list(context, notifications),
-            ),
           },
         ),
       ),

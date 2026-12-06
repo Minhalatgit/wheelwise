@@ -73,7 +73,7 @@ class ProfilePage extends StatelessWidget {
       ],
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.profileTitle)),
-        body: RefreshIndicator(
+        body: RefreshIndicator.adaptive(
           onRefresh: () async {
             context.read<ProfileBloc>().add(const ProfileRefreshed());
             context.read<NotificationBadgeBloc>().add(
@@ -89,7 +89,9 @@ class ProfilePage extends StatelessWidget {
                     margin: EdgeInsets.zero,
                     child: SizedBox(
                       height: 88,
-                      child: Center(child: CircularProgressIndicator()),
+                      child: Center(
+                        child: CircularProgressIndicator.adaptive(),
+                      ),
                     ),
                   ),
                   ProfileLoadFailure(:final failure) => Card(

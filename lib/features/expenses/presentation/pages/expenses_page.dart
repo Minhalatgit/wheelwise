@@ -115,7 +115,7 @@ class ExpensesPage extends StatelessWidget {
                         actionLabel: l10n.expenseAddAction,
                         onAction: () => _openForm(context),
                       ),
-                    ExpensesLoaded(:final summary) => RefreshIndicator(
+                    ExpensesLoaded(:final summary) => RefreshIndicator.adaptive(
                       onRefresh: () async => context.read<ExpensesBloc>().add(
                         const ExpensesRefreshed(),
                       ),

@@ -8,6 +8,9 @@ import '../../../../core/utils/snackbar.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
+import '../../domain/entities/vehicle.dart';
+import '../../domain/entities/vehicle_catalog.dart';
+import '../bloc/vehicle_catalog_bloc.dart';
 import '../bloc/vehicle_form_bloc.dart';
 import '../widgets/vehicle_form.dart';
 import '../widgets/vehicle_labels.dart';
@@ -33,6 +36,17 @@ class VehicleFormPage extends StatelessWidget {
     );
     if (confirmed) bloc.add(const VehicleFormDeleted());
   }
+
+  Widget _form(
+    BuildContext context,
+    Vehicle? vehicle,
+    VehicleCatalog catalog,
+  ) => VehicleForm(
+    initial: vehicle,
+    catalog: catalog,
+    onSubmit: (details) =>
+        context.read<VehicleFormBloc>().add(VehicleFormSubmitted(details)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -95,12 +109,24 @@ class VehicleFormPage extends StatelessWidget {
                   VehicleFormStarted(vehicleId: vehicleId),
                 ),
               ),
-            VehicleFormLoaded(:final vehicle) => VehicleForm(
-              initial: vehicle,
-              onSubmit: (details) => context.read<VehicleFormBloc>().add(
-                VehicleFormSubmitted(details),
+            VehicleFormLoaded(:final vehicle) =>
+              BlocBuilder<VehicleCatalogBloc, VehicleCatalogState>(
+                // The form reads the catalog once, when it opens.
+                buildWhen: (previous, _) => previous is VehicleCatalogInitial,
+                builder: (context, catalogState) => switch (catalogState) {
+                  VehicleCatalogInitial() => const LoadingView(),
+                  VehicleCatalogLoadSuccess(:final catalog) => _form(
+                    context,
+                    vehicle,
+                    catalog,
+                  ),
+                  VehicleCatalogLoadFailure() => _form(
+                    context,
+                    vehicle,
+                    const VehicleCatalog.empty(),
+                  ),
+                },
               ),
-            ),
             VehicleFormInitial() ||
             VehicleFormLoadInProgress() => const LoadingView(),
           },

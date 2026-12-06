@@ -91,7 +91,7 @@ class VehiclesPage extends StatelessWidget {
               actionLabel: l10n.vehicleAddAction,
               onAction: () => _openAdd(context),
             ),
-            VehiclesLoaded(:final vehicles) => RefreshIndicator(
+            VehiclesLoaded(:final vehicles) => RefreshIndicator.adaptive(
               onRefresh: () async =>
                   context.read<VehiclesBloc>().add(const VehiclesRefreshed()),
               child: _VehicleList(

@@ -1,5 +1,6 @@
 import 'package:wheelwise/features/vehicles/domain/entities/fuel_type.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle.dart';
+import 'package:wheelwise/features/vehicles/domain/entities/vehicle_catalog.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle_details.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle_type.dart';
 
@@ -53,18 +54,39 @@ extension VehicleTestCopy on Vehicle {
   /// A copy with only the oil interval changed.
   Vehicle copyWithOilInterval(int km) => _copy(oilIntervalKm: km);
 
-  Vehicle _copy({bool? isDefault, int? odometerKm, int? oilIntervalKm}) =>
-      Vehicle(
-        id: id,
-        type: type,
-        make: make,
-        model: model,
-        year: year,
-        registrationNo: registrationNo,
-        fuelType: fuelType,
-        odometerKm: odometerKm ?? this.odometerKm,
-        oilIntervalKm: oilIntervalKm ?? this.oilIntervalKm,
-        isDefault: isDefault ?? this.isDefault,
-        createdAt: createdAt,
-      );
+  /// A copy with another make and model.
+  Vehicle copyWithMakeModel(String make, String model) =>
+      _copy(make: make, model: model);
+
+  Vehicle _copy({
+    bool? isDefault,
+    int? odometerKm,
+    int? oilIntervalKm,
+    String? make,
+    String? model,
+  }) => Vehicle(
+    id: id,
+    type: type,
+    make: make ?? this.make,
+    model: model ?? this.model,
+    year: year,
+    registrationNo: registrationNo,
+    fuelType: fuelType,
+    odometerKm: odometerKm ?? this.odometerKm,
+    oilIntervalKm: oilIntervalKm ?? this.oilIntervalKm,
+    isDefault: isDefault ?? this.isDefault,
+    createdAt: createdAt,
+  );
 }
+
+/// A small catalog for the form tests.
+const testCatalog = VehicleCatalog({
+  VehicleType.car: {
+    'Honda': ['Civic'],
+    'Toyota': ['Corolla', 'Yaris'],
+  },
+  VehicleType.bike: {
+    'Honda': ['CD 70', 'CG 125'],
+    'Suzuki': ['GS 150'],
+  },
+});

@@ -8,13 +8,13 @@ class HomeHeader extends StatelessWidget {
   const HomeHeader({
     super.key,
     required this.now,
-    required this.firstName,
+    required this.name,
     required this.unreadCount,
     required this.onNotifications,
   });
 
   final DateTime now;
-  final String firstName;
+  final String name;
   final int unreadCount;
   final VoidCallback onNotifications;
 
@@ -42,14 +42,14 @@ class HomeHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (firstName.isNotEmpty) ...[
+                if (name.isNotEmpty) ...[
                   Text(
                     greeting,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  Text(firstName, style: theme.textTheme.headlineMedium),
+                  Text(name, style: theme.textTheme.headlineMedium),
                 ] else
                   Text(greeting, style: theme.textTheme.headlineMedium),
               ],

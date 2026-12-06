@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../../../core/utils/l10n_extension.dart';
+import '../../../../core/utils/thousands_separator.dart';
 import '../../../../core/widgets/submit_button.dart';
 import '../../../vehicles/domain/entities/vehicle.dart';
 import '../../../vehicles/presentation/widgets/vehicle_labels.dart';
@@ -36,7 +36,7 @@ class _OilChangeFormState extends State<OilChangeForm> {
   final _formKey = GlobalKey<FormState>();
   final _date = TextEditingController();
   late final _odometer = TextEditingController(
-    text: widget.vehicle.odometerKm.toString(),
+    text: GroupedNumber.formatInt(widget.vehicle.odometerKm),
   );
   final _description = TextEditingController();
   final _cost = TextEditingController();
@@ -79,8 +79,8 @@ class _OilChangeFormState extends State<OilChangeForm> {
     widget.onSubmit(
       OilChangeLogSubmitted(
         date: _selectedDate,
-        odometerKm: int.parse(_odometer.text),
-        cost: double.parse(_cost.text),
+        odometerKm: GroupedNumber.tryParseInt(_odometer.text)!,
+        cost: GroupedNumber.tryParseDouble(_cost.text)!,
         oilDescription: _description.text,
       ),
     );
@@ -120,13 +120,18 @@ class _OilChangeFormState extends State<OilChangeForm> {
                 key: const Key('oilChangeForm.odometer'),
                 controller: _odometer,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  ThousandsSeparatorFormatter(
+                    maxIntegerDigits:
+                        '${OilChangeDetails.maxOdometerKm}'.length,
+                  ),
+                ],
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
                   labelText: l10n.oilChangeFormOdometerLabel,
                 ),
                 validator: (value) {
-                  final km = int.tryParse(value ?? '');
+                  final km = GroupedNumber.tryParseInt(value);
                   return km == null || km > OilChangeDetails.maxOdometerKm
                       ? l10n.oilChangeFormOdometerInvalid(
                           OilChangeDetails.maxOdometerKm,
@@ -152,8 +157,8 @@ class _OilChangeFormState extends State<OilChangeForm> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                inputFormatters: const [
+                  ThousandsSeparatorFormatter(maxDecimals: 2),
                 ],
                 textInputAction: TextInputAction.done,
                 decoration: InputDecoration(
@@ -161,7 +166,7 @@ class _OilChangeFormState extends State<OilChangeForm> {
                   helperText: l10n.oilChangeFormCostHelper,
                 ),
                 validator: (value) {
-                  final cost = double.tryParse(value ?? '');
+                  final cost = GroupedNumber.tryParseDouble(value);
                   return cost == null || cost > OilChangeDetails.maxCost
                       ? l10n.oilChangeFormCostInvalid
                       : null;

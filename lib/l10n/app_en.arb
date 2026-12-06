@@ -803,6 +803,26 @@
   "@vehicleFormMakeRequired": {
     "description": "Error under the make field when it is empty."
   },
+  "vehicleFormMakeChoose": "Choose make",
+  "@vehicleFormMakeChoose": {
+    "description": "Hint of the make dropdown on the vehicle form."
+  },
+  "vehicleFormMakeOtherLabel": "Specify make",
+  "@vehicleFormMakeOtherLabel": {
+    "description": "Label of the free-text make field, shown when the user picks Other in the make dropdown."
+  },
+  "vehicleFormModelChoose": "Choose model",
+  "@vehicleFormModelChoose": {
+    "description": "Hint of the model dropdown on the vehicle form."
+  },
+  "vehicleFormModelOtherLabel": "Specify model",
+  "@vehicleFormModelOtherLabel": {
+    "description": "Label of the free-text model field, shown when the user picks Other in the model dropdown."
+  },
+  "vehicleFormOther": "Other",
+  "@vehicleFormOther": {
+    "description": "Last entry of the make and model dropdowns on the vehicle form; lets the user type a make or model that is not listed."
+  },
   "vehicleFormModelLabel": "Model",
   "@vehicleFormModelLabel": {
     "description": "Label of the model field on the vehicle form."

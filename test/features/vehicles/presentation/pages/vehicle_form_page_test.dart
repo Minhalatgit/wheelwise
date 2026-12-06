@@ -12,6 +12,7 @@ import 'package:wheelwise/core/widgets/submit_button.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/fuel_type.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle_details.dart';
 import 'package:wheelwise/features/vehicles/domain/entities/vehicle_type.dart';
+import 'package:wheelwise/features/vehicles/presentation/bloc/vehicle_catalog_bloc.dart';
 import 'package:wheelwise/features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
 import 'package:wheelwise/features/vehicles/presentation/pages/vehicle_form_page.dart';
 import 'package:wheelwise/l10n/gen/app_localizations.dart';
@@ -22,6 +23,7 @@ import '../../../../helpers/keyboard.dart';
 
 void main() {
   late MockVehicleFormBloc bloc;
+  late MockVehicleCatalogBloc catalogBloc;
 
   const previousPageText = 'previous page';
 
@@ -30,6 +32,9 @@ void main() {
   setUp(() {
     bloc = MockVehicleFormBloc();
     when(() => bloc.state).thenReturn(const VehicleFormReady());
+    catalogBloc = MockVehicleCatalogBloc();
+    when(() => catalogBloc.state)
+        .thenReturn(const VehicleCatalogLoadSuccess(testCatalog));
   });
 
   /// Pumps the page on top of a previous route, so `pop` can be checked.
@@ -52,8 +57,11 @@ void main() {
           routes: [
             GoRoute(
               path: 'form',
-              builder: (_, _) => BlocProvider<VehicleFormBloc>.value(
-                value: bloc,
+              builder: (_, _) => MultiBlocProvider(
+                providers: [
+                  BlocProvider<VehicleFormBloc>.value(value: bloc),
+                  BlocProvider<VehicleCatalogBloc>.value(value: catalogBloc),
+                ],
                 child: const VehicleFormPage(),
               ),
             ),
@@ -82,11 +90,43 @@ void main() {
   String fieldText(WidgetTester tester, String label) =>
       tester.widget<TextFormField>(field(label)).controller!.text;
 
+  final yearField = find.byKey(const Key('vehicleForm.year'));
+  final makeMenu = find.byKey(const ValueKey('make-car'));
+  final bikeMakeMenu = find.byKey(const ValueKey('make-bike'));
+
+  DropdownMenu<String> menuOf(WidgetTester tester, Finder owner) =>
+      tester.widget<DropdownMenu<String>>(
+        find.descendant(of: owner, matching: find.byType(DropdownMenu<String>)),
+      );
+
+  /// The make or model dropdown labelled [label].
+  Finder menu(String label) => find.ancestor(
+    of: find.text(label),
+    matching: find.byType(DropdownMenu<String>),
+  );
+
+  Future<void> choose(WidgetTester tester, String label, String option) async {
+    await tester.tap(
+      find.descendant(of: menu(label), matching: find.byType(TextField)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(option).last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> selectYear(WidgetTester tester, int year) async {
+    await tester.tap(yearField);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('$year').last);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> fillValidForm(WidgetTester tester) async {
     await tester.tap(find.text('Bike'));
-    await tester.enterText(field('Make'), 'Honda');
-    await tester.enterText(field('Model'), 'CG 125');
-    await tester.enterText(field('Year'), '2023');
+    await tester.pumpAndSettle();
+    await choose(tester, 'Make', 'Honda');
+    await choose(tester, 'Model', 'CG 125');
+    await selectYear(tester, 2023);
     await tester.enterText(field('Registration no.'), 'KHI-4567');
     await tester.enterText(field('Current odometer'), '5400');
     await tester.pump();
@@ -101,22 +141,23 @@ void main() {
 
       expect(find.text('Add vehicle'), findsOneWidget);
       expect(find.byTooltip('Delete'), findsNothing);
+      expect(menu('Make'), findsOneWidget);
+      expect(menu('Model'), findsOneWidget);
       for (final label in [
-        'Make',
-        'Model',
-        'Year',
         'Registration no.',
         'Current odometer',
         'Oil change interval',
       ]) {
         expect(field(label), findsOneWidget, reason: label);
       }
+      expect(yearField, findsOneWidget);
+      expect(find.text('Year'), findsOneWidget);
       expect(find.text('Car'), findsOneWidget);
       expect(find.text('Bike'), findsOneWidget);
       for (final fuel in ['Petrol', 'Diesel', 'CNG', 'Hybrid']) {
         expect(find.widgetWithText(ChoiceChip, fuel), findsOneWidget);
       }
-      expect(fieldText(tester, 'Oil change interval'), '3000');
+      expect(fieldText(tester, 'Oil change interval'), '3,000');
       expect(find.text('Use as default vehicle'), findsOneWidget);
       expect(
         tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
@@ -132,12 +173,24 @@ void main() {
 
       expect(find.text('Edit vehicle'), findsOneWidget);
       expect(find.byTooltip('Delete'), findsOneWidget);
-      expect(fieldText(tester, 'Make'), 'Honda');
-      expect(fieldText(tester, 'Model'), 'CG 125');
-      expect(fieldText(tester, 'Year'), '2023');
+      expect(menuOf(tester, bikeMakeMenu).initialSelection, 'Honda');
+      expect(
+        menuOf(
+          tester,
+          find.byKey(const ValueKey('model-bike-Honda')),
+        ).initialSelection,
+        'CG 125',
+      );
+      expect(find.text('Specify make'), findsNothing);
+      expect(find.text('Specify model'), findsNothing);
+      expect(
+        tester.widget<DropdownButtonFormField<int>>(yearField).initialValue,
+        2023,
+      );
+      expect(find.text('2023'), findsOneWidget);
       expect(fieldText(tester, 'Registration no.'), 'KHI-4567');
-      expect(fieldText(tester, 'Current odometer'), '5400');
-      expect(fieldText(tester, 'Oil change interval'), '1000');
+      expect(fieldText(tester, 'Current odometer'), '5,400');
+      expect(fieldText(tester, 'Oil change interval'), '1,000');
       expect(tester.takeException(), isNull);
     });
 
@@ -170,6 +223,148 @@ void main() {
     });
   }
 
+  testWidgets('Model is disabled until a make is chosen', (tester) async {
+    await pumpPage(tester);
+
+    expect(
+      menuOf(tester, find.byKey(const ValueKey('model-car-null'))).enabled,
+      isFalse,
+    );
+
+    await choose(tester, 'Make', 'Toyota');
+
+    final model = menuOf(
+      tester,
+      find.byKey(const ValueKey('model-car-Toyota')),
+    );
+    expect(model.enabled, isTrue);
+    expect(
+      [for (final e in model.dropdownMenuEntries) e.label],
+      ['Corolla', 'Yaris', 'Other'],
+    );
+  });
+
+  testWidgets('changing the vehicle type repopulates make and model', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await choose(tester, 'Make', 'Toyota');
+    await choose(tester, 'Model', 'Yaris');
+
+    await tester.tap(find.text('Bike'));
+    await tester.pumpAndSettle();
+
+    final make = menuOf(tester, bikeMakeMenu);
+    expect(make.initialSelection, isNull);
+    expect(
+      [for (final e in make.dropdownMenuEntries) e.label],
+      ['Honda', 'Suzuki', 'Other'],
+    );
+    expect(
+      menuOf(tester, find.byKey(const ValueKey('model-bike-null'))).enabled,
+      isFalse,
+    );
+  });
+
+  testWidgets('Other make and model reveal free-text fields and are saved', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    expect(find.text('Specify make'), findsNothing);
+
+    await choose(tester, 'Make', 'Other');
+    expect(field('Specify make'), findsOneWidget);
+    // With an unlisted make, the model is typed in too.
+    expect(field('Specify model'), findsOneWidget);
+    await tester.enterText(field('Specify make'), 'Daewoo');
+    await tester.enterText(field('Specify model'), 'Racer');
+    await selectYear(tester, 2023);
+    await tester.enterText(field('Registration no.'), 'LEA-1');
+    await tester.enterText(field('Current odometer'), '10');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+
+    verify(
+      () => bloc.add(
+        any(
+          that: isA<VehicleFormSubmitted>()
+              .having((e) => e.details.make, 'make', 'Daewoo')
+              .having((e) => e.details.model, 'model', 'Racer'),
+        ),
+      ),
+    ).called(1);
+  });
+
+  testWidgets('Other model on a listed make reveals the model field', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await choose(tester, 'Make', 'Toyota');
+    expect(field('Specify make'), findsNothing);
+    await choose(tester, 'Model', 'Other');
+
+    expect(field('Specify make'), findsNothing);
+    expect(field('Specify model'), findsOneWidget);
+  });
+
+  testWidgets('the Other text fields are required', (tester) async {
+    await pumpPage(tester);
+    await choose(tester, 'Make', 'Other');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+
+    expect(find.text('Enter the make'), findsOneWidget);
+    expect(find.text('Enter the model'), findsOneWidget);
+    verifyNever(() => bloc.add(any()));
+  });
+
+  testWidgets('a saved make and model not in the list open as Other', (
+    tester,
+  ) async {
+    when(() => bloc.state).thenReturn(
+      VehicleFormReady(vehicle: corolla.copyWithMakeModel('Daewoo', 'Racer')),
+    );
+
+    await pumpPage(tester);
+
+    expect(menuOf(tester, makeMenu).initialSelection, isNotNull);
+    expect(fieldText(tester, 'Specify make'), 'Daewoo');
+    expect(fieldText(tester, 'Specify model'), 'Racer');
+  });
+
+  testWidgets('a listed make with an unlisted model opens model as Other', (
+    tester,
+  ) async {
+    when(() => bloc.state).thenReturn(
+      VehicleFormReady(vehicle: corolla.copyWithMakeModel('Toyota', 'Vitz')),
+    );
+
+    await pumpPage(tester);
+
+    expect(menuOf(tester, makeMenu).initialSelection, 'Toyota');
+    expect(find.text('Specify make'), findsNothing);
+    expect(fieldText(tester, 'Specify model'), 'Vitz');
+  });
+
+  testWidgets('without a catalog both fields fall back to Other only', (
+    tester,
+  ) async {
+    when(() => catalogBloc.state).thenReturn(const VehicleCatalogLoadFailure());
+
+    await pumpPage(tester);
+    await choose(tester, 'Make', 'Other');
+
+    expect(field('Specify make'), findsOneWidget);
+  });
+
+  testWidgets('shows a loader until the catalog is loaded', (tester) async {
+    when(() => catalogBloc.state).thenReturn(const VehicleCatalogInitial());
+
+    await pumpPage(tester, settle: false);
+
+    expect(find.byType(LoadingView), findsOneWidget);
+  });
+
   testWidgets('Retry loads the vehicle again', (tester) async {
     when(() => bloc.state).thenReturn(
       const VehicleFormLoadFailure(vehicleId: 'v2', failure: ServerFailure()),
@@ -194,14 +389,20 @@ void main() {
     verifyNever(() => bloc.add(any()));
   });
 
-  testWidgets('rejects a year after next year', (tester) async {
+  testWidgets('the year dropdown lists next year down to 1950', (tester) async {
     final nextYear = DateTime.now().year + 1;
     await pumpPage(tester);
-    await tester.enterText(field('Year'), '${nextYear + 1}');
-    await tester.tap(find.text('Save'));
-    await tester.pump();
+    final dropdown = tester.widget<DropdownButton<int>>(
+      find.descendant(
+        of: yearField,
+        matching: find.byType(DropdownButton<int>),
+      ),
+    );
+    final years = [for (final item in dropdown.items!) item.value];
 
-    expect(find.text('Enter a year from 1950 to $nextYear'), findsOneWidget);
+    expect(years.first, nextYear);
+    expect(years.last, 1950);
+    expect(years, hasLength(nextYear - 1950 + 1));
   });
 
   testWidgets('rejects an oil interval outside 100 to 50,000 km', (
@@ -225,16 +426,16 @@ void main() {
 
     await tester.tap(find.text('Bike'));
     await tester.pump();
-    expect(fieldText(tester, 'Oil change interval'), '1000');
+    expect(fieldText(tester, 'Oil change interval'), '1,000');
 
     await tester.tap(find.text('Car'));
     await tester.pump();
-    expect(fieldText(tester, 'Oil change interval'), '3000');
+    expect(fieldText(tester, 'Oil change interval'), '3,000');
 
     await tester.enterText(field('Oil change interval'), '5000');
     await tester.tap(find.text('Bike'));
     await tester.pump();
-    expect(fieldText(tester, 'Oil change interval'), '5000');
+    expect(fieldText(tester, 'Oil change interval'), '5,000');
   });
 
   testWidgets('a saved custom oil interval is kept when the type changes', (
@@ -248,7 +449,7 @@ void main() {
     await tester.tap(find.text('Bike'));
     await tester.pump();
 
-    expect(fieldText(tester, 'Oil change interval'), '5000');
+    expect(fieldText(tester, 'Oil change interval'), '5,000');
   });
 
   testWidgets('Save sends every value', (tester) async {
@@ -279,11 +480,36 @@ void main() {
     ).called(1);
   });
 
-  testWidgets('number fields accept digits only', (tester) async {
+  testWidgets('number fields accept digits only and group thousands', (
+    tester,
+  ) async {
     await pumpPage(tester);
     await tester.enterText(field('Current odometer'), '12,3a4');
+    expect(fieldText(tester, 'Current odometer'), '1,234');
 
-    expect(fieldText(tester, 'Current odometer'), '1234');
+    await tester.enterText(field('Current odometer'), '1234567');
+    expect(fieldText(tester, 'Current odometer'), '1,234,567');
+  });
+
+  testWidgets('Save sends the odometer and interval without commas', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await fillValidForm(tester);
+    await tester.enterText(field('Current odometer'), '125000');
+    await tester.enterText(field('Oil change interval'), '5000');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+
+    verify(
+      () => bloc.add(
+        any(
+          that: isA<VehicleFormSubmitted>()
+              .having((e) => e.details.odometerKm, 'odometerKm', 125000)
+              .having((e) => e.details.oilIntervalKm, 'oilIntervalKm', 5000),
+        ),
+      ),
+    ).called(1);
   });
 
   testWidgets('the default vehicle cannot be switched off', (tester) async {
@@ -362,7 +588,7 @@ void main() {
       find.text('No connection. Check your internet and try again.'),
       findsOneWidget,
     );
-    expect(fieldText(tester, 'Make'), 'Honda');
+    expect(menuOf(tester, bikeMakeMenu).initialSelection, 'Honda');
     expect(find.text(previousPageText), findsNothing);
   });
 
@@ -420,9 +646,6 @@ void main() {
     await pumpPage(tester);
 
     for (final (from, to) in [
-      ('Make', 'Model'),
-      ('Model', 'Year'),
-      ('Year', 'Registration no.'),
       ('Registration no.', 'Current odometer'),
       ('Current odometer', 'Oil change interval'),
     ]) {

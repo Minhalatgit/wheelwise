@@ -111,7 +111,12 @@ final class SocialCredentialDataSourceImpl
         throw const AuthenticationException('Google returned no ID token');
       }
       await _forgetGoogleAccount();
-      return SocialCredential(idToken: idToken, rawNonce: _googleRawNonce);
+      final displayName = account.displayName?.trim() ?? '';
+      return SocialCredential(
+        idToken: idToken,
+        rawNonce: _googleRawNonce,
+        fullName: displayName.isEmpty ? null : displayName,
+      );
     } on GoogleSignInException catch (e) {
       return switch (e.code) {
         GoogleSignInExceptionCode.canceled => const SocialCredentialCancelled(),

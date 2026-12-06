@@ -36,7 +36,7 @@ class SocialSignInButtons extends StatelessWidget {
     final spacing = context.spacing;
     const spinner = SizedBox.square(
       dimension: 18,
-      child: CircularProgressIndicator(strokeWidth: 2),
+      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
     );
 
     return Column(

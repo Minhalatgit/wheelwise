@@ -87,7 +87,7 @@ class _HomePageState extends State<HomePage> {
               BlocBuilder<NotificationBadgeBloc, NotificationBadgeState>(
                 builder: (context, badge) => HomeHeader(
                   now: now,
-                  firstName: state.firstName,
+                  name: state.name,
                   unreadCount: badge.unreadCount,
                   onNotifications: () => _open(AppRouteNames.notifications),
                 ),
@@ -138,7 +138,7 @@ class _HomePageState extends State<HomePage> {
     final dashboard = state.dashboard;
     final due = dashboard.oilChangeDue;
 
-    return RefreshIndicator(
+    return RefreshIndicator.adaptive(
       onRefresh: () async => _refresh(),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),

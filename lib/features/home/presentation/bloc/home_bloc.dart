@@ -33,19 +33,19 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final GetProfile _getProfile;
   final DateTime Function() _clock;
 
-  String _firstName = '';
+  String _name = '';
 
   Future<void> _onEvent(HomeEvent event, Emitter<HomeState> emit) async {
     // A refresh keeps what is on screen.
     final keepsContent =
         event is HomeRefreshed &&
         (state is HomeLoaded || state is HomeNoVehicle);
-    if (!keepsContent) emit(HomeLoadInProgress(firstName: _firstName));
+    if (!keepsContent) emit(HomeLoadInProgress(name: _name));
 
     // Only the greeting needs the name, so a failure here keeps the last one.
     switch (await _getProfile(const NoParams())) {
       case Success(:final data):
-        _firstName = data.fullName.trim().split(RegExp(r'\s+')).first;
+        _name = data.fullName.trim();
       case Err():
         break;
     }
@@ -64,21 +64,21 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       case Err(:final failure):
         return (current) => _failed(current, failure);
       case Success(data: null):
-        return (_) => HomeNoVehicle(firstName: _firstName);
+        return (_) => HomeNoVehicle(name: _name);
       case Success(data: final Vehicle vehicle):
         final dashboard = await _getHomeDashboard(
           GetHomeDashboardParams(vehicle: vehicle, today: _clock()),
         );
         return (current) => switch (dashboard) {
           Success(:final data) => HomeLoadSuccess(
-            firstName: _firstName,
+            name: _name,
             vehicle: vehicle,
             dashboard: data,
           ),
           // Never keep another vehicle's figures on screen.
           Err(:final failure) =>
             current is HomeLoaded && current.vehicle.id != vehicle.id
-                ? HomeLoadFailure(failure, firstName: _firstName)
+                ? HomeLoadFailure(failure, name: _name)
                 : _failed(current, failure),
         };
     }
@@ -86,10 +86,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   HomeState _failed(HomeState current, Failure failure) => current is HomeLoaded
       ? HomeRefreshFailure(
-          firstName: _firstName,
+          name: _name,
           vehicle: current.vehicle,
           dashboard: current.dashboard,
           failure: failure,
         )
-      : HomeLoadFailure(failure, firstName: _firstName);
+      : HomeLoadFailure(failure, name: _name);
 }

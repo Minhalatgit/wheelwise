@@ -57,8 +57,9 @@ void main() {
     generateNonce: () => 'nonce-${++nonces}',
   );
 
-  void stubAccount(String? idToken) {
+  void stubAccount(String? idToken, {String? displayName}) {
     final account = _MockGoogleAccount();
+    when(() => account.displayName).thenReturn(displayName);
     when(() => account.authentication)
         .thenReturn(GoogleSignInAuthentication(idToken: idToken));
     when(() => google.authenticate()).thenAnswer((_) async => account);
@@ -83,6 +84,21 @@ void main() {
         ),
       ).called(1);
       verify(() => google.signOut()).called(1);
+    });
+
+    test('returns the account display name as the full name', () async {
+      stubAccount('token', displayName: ' Ali Khan ');
+
+      final response = await build().requestCredential(SocialProvider.google);
+
+      expect(
+        response,
+        const SocialCredential(
+          idToken: 'token',
+          rawNonce: 'nonce-1',
+          fullName: 'Ali Khan',
+        ),
+      );
     });
 
     test('initializes once and reuses its nonce', () async {

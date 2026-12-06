@@ -23,9 +23,11 @@ class SubmitButton extends StatelessWidget {
       child: isLoading
           ? SizedBox.square(
               dimension: _spinnerSize,
-              child: CircularProgressIndicator(
+              child: CircularProgressIndicator.adaptive(
                 strokeWidth: 2,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                valueColor: AlwaysStoppedAnimation(
+                  Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             )
           : Text(label),

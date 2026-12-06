@@ -74,7 +74,7 @@ class OilChangePage extends StatelessWidget {
                   context.read<OilChangeBloc>().add(const OilChangeRequested()),
             ),
             OilChangeLoaded(:final vehicle, :final overview) =>
-              RefreshIndicator(
+              RefreshIndicator.adaptive(
                 onRefresh: () async => context.read<OilChangeBloc>().add(
                   const OilChangeRefreshed(),
                 ),

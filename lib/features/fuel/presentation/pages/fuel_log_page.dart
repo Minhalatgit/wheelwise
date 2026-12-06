@@ -133,7 +133,7 @@ class _Content extends StatelessWidget {
     final spacing = context.spacing;
     final items = [header, ...children];
 
-    return RefreshIndicator(
+    return RefreshIndicator.adaptive(
       onRefresh: () async =>
           context.read<FuelLogBloc>().add(const FuelLogRefreshed()),
       child: ListView.separated(

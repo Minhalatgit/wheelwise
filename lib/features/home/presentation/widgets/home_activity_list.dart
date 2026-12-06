@@ -26,6 +26,7 @@ class HomeActivityList extends StatelessWidget {
 
     if (items.isEmpty) {
       return Card(
+        margin: EdgeInsets.zero,
         child: Padding(
           padding: EdgeInsets.all(context.spacing.md),
           child: Text(l10n.homeNoActivity),
@@ -43,6 +44,7 @@ class HomeActivityList extends StatelessWidget {
     }
 
     return Card(
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [

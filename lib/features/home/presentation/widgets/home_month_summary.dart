@@ -18,6 +18,7 @@ class HomeMonthSummary extends StatelessWidget {
     final distance = dashboard.distanceKm;
 
     Widget tile(String label, String value) => Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: EdgeInsets.all(spacing.md),
         child: Column(
@@ -47,9 +48,11 @@ class HomeMonthSummary extends StatelessWidget {
                 l10n.amountRupees(dashboard.totalSpent),
               ),
             ),
+            SizedBox(width: spacing.sm),
             Expanded(child: tile(l10n.homeTrips, '${dashboard.tripCount}')),
           ],
         ),
+        SizedBox(height: spacing.sm),
         Row(
           children: [
             Expanded(
@@ -58,6 +61,7 @@ class HomeMonthSummary extends StatelessWidget {
                 l10n.volumeLitres(dashboard.fuelLitres),
               ),
             ),
+            SizedBox(width: spacing.sm),
             Expanded(
               child: tile(
                 l10n.homeDistance,

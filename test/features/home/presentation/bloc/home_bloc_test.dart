@@ -23,7 +23,7 @@ void main() {
   final today = DateTime(2026, 12, 3);
   const failure = NetworkFailure();
   final loaded = HomeLoadSuccess(
-    firstName: 'Ali',
+    name: 'Ali Khan',
     vehicle: corolla,
     dashboard: sampleDashboard,
   );
@@ -88,7 +88,7 @@ void main() {
     act: (bloc) => bloc.add(const HomeRequested()),
     expect: () => [
       const HomeLoadInProgress(),
-      const HomeLoadFailure(failure, firstName: 'Ali'),
+      const HomeLoadFailure(failure, name: 'Ali Khan'),
     ],
   );
 
@@ -103,7 +103,7 @@ void main() {
     act: (bloc) => bloc.add(const HomeRequested()),
     expect: () => [
       const HomeLoadInProgress(),
-      const HomeLoadFailure(failure, firstName: 'Ali'),
+      const HomeLoadFailure(failure, name: 'Ali Khan'),
     ],
   );
 
@@ -119,7 +119,7 @@ void main() {
     act: (bloc) => bloc.add(const HomeRefreshed()),
     expect: () => [
       HomeRefreshFailure(
-        firstName: 'Ali',
+        name: 'Ali Khan',
         vehicle: corolla,
         dashboard: sampleDashboard,
         failure: failure,
@@ -137,6 +137,6 @@ void main() {
     build: build,
     seed: () => loaded,
     act: (bloc) => bloc.add(const HomeRefreshed()),
-    expect: () => [const HomeLoadFailure(failure, firstName: 'Ali')],
+    expect: () => [const HomeLoadFailure(failure, name: 'Ali Khan')],
   );
 }

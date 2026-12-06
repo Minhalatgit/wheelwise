@@ -24,7 +24,7 @@ void main() {
   late MockTripRecordingBloc recording;
 
   final loaded = HomeLoadSuccess(
-    firstName: 'Ali',
+    name: 'Ali Khan',
     vehicle: corolla,
     dashboard: sampleDashboard,
   );

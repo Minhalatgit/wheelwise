@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/di/injection.dart';
 import '../../features/account/presentation/bloc/delete_account_bloc.dart';
@@ -38,6 +39,7 @@ import '../../features/profile/presentation/bloc/edit_profile_bloc.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/profile/presentation/pages/edit_profile_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../features/vehicles/presentation/bloc/vehicle_catalog_bloc.dart';
 import '../../features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
 import '../../features/vehicles/presentation/bloc/vehicles_bloc.dart';
 import '../../features/vehicles/presentation/pages/vehicle_form_page.dart';
@@ -329,26 +331,30 @@ abstract final class AppRouter {
     GoRoute(
       path: AppRoutes.vehicleNew,
       name: AppRouteNames.vehicleNew,
-      builder: (context, state) => BlocProvider(
-        create: (_) =>
-            getIt<VehicleFormBloc>()..add(const VehicleFormStarted()),
-        child: const VehicleFormPage(),
-      ),
+      builder: (context, state) => _vehicleFormPage(),
     ),
     GoRoute(
       path: AppRoutes.vehicleEdit,
       name: AppRouteNames.vehicleEdit,
-      builder: (context, state) => BlocProvider(
-        create: (_) => getIt<VehicleFormBloc>()
-          ..add(
-            VehicleFormStarted(
-              vehicleId: state.pathParameters[AppRouteParams.id],
-            ),
-          ),
-        child: const VehicleFormPage(),
-      ),
+      builder: (context, state) =>
+          _vehicleFormPage(vehicleId: state.pathParameters[AppRouteParams.id]),
     ),
   ];
+
+  static Widget _vehicleFormPage({String? vehicleId}) => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) =>
+            getIt<VehicleFormBloc>()
+              ..add(VehicleFormStarted(vehicleId: vehicleId)),
+      ),
+      BlocProvider(
+        create: (_) =>
+            getIt<VehicleCatalogBloc>()..add(const VehicleCatalogRequested()),
+      ),
+    ],
+    child: const VehicleFormPage(),
+  );
 
   /// Fuel log, add / edit fuel.
   static List<RouteBase> _fuelRoutes() => [

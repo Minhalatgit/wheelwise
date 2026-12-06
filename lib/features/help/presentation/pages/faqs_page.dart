@@ -103,7 +103,7 @@ class _FaqsContent extends StatelessWidget {
                   actionLabel: l10n.helpContactSupport,
                   onAction: onContactSupport,
                 )
-              : RefreshIndicator(
+              : RefreshIndicator.adaptive(
                   onRefresh: () async =>
                       context.read<FaqsBloc>().add(const FaqsRefreshed()),
                   child: ListView.separated(

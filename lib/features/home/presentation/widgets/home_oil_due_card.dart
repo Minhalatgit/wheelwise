@@ -19,6 +19,7 @@ class HomeOilDueCard extends StatelessWidget {
     final colors = context.statusColors;
 
     return Card(
+      margin: EdgeInsets.zero,
       color: colors.warningContainer,
       clipBehavior: Clip.antiAlias,
       child: InkWell(

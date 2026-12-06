@@ -1,9 +1,9 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../../../core/utils/l10n_extension.dart';
+import '../../../../core/utils/thousands_separator.dart';
 import '../../../../core/widgets/submit_button.dart';
 import '../../domain/entities/expense.dart';
 import '../../domain/entities/expense_category.dart';
@@ -62,7 +62,10 @@ class _ExpenseFormState extends State<ExpenseForm> {
   ExpenseCategory? _category;
 
   /// Up to ten digits and two decimals, the range of the amount column.
-  static final _amountPattern = RegExp(r'^\d{0,10}(\.\d{0,2})?$');
+  static const _amountFormatter = ThousandsSeparatorFormatter(
+    maxDecimals: 2,
+    maxIntegerDigits: 10,
+  );
 
   @override
   void initState() {
@@ -73,7 +76,11 @@ class _ExpenseFormState extends State<ExpenseForm> {
     _category = expense?.category;
     _amount = TextEditingController(text: _formatAmount(expense?.amount));
     _date = TextEditingController();
-    _odometer = TextEditingController(text: expense?.odometerKm?.toString());
+    _odometer = TextEditingController(
+      text: expense?.odometerKm == null
+          ? null
+          : GroupedNumber.formatInt(expense!.odometerKm!),
+    );
     _note = TextEditingController(text: expense?.note);
   }
 
@@ -96,8 +103,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
   static String? _formatAmount(double? amount) {
     if (amount == null) return null;
-    final text = amount.toStringAsFixed(2);
-    return text.endsWith('.00') ? text.substring(0, text.length - 3) : text;
+    return GroupedNumber.formatDecimal(amount);
   }
 
   void _showDate() =>
@@ -120,9 +126,9 @@ class _ExpenseFormState extends State<ExpenseForm> {
     if (!_formKey.currentState!.validate()) return;
     widget.onSubmit((
       category: _category!,
-      amount: double.parse(_amount.text),
+      amount: GroupedNumber.tryParseDouble(_amount.text)!,
       date: _selectedDate,
-      odometerKm: int.tryParse(_odometer.text),
+      odometerKm: GroupedNumber.tryParseInt(_odometer.text),
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
     ));
   }
@@ -153,14 +159,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                inputFormatters: [
-                  TextInputFormatter.withFunction(
-                    (oldValue, newValue) =>
-                        _amountPattern.hasMatch(newValue.text)
-                        ? newValue
-                        : oldValue,
-                  ),
-                ],
+                inputFormatters: const [_amountFormatter],
                 textInputAction: TextInputAction.next,
                 // Past the category and date, which aren't typed.
                 onEditingComplete: _odometerFocus.requestFocus,
@@ -169,7 +168,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
                   labelText: l10n.expenseFormAmountLabel,
                   prefixText: l10n.expenseFormAmountPrefix,
                 ),
-                validator: (value) => (double.tryParse(value ?? '') ?? 0) > 0
+                validator: (value) =>
+                    (GroupedNumber.tryParseDouble(value) ?? 0) > 0
                     ? null
                     : l10n.expenseFormAmountInvalid,
               ),
@@ -216,9 +216,8 @@ class _ExpenseFormState extends State<ExpenseForm> {
                 focusNode: _odometerFocus,
                 keyboardType: TextInputType.number,
                 inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(
-                    '${ExpenseDetails.maxOdometerKm}'.length,
+                  ThousandsSeparatorFormatter(
+                    maxIntegerDigits: '${ExpenseDetails.maxOdometerKm}'.length,
                   ),
                 ],
                 textInputAction: TextInputAction.next,

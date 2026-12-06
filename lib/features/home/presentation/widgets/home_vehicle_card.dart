@@ -43,6 +43,7 @@ class HomeVehicleCard extends StatelessWidget {
     );
 
     return Card(
+      margin: EdgeInsets.zero,
       color: scheme.primary,
       child: Padding(
         padding: EdgeInsets.all(spacing.md),

@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/theme_extensions.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../../../core/utils/l10n_extension.dart';
+import '../../../../core/utils/thousands_separator.dart';
 import '../../../../core/widgets/submit_button.dart';
 import '../../../vehicles/domain/entities/vehicle.dart';
 import '../../domain/entities/fuel_entry.dart';
@@ -41,9 +41,7 @@ class _FuelFormState extends State<FuelForm> {
   static final _firstDate = DateTime(1950);
 
   /// Digits with at most two decimals, as the database stores them.
-  static final _decimal = [
-    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
-  ];
+  static const _decimal = [ThousandsSeparatorFormatter(maxDecimals: 2)];
 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _date;
@@ -62,7 +60,9 @@ class _FuelFormState extends State<FuelForm> {
     _selectedDate = entry?.date ?? _today;
     _isFullTank = entry?.isFullTank ?? true;
     _date = TextEditingController();
-    _odometer = TextEditingController(text: entry?.odometerKm.toString());
+    _odometer = TextEditingController(
+      text: entry == null ? null : GroupedNumber.formatInt(entry.odometerKm),
+    );
     _litres = TextEditingController(text: _numberText(entry?.litres));
     _price = TextEditingController(text: _numberText(entry?.pricePerLitre));
     _station = TextEditingController(text: entry?.station);
@@ -87,7 +87,7 @@ class _FuelFormState extends State<FuelForm> {
 
   /// "32" rather than "32.0".
   static String? _numberText(double? value) =>
-      value?.toString().replaceFirst(RegExp(r'\.0$'), '');
+      value == null ? null : GroupedNumber.formatDecimal(value);
 
   void _showDate() =>
       _date.text = AppDateFormat.day(_selectedDate, context.l10n.localeName);
@@ -110,9 +110,9 @@ class _FuelFormState extends State<FuelForm> {
     widget.onSubmit(
       FuelEntryDetails(
         date: _selectedDate,
-        odometerKm: int.parse(_odometer.text),
-        litres: double.parse(_litres.text),
-        pricePerLitre: double.parse(_price.text),
+        odometerKm: GroupedNumber.tryParseInt(_odometer.text)!,
+        litres: GroupedNumber.tryParseDouble(_litres.text)!,
+        pricePerLitre: GroupedNumber.tryParseDouble(_price.text)!,
         isFullTank: _isFullTank,
         station: _station.text,
       ),
@@ -121,8 +121,8 @@ class _FuelFormState extends State<FuelForm> {
 
   /// The total for what is typed so far; 0 while a field is incomplete.
   double get _total => FuelEntryDetails.totalFor(
-    double.tryParse(_litres.text) ?? 0,
-    double.tryParse(_price.text) ?? 0,
+    GroupedNumber.tryParseDouble(_litres.text) ?? 0,
+    GroupedNumber.tryParseDouble(_price.text) ?? 0,
   );
 
   @override
@@ -157,7 +157,12 @@ class _FuelFormState extends State<FuelForm> {
                 key: const Key('fuelForm.odometer'),
                 controller: _odometer,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  ThousandsSeparatorFormatter(
+                    maxIntegerDigits:
+                        '${FuelEntryDetails.maxOdometerKm}'.length,
+                  ),
+                ],
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
                   labelText: l10n.fuelFormOdometerLabel,
@@ -166,7 +171,7 @@ class _FuelFormState extends State<FuelForm> {
                   ),
                 ),
                 validator: (value) {
-                  final km = int.tryParse(value ?? '');
+                  final km = GroupedNumber.tryParseInt(value);
                   return km == null || km > FuelEntryDetails.maxOdometerKm
                       ? l10n.fuelFormOdometerInvalid(
                           FuelEntryDetails.maxOdometerKm,
@@ -189,7 +194,7 @@ class _FuelFormState extends State<FuelForm> {
                 onChanged: (_) => setState(() {}),
                 validator: (value) =>
                     FuelEntryDetails.isValidLitres(
-                      double.tryParse(value ?? '') ?? 0,
+                      GroupedNumber.tryParseDouble(value) ?? 0,
                     )
                     ? null
                     : l10n.fuelFormLitresInvalid(
@@ -211,7 +216,7 @@ class _FuelFormState extends State<FuelForm> {
                 onChanged: (_) => setState(() {}),
                 validator: (value) =>
                     FuelEntryDetails.isValidPrice(
-                      double.tryParse(value ?? '') ?? 0,
+                      GroupedNumber.tryParseDouble(value) ?? 0,
                     )
                     ? null
                     : l10n.fuelFormPriceInvalid(

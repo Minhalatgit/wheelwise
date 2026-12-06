@@ -25,6 +25,7 @@ class HomeQuickActions extends StatelessWidget {
 
     Widget action(IconData icon, String label, VoidCallback onTap) => Expanded(
       child: Card(
+        margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -37,10 +38,14 @@ class HomeQuickActions extends StatelessWidget {
               children: [
                 Icon(icon),
                 SizedBox(height: spacing.sm),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelMedium,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
                 ),
               ],
             ),
@@ -58,12 +63,15 @@ class HomeQuickActions extends StatelessWidget {
             l10n.fuelAddAction,
             onAddFuel,
           ),
+          SizedBox(width: spacing.sm),
           action(
             Icons.receipt_long_outlined,
             l10n.homeAddExpense,
             onAddExpense,
           ),
+          SizedBox(width: spacing.sm),
           action(Icons.route_outlined, l10n.tripStartAction, onStartTrip),
+          SizedBox(width: spacing.sm),
           action(Icons.oil_barrel_outlined, l10n.oilChangeTitle, onOilChange),
         ],
       ),

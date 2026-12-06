@@ -1,13 +1,13 @@
 part of 'home_bloc.dart';
 
 sealed class HomeState extends Equatable {
-  const HomeState({this.firstName = ''});
+  const HomeState({this.name = ''});
 
   /// For the greeting; empty while unknown.
-  final String firstName;
+  final String name;
 
   @override
-  List<Object?> get props => [firstName];
+  List<Object?> get props => [name];
 }
 
 final class HomeInitial extends HomeState {
@@ -15,21 +15,21 @@ final class HomeInitial extends HomeState {
 }
 
 final class HomeLoadInProgress extends HomeState {
-  const HomeLoadInProgress({super.firstName});
+  const HomeLoadInProgress({super.name});
 }
 
 final class HomeLoadFailure extends HomeState {
-  const HomeLoadFailure(this.failure, {super.firstName});
+  const HomeLoadFailure(this.failure, {super.name});
 
   final Failure failure;
 
   @override
-  List<Object?> get props => [firstName, failure];
+  List<Object?> get props => [name, failure];
 }
 
 /// The user has no vehicle yet.
 final class HomeNoVehicle extends HomeState {
-  const HomeNoVehicle({super.firstName});
+  const HomeNoVehicle({super.name});
 }
 
 /// A state with the dashboard on screen.
@@ -37,7 +37,7 @@ sealed class HomeLoaded extends HomeState {
   const HomeLoaded({
     required this.vehicle,
     required this.dashboard,
-    super.firstName,
+    super.name,
   });
 
   /// The default vehicle.
@@ -45,14 +45,14 @@ sealed class HomeLoaded extends HomeState {
   final HomeDashboard dashboard;
 
   @override
-  List<Object?> get props => [firstName, vehicle, dashboard];
+  List<Object?> get props => [name, vehicle, dashboard];
 }
 
 final class HomeLoadSuccess extends HomeLoaded {
   const HomeLoadSuccess({
     required super.vehicle,
     required super.dashboard,
-    super.firstName,
+    super.name,
   });
 }
 
@@ -62,11 +62,11 @@ final class HomeRefreshFailure extends HomeLoaded {
     required super.vehicle,
     required super.dashboard,
     required this.failure,
-    super.firstName,
+    super.name,
   });
 
   final Failure failure;
 
   @override
-  List<Object?> get props => [firstName, vehicle, dashboard, failure];
+  List<Object?> get props => [name, vehicle, dashboard, failure];
 }

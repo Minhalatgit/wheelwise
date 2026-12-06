@@ -166,16 +166,21 @@ import '../../features/push/domain/usecases/watch_device_ids.dart';
 import '../../features/push/domain/usecases/watch_foreground_pushes.dart';
 import '../../features/push/domain/usecases/watch_opened_pushes.dart';
 import '../../features/push/presentation/bloc/push_bloc.dart';
+import '../../features/vehicles/data/datasources/vehicle_catalog_local_data_source.dart';
 import '../../features/vehicles/data/datasources/vehicle_remote_data_source.dart';
+import '../../features/vehicles/data/repositories/vehicle_catalog_repository_impl.dart';
 import '../../features/vehicles/data/repositories/vehicle_repository_impl.dart';
+import '../../features/vehicles/domain/repositories/vehicle_catalog_repository.dart';
 import '../../features/vehicles/domain/repositories/vehicle_repository.dart';
 import '../../features/vehicles/domain/usecases/add_vehicle.dart';
 import '../../features/vehicles/domain/usecases/delete_vehicle.dart';
 import '../../features/vehicles/domain/usecases/get_vehicle.dart';
+import '../../features/vehicles/domain/usecases/get_vehicle_catalog.dart';
 import '../../features/vehicles/domain/usecases/set_default_vehicle.dart';
 import '../../features/vehicles/domain/usecases/update_vehicle.dart';
 import '../../features/vehicles/domain/usecases/watch_default_vehicle.dart';
 import '../../features/vehicles/domain/usecases/watch_vehicles.dart';
+import '../../features/vehicles/presentation/bloc/vehicle_catalog_bloc.dart';
 import '../../features/vehicles/presentation/bloc/vehicle_form_bloc.dart';
 import '../../features/vehicles/presentation/bloc/vehicles_bloc.dart';
 import '../../app/router/app_router.dart';
@@ -359,6 +364,14 @@ void _initVehicles() {
       () => VehicleRemoteDataSourceImpl(getIt()),
     )
     // Repositories
+    ..registerLazySingleton<VehicleCatalogLocalDataSource>(
+      () => const VehicleCatalogLocalDataSourceImpl(),
+    )
+    ..registerLazySingleton<VehicleCatalogRepository>(
+      () => VehicleCatalogRepositoryImpl(getIt()),
+    )
+    ..registerLazySingleton(() => GetVehicleCatalog(getIt()))
+    ..registerFactory(() => VehicleCatalogBloc(getVehicleCatalog: getIt()))
     ..registerLazySingleton<VehicleRepository>(
       () => VehicleRepositoryImpl(getIt()),
     )

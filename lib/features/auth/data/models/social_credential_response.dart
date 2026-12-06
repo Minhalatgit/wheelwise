@@ -20,8 +20,8 @@ final class SocialCredential extends SocialCredentialResponse {
   /// The unhashed nonce; [idToken] carries its SHA-256.
   final String rawNonce;
 
-  /// Apple only, and only the first time the user authorizes the app; its ID
-  /// token has no name.
+  /// Google: the account's display name. Apple: only the first time the user
+  /// authorizes the app, as its ID token has no name.
   final String? fullName;
 
   /// Keeps the token out of `toString()` (and so out of logs).

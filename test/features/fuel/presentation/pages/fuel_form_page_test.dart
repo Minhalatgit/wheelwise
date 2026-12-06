@@ -69,7 +69,7 @@ void main() {
       await pumpState(tester, editing(), theme: theme);
 
       expect(find.text('Edit fuel'), findsOneWidget);
-      expect(find.text('48300'), findsOneWidget);
+      expect(find.text('48,300'), findsOneWidget);
       expect(find.text('32'), findsOneWidget);
       expect(find.text('285'), findsOneWidget);
       expect(find.text('Shell Clifton'), findsOneWidget);

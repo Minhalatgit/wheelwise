@@ -121,7 +121,7 @@ class _TripHistoryPageState extends State<TripHistoryPage> {
         ? l10n.homeYesterday
         : AppDateFormat.day(day, l10n.localeName);
 
-    return RefreshIndicator(
+    return RefreshIndicator.adaptive(
       onRefresh: () async => _refresh(),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),

@@ -82,8 +82,8 @@ void main() {
       await pumpPage(tester, ExpenseFormReady(editing), theme: theme);
 
       expect(find.text('Edit expense'), findsOneWidget);
-      expect(find.text('7800'), findsOneWidget);
-      expect(find.text('45000'), findsOneWidget);
+      expect(find.text('7,800'), findsOneWidget);
+      expect(find.text('45,000'), findsOneWidget);
       expect(find.text('Shell Helix'), findsOneWidget);
       expect(find.text('Dec 1, 2026'), findsOneWidget);
       expect(find.text('Change photo'), findsOneWidget);
