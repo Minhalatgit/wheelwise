@@ -197,9 +197,10 @@ void main() {
       expect(find.text('Continue with Google'), findsOneWidget);
       expect(find.byType(SignInWithAppleButton), findsNothing);
       expect(
-        find.textContaining('By continuing with Google or Apple'),
+        find.textContaining('By continuing with Google, you agree'),
         findsOneWidget,
       );
+      expect(find.textContaining('Apple'), findsNothing);
       expect(tester.takeException(), isNull);
     }, variant: android);
   }

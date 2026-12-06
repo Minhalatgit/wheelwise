@@ -27,11 +27,26 @@ void main() {
     ),
   );
 
+  final ios = TargetPlatformVariant.only(TargetPlatform.iOS);
+  final android = TargetPlatformVariant.only(TargetPlatform.android);
+
+  testWidgets('names only Google on Android', (tester) async {
+    await pump(tester, AppTheme.light);
+
+    expect(
+      find.text(
+        'By continuing with Google, you agree to the Terms and Privacy '
+        'Policy.',
+      ),
+      findsOneWidget,
+    );
+  }, variant: android);
+
   for (final (name, theme) in [
     ('light', AppTheme.light),
     ('dark', AppTheme.dark),
   ]) {
-    testWidgets('reads as one sentence with bold links ($name)', (
+    testWidgets('reads as one sentence with bold links on iOS ($name)', (
       tester,
     ) async {
       await pump(tester, theme);
@@ -52,7 +67,7 @@ void main() {
         return true;
       });
       expect(bold, ['Terms', 'Privacy Policy']);
-    });
+    }, variant: ios);
   }
 
   testWidgets('tapping each bold link calls only its callback', (tester) async {

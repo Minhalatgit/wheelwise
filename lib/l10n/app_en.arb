@@ -269,7 +269,21 @@
   },
   "authSocialTermsNotice": "By continuing with Google or Apple, you agree to the {terms} and {privacy}.",
   "@authSocialTermsNotice": {
-    "description": "Notice under the Google and Apple buttons. The placeholders are replaced by the tappable, bold link texts authTermsLink and authPrivacyLink.",
+    "description": "Notice under the Google and Apple buttons (iOS). The placeholders are replaced by the tappable, bold link texts authTermsLink and authPrivacyLink.",
+    "placeholders": {
+      "terms": {
+        "type": "String",
+        "example": "Terms"
+      },
+      "privacy": {
+        "type": "String",
+        "example": "Privacy Policy"
+      }
+    }
+  },
+  "authSocialTermsNoticeGoogleOnly": "By continuing with Google, you agree to the {terms} and {privacy}.",
+  "@authSocialTermsNoticeGoogleOnly": {
+    "description": "Notice under the Google button on Android, where there is no Apple button. The placeholders are replaced by the tappable, bold link texts authTermsLink and authPrivacyLink.",
     "placeholders": {
       "terms": {
         "type": "String",
