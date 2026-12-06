@@ -3,16 +3,15 @@
 Do Supabase and Firebase steps on dev first, then prod.
 
 ## App assets
-- [ ] App icon (including Android adaptive icon), replacing the current one
+- [x] App icon (including Android adaptive icon), replacing the current one (gauge icon; dev has a DEV banner; iOS dark and tinted variants; sources in `logos/app-icons/`)
 - [ ] Play Store icon (512 x 512) and feature graphic (1024 x 500)
 - [ ] Phone screenshots of the main screens
-- [ ] Splash screen with the app logo
+- [x] Splash screen with the app logo (native: theme surface colour with the icon centred, light and dark)
 - [ ] Store listing text: short and full description
 
 ## Domain and email
 - [ ] Buy a domain; connect it to the website (now https://wheelwise.minhalnadeem.workers.dev, source in `../wheelwise-site`, not under version control)
 - [ ] Set up the support address; replace the temporary contact address on the website
-- [ ] Set `TERMS_URL`, `PRIVACY_URL`, `SUPPORT_EMAIL` in both env files
 - [ ] Custom SMTP (SPF, DKIM, DMARC), then raise the auth email rate limit
 
 ## Supabase
@@ -26,6 +25,8 @@ Do Supabase and Firebase steps on dev first, then prod.
 - [ ] Add real FAQ content through a migration
 
 ## Push notifications
+Dev is set up and tested end to end (app open, background, closed). Prod is not done yet: repeat each step below for the prod Firebase and Supabase projects.
+
 - [ ] Firebase project with Android apps `com.wheelwise.app.dev` and `com.wheelwise.app`
 - [ ] Env files: `FIREBASE_PROJECT_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID` (don't commit `google-services.json`)
 - [ ] `supabase secrets set FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" SEND_PUSH_SECRET=<random>`, then delete the key file
@@ -33,6 +34,8 @@ Do Supabase and Firebase steps on dev first, then prod.
 - [ ] Vault: `select vault.create_secret('https://<ref>.supabase.co/functions/v1/send-push', 'send_push_url');` and `select vault.create_secret('<SEND_PUSH_SECRET>', 'send_push_secret');`
 
 ## Google sign-in
+Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet: repeat each step below for prod.
+
 - [ ] OAuth consent screen, published
 - [ ] Web client ID, iOS client IDs, and Android client IDs for both packages with debug, upload and Play signing SHA-1
 - [ ] `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID` in the env files
@@ -54,13 +57,3 @@ Do Supabase and Firebase steps on dev first, then prod.
 - [ ] Data safety answers, including Mapbox telemetry; name Mapbox in the Privacy Policy
 - [ ] Location foreground service declaration (usually with a demo video)
 - [ ] Review camera, photo and location permission texts
-
-## Testing on real devices (prod flavor)
-- [ ] Every screen in light and dark
-- [ ] Sign-up, verify email, reset password with real emails
-- [ ] Google sign-in: new, returning, existing email, cancel, delete account
-- [ ] Trips: screen locked, background, swiped away, force-quit, permission refusals, distance, battery, including an aggressive-battery phone
-- [ ] Map tiles, route, markers and theme switching
-- [ ] Push: app open, background, closed; tap; log out; permission prompt on Android 13+
-- [ ] Oil change reminders, camera and gallery uploads
-- [ ] Terms, Privacy Policy and Email us links
