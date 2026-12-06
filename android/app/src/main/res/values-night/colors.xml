@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark surface colour (AppColors.darkScheme.surface). -->
+    <color name="launch_background">#0F1215</color>
+</resources>
