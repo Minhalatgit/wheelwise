@@ -51,7 +51,7 @@ Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet
 - [ ] Build the prod app bundle
 
 ## Play Console
-- [ ] Developer account verified (under review as of 2026-12-05)
+- [x] Developer account verified (approved 2026-12-07)
 - [ ] Closed testing: at least 12 testers for 14 days (confirm the current rule)
 - [ ] Privacy policy and account deletion URLs
 - [ ] Data safety answers, including Mapbox telemetry; name Mapbox in the Privacy Policy
