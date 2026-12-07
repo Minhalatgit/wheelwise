@@ -10,9 +10,13 @@ Do Supabase and Firebase steps on dev first, then prod.
 - [ ] Store listing text: short and full description
 
 ## Domain and email
-- [ ] Buy a domain; connect it to the website (now https://wheelwise.minhalnadeem.workers.dev, source in `../wheelwise-site`, not under version control)
-- [ ] Set up the support address; replace the temporary contact address on the website
-- [ ] Custom SMTP (SPF, DKIM, DMARC), then raise the auth email rate limit
+- [x] Buy a domain: `getwheelwise.com` on Cloudflare Registrar (auto-renew off: renew by hand before December 2027); `www` too, both connected to the website worker (source in `../wheelwise-site`, its own git repo)
+- [x] Support address: `support@getwheelwise.com` forwards to Gmail (Cloudflare Email Routing); website contact address updated
+- [x] Redeploy the website with the new contact address (`npx wrangler deploy --assets public --name wheelwise` from `../wheelwise-site`)
+- [x] DMARC record (`p=none`); tighten to `quarantine` once sending is stable
+- [x] Custom SMTP on dev: Resend (`no-reply@getwheelwise.com`, SPF and DKIM on `send.`), auth email rate limit raised to 30/hour; tested sign-up end to end
+- [ ] Custom SMTP on prod: separate Resend API key, same settings
+- [ ] DNSSEC enabled for the domain
 
 ## Supabase
 - [ ] Create the prod project; fill `.env.prod` (only public values, never the service-role key)
@@ -53,7 +57,7 @@ Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet
 ## Play Console
 - [x] Developer account verified (approved 2026-12-07)
 - [ ] Closed testing: at least 12 testers for 14 days (confirm the current rule)
-- [ ] Privacy policy and account deletion URLs
+- [ ] Privacy policy and account deletion URLs (`https://getwheelwise.com/privacy`, `https://getwheelwise.com/delete-account`)
 - [ ] Data safety answers, including Mapbox telemetry; name Mapbox in the Privacy Policy
 - [ ] Location foreground service declaration (usually with a demo video)
 - [ ] Review camera, photo and location permission texts
