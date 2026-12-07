@@ -15,44 +15,49 @@ Do Supabase and Firebase steps on dev first, then prod.
 - [x] Redeploy the website with the new contact address (`npx wrangler deploy --assets public --name wheelwise` from `../wheelwise-site`)
 - [x] DMARC record (`p=none`); tighten to `quarantine` once sending is stable
 - [x] Custom SMTP on dev: Resend (`no-reply@getwheelwise.com`, SPF and DKIM on `send.`), auth email rate limit raised to 30/hour; tested sign-up end to end
-- [ ] Custom SMTP on prod: separate Resend API key, same settings
+- [x] Custom SMTP on prod: separate Resend API key (`supabase-prod`, kept in the git-ignored `supabase/.env` as `RESEND_PROD_SMTP_PASS`), set by `supabase config push`
 - [ ] DNSSEC enabled for the domain
 
 ## Supabase
-- [ ] Create the prod project; fill `.env.prod` (only public values, never the service-role key)
-- [ ] `supabase link --project-ref <ref>` and `supabase db push` (needs `pg_cron` and `pg_net`)
-- [ ] Check the `wheelwise-monthly-summary` job exists (`select * from cron.job;`)
-- [ ] Check Realtime works for vehicles
-- [ ] Auth: password length 8, email confirmations on, OTP length 6, expiry 3600 s
-- [ ] Email templates: `supabase/templates/` for dev, `supabase/templates/prod/` for prod
-- [ ] `supabase functions deploy delete-account`, then test with a throwaway account (Auth, `profiles` and Storage cleared)
+- [x] Create the prod project: `wheelwise-prod` (ref `ulvnjpwbnnzswbndtagn`, ap-south-1, Free plan; DB password in the macOS Keychain as `wheelwise-prod-db`); `.env.prod` filled (only public values, never the service-role key)
+- [ ] Upgrade to Pro before the public launch (Free pauses after a week without activity and has no backups)
+- [x] `supabase link --project-ref <ref>` and `supabase db push` (all migrations applied; RLS on every table, private buckets, `pg_cron` and `pg_net` installed). Relink to dev afterwards.
+- [x] Check the `wheelwise-monthly-summary` job exists (`select * from cron.job;`)
+- [ ] Check Realtime works for vehicles (publication includes `vehicles`; test in the prod app)
+- [x] Auth: password length 8, email confirmations on, OTP length 6, expiry 3600 s; site URL and redirect URLs as in dev. Prod config lives in `supabase/config.toml` under `[remotes.prod]`: check with `supabase config diff --project-ref ulvnjpwbnnzswbndtagn`, apply with `supabase config push --project-ref ulvnjpwbnnzswbndtagn`
+- [x] Email templates: `supabase/templates/` for dev, `supabase/templates/prod/` for prod (pushed with the config)
+- [x] `supabase functions deploy delete-account`
+- [ ] Test account deletion on prod with a throwaway account (Auth, `profiles` and Storage cleared)
 - [ ] Add real FAQ content through a migration
 
 ## Push notifications
 Dev is set up and tested end to end (app open, background, closed). Prod is not done yet: repeat each step below for the prod Firebase and Supabase projects.
 
-- [ ] Firebase project with Android apps `com.wheelwise.app.dev` and `com.wheelwise.app`
-- [ ] Env files: `FIREBASE_PROJECT_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID` (don't commit `google-services.json`)
-- [ ] `supabase secrets set FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" SEND_PUSH_SECRET=<random>`, then delete the key file
-- [ ] `supabase functions deploy send-push`
-- [ ] Vault: `select vault.create_secret('https://<ref>.supabase.co/functions/v1/send-push', 'send_push_url');` and `select vault.create_secret('<SEND_PUSH_SECRET>', 'send_push_secret');`
+- [x] Firebase project with Android apps `com.wheelwise.app.dev` and `com.wheelwise.app` (prod: `wheelwise-prod-e65c`)
+- [x] Env files: `FIREBASE_PROJECT_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_ANDROID_API_KEY`, `FIREBASE_ANDROID_APP_ID` (don't commit `google-services.json`)
+- [x] `supabase secrets set FIREBASE_SERVICE_ACCOUNT="$(cat key.json)" SEND_PUSH_SECRET=<random>`, then delete the key file
+- [x] `supabase functions deploy send-push`
+- [x] Vault: `select vault.create_secret('https://<ref>.supabase.co/functions/v1/send-push', 'send_push_url');` and `select vault.create_secret('<SEND_PUSH_SECRET>', 'send_push_secret');`
 
 ## Google sign-in
 Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet: repeat each step below for prod.
 
-- [ ] OAuth consent screen, published
-- [ ] Web client ID, iOS client IDs, and Android client IDs for both packages with debug, upload and Play signing SHA-1
-- [ ] `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID` in the env files
-- [ ] Enable Google in Supabase with the Web (first) and iOS client IDs; leave "Skip nonce check" off
+- [x] OAuth consent screen, published (prod: in `wheelwise-prod-e65c`, no logo so no brand verification)
+- [x] Web client ID, iOS client IDs, and Android client IDs for both packages with debug and upload SHA-1
+- [ ] Prod: Android client with the Play app signing SHA-1 (Play Console → Test and release → App integrity, after the first upload)
+- [x] `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID` in the env files; prod iOS URL scheme (`GOOGLE_REVERSED_CLIENT_ID`) in the `-prod` build configurations
+- [x] Enable Google in Supabase with the Web (first) and iOS client IDs; leave "Skip nonce check" off (prod: `[remotes.prod.auth.external.google]`, secret in `supabase/.env` as `GOOGLE_PROD_CLIENT_SECRET`)
 - [ ] Confirm the "By continuing, you agree..." notice is enough consent
 
 ## Maps
-- [ ] Mapbox account with payment method; public `pk.` token in `MAPBOX_ACCESS_TOKEN` (separate dev and prod, no URL restrictions)
+- [x] Public `pk.` token in `MAPBOX_ACCESS_TOKEN` (no URL restrictions). Dev and prod share one token for now: a second token needs a payment method on the Mapbox account
+- [ ] Before the public launch: add a payment method and give prod its own token
 
 ## Release build
-- [ ] Android upload keystore (kept out of the repo) and Play App Signing
+- [x] Android upload keystore: `~/keys/wheelwise/upload-keystore.jks` (alias `upload`, password in the macOS Keychain as `wheelwise-upload-keystore`), read through the git-ignored `android/key.properties`. Back it up somewhere safe. Upload key SHA-1 `9D:F7:1D:28:2B:7A:CB:17:DB:15:2E:5D:1F:3B:34:CE:1A:A6:15:5E`
+- [ ] Play App Signing (on by default when the first bundle is uploaded); note the app signing key SHA-1 for Google sign-in
 - [ ] Set the release version in `pubspec.yaml` and `lib/app/config/app_info.dart`
-- [ ] Build the prod app bundle
+- [x] Build the prod app bundle (`fvm flutter build appbundle --flavor prod -t lib/main_prod.dart`; signed with the upload key)
 
 ## Play Console
 - [x] Developer account verified (approved 2026-12-07)

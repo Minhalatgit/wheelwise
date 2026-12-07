@@ -438,3 +438,46 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/send-push/deno.json"
 entrypoint = "./functions/send-push/index.ts"
+
+# Prod project. Everything above applies to it too; these blocks override only what
+# differs. Preview with `supabase config diff --project-ref ulvnjpwbnnzswbndtagn`,
+# apply with `supabase config push --project-ref ulvnjpwbnnzswbndtagn`.
+[remotes.prod]
+project_id = "ulvnjpwbnnzswbndtagn"
+
+# Keep the hosted defaults; the values above are for the local stack.
+[remotes.prod.db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[remotes.prod.storage.vector]
+enabled = false
+
+# Resend. The API key is read from the git-ignored supabase/.env.
+[remotes.prod.auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = "env(RESEND_PROD_SMTP_PASS)"
+admin_email = "no-reply@getwheelwise.com"
+sender_name = "Wheelwise"
+
+# Google sign-in: the Web client ID first, then iOS. The Web client secret is read
+# from the git-ignored supabase/.env.
+[remotes.prod.auth.external.google]
+enabled = true
+client_id = "238365366764-j0en4fpa74h197rg3fq7jj7pa77j2u9e.apps.googleusercontent.com,238365366764-kq4ig1muaccqo2lj99oib8eqfqk6ea7n.apps.googleusercontent.com"
+secret = "env(GOOGLE_PROD_CLIENT_SECRET)"
+skip_nonce_check = false
+
+[remotes.prod.auth.rate_limit]
+email_sent = 30
+
+[remotes.prod.auth.email.template.confirmation]
+subject = "Your Wheelwise verification code"
+content_path = "./supabase/templates/prod/confirmation.html"
+
+[remotes.prod.auth.email.template.recovery]
+subject = "Your Wheelwise password reset code"
+content_path = "./supabase/templates/prod/recovery.html"
