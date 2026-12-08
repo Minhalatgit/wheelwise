@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#14181C"/>
+  <g transform="translate(-20.8 -72.65) scale(1.35)">
+    <path d="M126 338A116 116 0 1 1 290 338" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"/>
+    <path d="M208 256L274 200" fill="none" stroke="#F2A900" stroke-width="30" stroke-linecap="round"/>
+    <circle cx="208" cy="256" r="30" fill="#F2A900"/>
+  </g>
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <text x="452" y="232" font-size="92" font-weight="700" fill="#FFFFFF">Wheelwise</text>
+    <rect x="456" y="262" width="64" height="6" rx="3" fill="#4CC38A"/>
+    <text x="456" y="318" font-size="30" fill="#C9CFD3">Fuel, expenses, oil changes</text>
+    <text x="456" y="358" font-size="30" fill="#C9CFD3">and trips for cars and bikes</text>
+  </g>
+</svg>

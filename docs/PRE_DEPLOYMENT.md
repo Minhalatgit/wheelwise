@@ -4,10 +4,10 @@ Do Supabase and Firebase steps on dev first, then prod.
 
 ## App assets
 - [x] App icon (including Android adaptive icon), replacing the current one (gauge icon; dev has a DEV banner; iOS dark and tinted variants; sources in `logos/app-icons/`)
-- [ ] Play Store icon (512 x 512) and feature graphic (1024 x 500)
-- [ ] Phone screenshots of the main screens
+- [x] Play Store icon (512 x 512) and feature graphic (1024 x 500): `logos/store/` (`generate.sh` rebuilds them from the SVGs)
+- [ ] Phone screenshots of the main screens (2 to 8, portrait 9:16, light mode, prod app with the review account): garage, fuel log, expenses with a receipt, oil change reminder, a trip on the map, monthly summary
 - [x] Splash screen with the app logo (native: theme surface colour with the icon centred, light and dark)
-- [ ] Store listing text: short and full description
+- [ ] Store listing text: short and full description (drafted in chat 2026-12-08; enter in Main store listing). Category Auto & Vehicles; up to 5 tags (vehicle management, fuel/mileage, expenses, trips, motorcycle)
 
 ## Domain and email
 - [x] Buy a domain: `getwheelwise.com` on Cloudflare Registrar (auto-renew off: renew by hand before December 2027); `www` too, both connected to the website worker (source in `../wheelwise-site`, its own git repo)
@@ -54,15 +54,17 @@ Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet
 - [ ] Before the public launch: add a payment method and give prod its own token
 
 ## Release build
-- [x] Android upload keystore: `~/keys/wheelwise/upload-keystore.jks` (alias `upload`, password in the macOS Keychain as `wheelwise-upload-keystore`), read through the git-ignored `android/key.properties`. Back it up somewhere safe. Upload key SHA-1 `9D:F7:1D:28:2B:7A:CB:17:DB:15:2E:5D:1F:3B:34:CE:1A:A6:15:5E`
-- [ ] Play App Signing (on by default when the first bundle is uploaded); note the app signing key SHA-1 for Google sign-in
-- [ ] Set the release version in `pubspec.yaml` and `lib/app/config/app_info.dart`
+- [x] Android upload keystore: `~/keys/wheelwise/upload-keystore.jks` (alias `upload`, password in the macOS Keychain as `wheelwise-upload-keystore`), read through the git-ignored `android/key.properties`. Backed up to Google Drive; keep the password in a password manager, not next to the file. Upload key SHA-1 `9D:F7:1D:28:2B:7A:CB:17:DB:15:2E:5D:1F:3B:34:CE:1A:A6:15:5E`
+- [ ] Play App Signing (on by default when the first bundle is uploaded; first bundle uploaded to closed testing 2026-12-08); note the app signing key SHA-1 for Google sign-in
+- [ ] Set the release version in `pubspec.yaml` and `lib/app/config/app_info.dart` (`0.1.0+1` for closed testing; raise the build number for every upload)
 - [x] Build the prod app bundle (`fvm flutter build appbundle --flavor prod -t lib/main_prod.dart`; signed with the upload key)
 
 ## Play Console
 - [x] Developer account verified (approved 2026-12-07)
 - [ ] Closed testing: at least 12 testers for 14 days (confirm the current rule)
-- [ ] Privacy policy and account deletion URLs (`https://getwheelwise.com/privacy`, `https://getwheelwise.com/delete-account`)
-- [ ] Data safety answers, including Mapbox telemetry; name Mapbox in the Privacy Policy
-- [ ] Location foreground service declaration (usually with a demo video)
+- [ ] Privacy policy and account deletion URLs (`https://getwheelwise.com/privacy`, `https://getwheelwise.com/delete-account`); terms `https://getwheelwise.com/terms`
+- [ ] App access: review account on prod (`minhalnadeem+playreview@gmail.com`, email and password, sample data; keep it for every review) with instructions
+- [ ] Declarations: financial features none, health none, ads none, news no, government no, target audience 18+, content rating questionnaire (all no), trader status "not a trader" (free, individual; revisit if monetized)
+- [ ] Data safety answers, including Mapbox telemetry; name Mapbox in the Privacy Policy (done on the site). Collected: precise location, name, email, user IDs, address (city), phone, photos, user content, device IDs; shared with Mapbox (telemetry): location, app interactions, device IDs. Open decision: turn Mapbox telemetry off by default, which removes the "shared" answers
+- [ ] Location foreground service declaration: type Location, user-started trip tracking with an ongoing notification; needs an unlisted YouTube video (start trip, notification, lock screen, stop, route)
 - [ ] Review camera, photo and location permission texts
