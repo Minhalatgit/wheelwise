@@ -5,9 +5,9 @@ Do Supabase and Firebase steps on dev first, then prod.
 ## App assets
 - [x] App icon (including Android adaptive icon), replacing the current one (gauge icon; dev has a DEV banner; iOS dark and tinted variants; sources in `logos/app-icons/`)
 - [x] Play Store icon (512 x 512) and feature graphic (1024 x 500): `logos/store/` (`generate.sh` rebuilds them from the SVGs)
-- [ ] Phone screenshots of the main screens (2 to 8, portrait 9:16, light mode, prod app with the review account): garage, fuel log, expenses with a receipt, oil change reminder, a trip on the map, monthly summary
+- [x] Phone screenshots: 5 framed 1080 x 1920 images in `logos/store/screenshots/` (garage, trips, trip privacy, add vehicle, sign-in; dark mode). `generate.sh` rebuilds them from `src/`. Later: add Home, fuel, expenses, oil change, a trip on the map, monthly summary
 - [x] Splash screen with the app logo (native: theme surface colour with the icon centred, light and dark)
-- [ ] Store listing text: short and full description (drafted in chat 2026-12-08; enter in Main store listing). Category Auto & Vehicles; up to 5 tags (vehicle management, fuel/mileage, expenses, trips, motorcycle)
+- [x] Store listing text: short and full description (drafted in chat 2026-12-08; enter in Main store listing). Category Auto & Vehicles; up to 5 tags (vehicle management, fuel/mileage, expenses, trips, motorcycle)
 
 ## Domain and email
 - [x] Buy a domain: `getwheelwise.com` on Cloudflare Registrar (auto-renew off: renew by hand before December 2027); `www` too, both connected to the website worker (source in `../wheelwise-site`, its own git repo)
@@ -21,6 +21,7 @@ Do Supabase and Firebase steps on dev first, then prod.
 ## Supabase
 - [x] Create the prod project: `wheelwise-prod` (ref `ulvnjpwbnnzswbndtagn`, ap-south-1, Free plan; DB password in the macOS Keychain as `wheelwise-prod-db`); `.env.prod` filled (only public values, never the service-role key)
 - [ ] Upgrade to Pro before the public launch (Free pauses after a week without activity and has no backups)
+- [ ] Prod only: keep-alive cron so the Free project doesn't pause before the Pro upgrade. Run it from outside Supabase (e.g. a scheduled Cloudflare Worker, since the site already runs on Cloudflare), every 2-3 days, calling a cheap read on the prod REST API with the publishable key. A `pg_cron` job inside the database probably doesn't count as activity. Remove it after upgrading to Pro
 - [x] `supabase link --project-ref <ref>` and `supabase db push` (all migrations applied; RLS on every table, private buckets, `pg_cron` and `pg_net` installed). Relink to dev afterwards.
 - [x] Check the `wheelwise-monthly-summary` job exists (`select * from cron.job;`)
 - [ ] Check Realtime works for vehicles (publication includes `vehicles`; test in the prod app)
@@ -44,7 +45,7 @@ Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet
 
 - [x] OAuth consent screen, published (prod: in `wheelwise-prod-e65c`, no logo so no brand verification)
 - [x] Web client ID, iOS client IDs, and Android client IDs for both packages with debug and upload SHA-1
-- [ ] Prod: Android client with the Play app signing SHA-1 (Play Console → Test and release → App integrity, after the first upload)
+- [x] Prod: Android client "Wheelwise Android (prod, Play signing)" with the Play app signing SHA-1 (classical key). If Play installs still fail sign-in, add a second client with the post-quantum SHA-1
 - [x] `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID` in the env files; prod iOS URL scheme (`GOOGLE_REVERSED_CLIENT_ID`) in the `-prod` build configurations
 - [x] Enable Google in Supabase with the Web (first) and iOS client IDs; leave "Skip nonce check" off (prod: `[remotes.prod.auth.external.google]`, secret in `supabase/.env` as `GOOGLE_PROD_CLIENT_SECRET`)
 - [ ] Confirm the "By continuing, you agree..." notice is enough consent
@@ -55,16 +56,24 @@ Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet
 
 ## Release build
 - [x] Android upload keystore: `~/keys/wheelwise/upload-keystore.jks` (alias `upload`, password in the macOS Keychain as `wheelwise-upload-keystore`), read through the git-ignored `android/key.properties`. Backed up to Google Drive; keep the password in a password manager, not next to the file. Upload key SHA-1 `9D:F7:1D:28:2B:7A:CB:17:DB:15:2E:5D:1F:3B:34:CE:1A:A6:15:5E`
-- [ ] Play App Signing (on by default when the first bundle is uploaded; first bundle uploaded to closed testing 2026-12-08); note the app signing key SHA-1 for Google sign-in
+- [x] Play App Signing (on by default when the first bundle is uploaded; first bundle uploaded to closed testing 2026-12-08); note the app signing key SHA-1 for Google sign-in
 - [ ] Set the release version in `pubspec.yaml` and `lib/app/config/app_info.dart` (`0.1.0+1` for closed testing; raise the build number for every upload)
 - [x] Build the prod app bundle (`fvm flutter build appbundle --flavor prod -t lib/main_prod.dart`; signed with the upload key)
 
 ## Play Console
 - [x] Developer account verified (approved 2026-12-07)
-- [ ] Closed testing: at least 12 testers for 14 days (confirm the current rule)
-- [ ] Privacy policy and account deletion URLs (`https://getwheelwise.com/privacy`, `https://getwheelwise.com/delete-account`); terms `https://getwheelwise.com/terms`
-- [ ] App access: review account on prod (`minhalnadeem+playreview@gmail.com`, email and password, sample data; keep it for every review) with instructions
-- [ ] Declarations: financial features none, health none, ads none, news no, government no, target audience 18+, content rating questionnaire (all no), trader status "not a trader" (free, individual; revisit if monetized)
-- [ ] Data safety answers, including Mapbox telemetry; name Mapbox in the Privacy Policy (done on the site). Collected: precise location, name, email, user IDs, address (city), phone, photos, user content, device IDs; shared with Mapbox (telemetry): location, app interactions, device IDs. Open decision: turn Mapbox telemetry off by default, which removes the "shared" answers
-- [ ] Location foreground service declaration: type Location, user-started trip tracking with an ongoing notification; needs an unlisted YouTube video (start trip, notification, lock screen, stop, route)
+- [ ] Closed testing: sent for review on Alpha 2026-12-09. Then at least 12 testers opted in for 14 days (confirm the current rule) before applying for production
+- [x] Privacy policy and account deletion URLs (`https://getwheelwise.com/privacy`, `https://getwheelwise.com/delete-account`); terms `https://getwheelwise.com/terms`
+- [x] App access: review account on prod (`minhalnadeem+playreview@gmail.com`, email and password, sample data; keep it for every review) with instructions
+- [x] Declarations: financial features none, health none, ads none, news no, government no, target audience 18+, content rating questionnaire (all no), trader status "not a trader" (free, individual; revisit if monetized)
+- [x] Data safety answers, including Mapbox telemetry; name Mapbox in the Privacy Policy (done on the site). Collected: precise location, name, email, user IDs, address (city), phone, photos, user content, device IDs; shared with Mapbox (telemetry): location, app interactions, device IDs. Open decision: turn Mapbox telemetry off by default, which removes the "shared" answers
+- [x] Location foreground service declaration: Location → "Background location updates: Other", user-started trip tracking; unlisted YouTube demo video (muted)
 - [ ] Review camera, photo and location permission texts
+
+## Bugs to fix before launch
+- [ ] Trip detail: the map shows no route for a recorded trip (seen on prod, 2026-12-09). Check whether the route points are saved and whether the map draws the polyline
+
+## Launch marketing (prep before the public release)
+- [ ] Short promo video (15-30 s, portrait) for Instagram, TikTok, YouTube Shorts and WhatsApp status: garage, fuel, expenses, a trip on the map, monthly summary
+- [ ] Launch post text for each channel, with the Play Store link
+- [ ] Optional: Play Store promo video (YouTube link in the main store listing)
