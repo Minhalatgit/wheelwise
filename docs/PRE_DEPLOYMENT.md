@@ -45,7 +45,7 @@ Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet
 
 - [x] OAuth consent screen, published (prod: in `wheelwise-prod-e65c`, no logo so no brand verification)
 - [x] Web client ID, iOS client IDs, and Android client IDs for both packages with debug and upload SHA-1
-- [x] Prod: Android client "Wheelwise Android (prod, Play signing)" with the Play app signing SHA-1 (classical key). If Play installs still fail sign-in, add a second client with the post-quantum SHA-1
+- [x] Prod: Android client "Wheelwise Android (prod, Play signing)" with the Play app signing SHA-1 (classical key), plus clients for the post-quantum SHA-1 and for the certificate Play installs actually report: `64:3B:E4:BD:1E:28:9E:BA:FD:A6:30:44:4F:A2:63:2E:D2:DB:46:A7` (read from the installed app, not shown first in Play Console). A missing SHA-1 shows the account picker, then fails as "canceled", so the app shows no error. Check with the signed universal APK from App bundle explorer and `apksigner verify --print-certs`. Google sign-in confirmed on a closed-testing install 2026-12-09
 - [x] `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID` in the env files; prod iOS URL scheme (`GOOGLE_REVERSED_CLIENT_ID`) in the `-prod` build configurations
 - [x] Enable Google in Supabase with the Web (first) and iOS client IDs; leave "Skip nonce check" off (prod: `[remotes.prod.auth.external.google]`, secret in `supabase/.env` as `GOOGLE_PROD_CLIENT_SECRET`)
 - [ ] Confirm the "By continuing, you agree..." notice is enough consent
