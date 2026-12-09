@@ -16,12 +16,12 @@ Do Supabase and Firebase steps on dev first, then prod.
 - [x] DMARC record (`p=none`); tighten to `quarantine` once sending is stable
 - [x] Custom SMTP on dev: Resend (`no-reply@getwheelwise.com`, SPF and DKIM on `send.`), auth email rate limit raised to 30/hour; tested sign-up end to end
 - [x] Custom SMTP on prod: separate Resend API key (`supabase-prod`, kept in the git-ignored `supabase/.env` as `RESEND_PROD_SMTP_PASS`), set by `supabase config push`
-- [ ] DNSSEC enabled for the domain
+- [x] DNSSEC enabled for the domain (2026-12-09; DS record published by Cloudflare Registrar, validates on 1.1.1.1)
 
 ## Supabase
 - [x] Create the prod project: `wheelwise-prod` (ref `ulvnjpwbnnzswbndtagn`, ap-south-1, Free plan; DB password in the macOS Keychain as `wheelwise-prod-db`); `.env.prod` filled (only public values, never the service-role key)
 - [ ] Upgrade to Pro before the public launch (Free pauses after a week without activity and has no backups)
-- [ ] Prod only: keep-alive cron so the Free project doesn't pause before the Pro upgrade. Run it from outside Supabase (e.g. a scheduled Cloudflare Worker, since the site already runs on Cloudflare), every 2-3 days, calling a cheap read on the prod REST API with the publishable key. A `pg_cron` job inside the database probably doesn't count as activity. Remove it after upgrading to Pro
+- [x] Prod only: keep-alive cron so the Free project doesn't pause before the Pro upgrade: Cloudflare Worker `wheelwise-supabase-keep-alive` (source in `infra/keep-alive/`), 06:00 UTC every second day, reads one `faqs` row with the publishable key (worker secrets `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`). Failed runs show in the worker's Cloudflare logs. After upgrading to Pro: `npx wrangler delete` from `infra/keep-alive/` and remove the folder
 - [x] `supabase link --project-ref <ref>` and `supabase db push` (all migrations applied; RLS on every table, private buckets, `pg_cron` and `pg_net` installed). Relink to dev afterwards.
 - [x] Check the `wheelwise-monthly-summary` job exists (`select * from cron.job;`)
 - [ ] Check Realtime works for vehicles (publication includes `vehicles`; test in the prod app)
@@ -75,7 +75,7 @@ Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet
 - [ ] Review camera, photo and location permission texts
 
 ## Bugs to fix before launch
-- [ ] Trip detail: the map shows no route for a recorded trip (seen on prod, 2026-12-09). Check whether the route points are saved and whether the map draws the polyline
+- [ ] Trip detail: the map shows no route for a recorded trip (seen on prod, 2026-12-09). The map showed, without line or markers, while the live map drew fine: the one-time draw ran before the style loaded. Fixed by setting up the annotations in `onStyleLoadedListener`; confirm on the next closed-testing build
 
 ## Launch marketing (prep before the public release)
 - [ ] Short promo video (15-30 s, portrait) for Instagram, TikTok, YouTube Shorts and WhatsApp status: garage, fuel, expenses, a trip on the map, monthly summary

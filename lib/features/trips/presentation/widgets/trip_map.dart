@@ -14,6 +14,7 @@ typedef MapViewBuilder = Widget Function({
   required String styleUri,
   required ViewportState viewport,
   required void Function(MapboxMap) onMapCreated,
+  required void Function(StyleLoadedEventData) onStyleLoaded,
 });
 
 Widget _mapboxView({
@@ -21,11 +22,13 @@ Widget _mapboxView({
   required String styleUri,
   required ViewportState viewport,
   required void Function(MapboxMap) onMapCreated,
+  required void Function(StyleLoadedEventData) onStyleLoaded,
 }) => MapWidget(
   key: key,
   styleUri: styleUri,
   viewport: viewport,
   onMapCreated: onMapCreated,
+  onStyleLoadedListener: onStyleLoaded,
 );
 
 /// A route on a Mapbox map.
@@ -117,9 +120,17 @@ class _TripMapState extends State<TripMap> {
     _markers = null;
   }
 
-  Future<void> _onCreated(MapboxMap map) async {
+  void _onCreated(MapboxMap map) {
     _forgetMap();
     _map = map;
+  }
+
+  /// Annotations are set up only once the style has loaded: in release
+  /// builds a route drawn earlier never appeared, and a saved trip draws
+  /// only once.
+  Future<void> _onStyleLoaded(StyleLoadedEventData _) async {
+    final map = _map;
+    if (map == null || _lines != null) return;
     try {
       await map.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
       // Lines first, so that markers are drawn above the route.
@@ -207,6 +218,7 @@ class _TripMapState extends State<TripMap> {
             : MapboxStyles.LIGHT,
         viewport: _viewport!,
         onMapCreated: _onCreated,
+        onStyleLoaded: _onStyleLoaded,
       ),
     );
   }

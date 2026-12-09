@@ -1,0 +1,11 @@
+# Deploy: npx wrangler deploy (from this folder).
+# Secrets (values from .env.prod): SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY,
+# set with npx wrangler secret put <NAME>.
+name = "wheelwise-supabase-keep-alive"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+# 06:00 UTC every second day.
+crons = ["0 6 */2 * *"]

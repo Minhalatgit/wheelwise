@@ -31,6 +31,7 @@ class _FakeMapView {
     required String styleUri,
     required ViewportState viewport,
     required void Function(MapboxMap) onMapCreated,
+    required void Function(StyleLoadedEventData) onStyleLoaded,
   }) {
     this.styleUri = styleUri;
     this.viewport = viewport;
