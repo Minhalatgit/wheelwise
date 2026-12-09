@@ -63,6 +63,10 @@ Dev is set up and tested on iOS and Android: sign-in works. Prod is not done yet
 ## Play Console
 - [x] Developer account verified (approved 2026-12-07)
 - [ ] Closed testing: sent for review on Alpha 2026-12-09. Then at least 12 testers opted in for 14 days (confirm the current rule) before applying for production
+  - [x] Alpha approved 2026-12-09; 2 testers added and installed from the Play Store (plus the owner through early access)
+  - Tester access: the tester must be signed in to the Play Store with the exact account on the list. "Item not found" means the wrong account, not opted in yet, or the change hasn't reached them yet. The opt-in link and the Android link both work once the account matches
+  - [ ] Reach at least 12 opted-in testers, then keep them for 14 days in a row
+  - Note: a Play Store link shows no WhatsApp/social preview until the app is in production (the page is hidden from anonymous visitors). For previews before then, link to a page on getwheelwise.com with Open Graph tags
 - [x] Privacy policy and account deletion URLs (`https://getwheelwise.com/privacy`, `https://getwheelwise.com/delete-account`); terms `https://getwheelwise.com/terms`
 - [x] App access: review account on prod (`minhalnadeem+playreview@gmail.com`, email and password, sample data; keep it for every review) with instructions
 - [x] Declarations: financial features none, health none, ads none, news no, government no, target audience 18+, content rating questionnaire (all no), trader status "not a trader" (free, individual; revisit if monetized)
