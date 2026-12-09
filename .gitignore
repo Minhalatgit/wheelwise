@@ -89,3 +89,6 @@ app.*.map.json
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Wrangler local cache
+.wrangler/
